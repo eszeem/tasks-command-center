@@ -34,7 +34,7 @@ const PRIO = {
   '0': ['highest', '🔺'], '1': ['high', '⏫'], '2': ['medium', '🔼'],
   '3': ['normal', '➖'], '4': ['low', '🔽'], '5': ['lowest', '⏬'],
 };
-const BODY_CLASSES = ['tcc-card-layout', 'tcc-status-styles', 'tcc-hide-project-tags', 'tcc-lang-de', 'tcc-lang-en'];
+const BODY_CLASSES = ['tcc-card-layout', 'tcc-small-details', 'tcc-status-styles', 'tcc-hide-project-tags', 'tcc-lang-de', 'tcc-lang-en'];
 
 const DEFAULT_SETTINGS = {
   language: 'auto',
@@ -64,6 +64,7 @@ const DEFAULT_SETTINGS = {
   timeFormat: 'HH:mm',
   deadlineWord: '',
   cardLayout: true,
+  uniformFontSize: true,
   statusStyles: true,
   hideProjectTags: true,
   localizedCounts: true,
@@ -205,6 +206,8 @@ const I18N = {
     'set.h.appearance': 'Appearance',
     'set.card.name': 'Card layout',
     'set.card.desc': 'Each part of a rendered task on its own line, buttons at the top right, labels for dates and priority.',
+    'set.uniform.name': 'Uniform text size',
+    'set.uniform.desc': 'Owners, priority, dates, source and history in the size of the task text. Off: these details are smaller.',
     'set.statusStyles.name': 'Status styles',
     'set.statusStyles.desc': '[/] in progress as a half-filled orange box, [-] cancelled grey and struck through.',
     'set.hideTags.name': 'Hide project tags',
@@ -345,6 +348,8 @@ const I18N = {
     'set.h.appearance': 'Darstellung',
     'set.card.name': 'Kartenansicht',
     'set.card.desc': 'Jeder Teil einer angezeigten Aufgabe auf eigener Zeile, Knöpfe oben rechts, Beschriftung für Termine und Priorität.',
+    'set.uniform.name': 'Einheitliche Schriftgröße',
+    'set.uniform.desc': 'Personen, Priorität, Termine, Quelle und Verlauf in der Größe des Aufgabentexts. Aus: Diese Angaben stehen kleiner.',
     'set.statusStyles.name': 'Status-Darstellung',
     'set.statusStyles.desc': '[/] in Bearbeitung als halb gefülltes oranges Kästchen, [-] verworfen grau und durchgestrichen.',
     'set.hideTags.name': 'Projekt-Tags ausblenden',
@@ -904,6 +909,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
       {
         type: 'group', heading: t('set.h.appearance'), items: [
           toggle('cardLayout', 'card'),
+          toggle('uniformFontSize', 'uniform'),
           toggle('statusStyles', 'statusStyles'),
           toggle('hideProjectTags', 'hideTags'),
           toggle('localizedCounts', 'counts'),
@@ -1064,6 +1070,7 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
     if (!body) return;
     const s = this.settings;
     body.toggleClass('tcc-card-layout', !!s.cardLayout);
+    body.toggleClass('tcc-small-details', !s.uniformFontSize);
     body.toggleClass('tcc-status-styles', !!s.statusStyles);
     body.toggleClass('tcc-hide-project-tags', !!s.hideProjectTags);
     body.toggleClass('tcc-lang-de', C.lang === 'de');
@@ -1217,11 +1224,23 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
   }
 
   placeHistory(li) {
+    this.tidyBacklink(li);
     const ul = li.querySelector(':scope > ul');
     const desc = li.querySelector(':scope > .tasks-list-text > .task-description');
     if (!ul || !desc) return;
     ul.classList.add('tcc-history');
     if (desc.nextElementSibling !== ul) desc.after(ul);
+  }
+
+  // Card layout: "Source: note" instead of "(note)". Tasks adds the link after the task line, so this runs later.
+  tidyBacklink(li) {
+    if (!this.settings.cardLayout) return;
+    const back = li.querySelector(':scope > .task-extras .tasks-backlink');
+    if (!back || back.dataset.tcc) return;
+    back.dataset.tcc = '1';
+    for (const n of Array.from(back.childNodes)) {
+      if (n.nodeType === Node.TEXT_NODE) n.nodeValue = n.nodeValue.replace(/[()]/g, '').trim();
+    }
   }
 
   decorateOwners(task, text) {

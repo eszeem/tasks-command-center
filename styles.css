@@ -143,6 +143,14 @@ body.tcc-status-styles .markdown-source-view.mod-cm6 .HyperMD-task-line[data-tas
    Line 1: checkbox and the bold title, buttons at the top right.
    Below, one line each: (deadline), owners, priority, dates, source. In the file a task stays one line. */
 
+/* Size of owners, priority, dates, source and history: the size of the task text, or smaller */
+body.tcc-card-layout {
+  --tcc-detail-size: 1em;
+}
+body.tcc-card-layout.tcc-small-details {
+  --tcc-detail-size: 0.85em;
+}
+
 body.tcc-card-layout .plugin-tasks-list-item {
   position: relative;
   padding-right: 3.6em;
@@ -164,13 +172,13 @@ body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > span:not(.task
 }
 body.tcc-card-layout .plugin-tasks-list-item > .task-extras {
   display: block;
-  font-size: 0.85em;
   color: var(--text-muted);
 }
 body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-edit,
 body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-postpone {
   position: absolute;
   top: 0.1em;
+  font-size: 0.85em;
 }
 body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-edit {
   right: 0;
@@ -190,7 +198,7 @@ body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > span.task-bloc
 /* Field labels */
 body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > span:not(.task-description)::before {
   color: var(--text-faint);
-  font-size: 0.85em;
+  font-size: var(--tcc-detail-size);
   margin-right: 0.3em;
 }
 body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::before { content: "Priority: highest"; }
@@ -225,23 +233,27 @@ body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > sp
 body.tcc-card-layout .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after {
   white-space: pre;
   color: var(--text-faint);
-  font-size: 0.85em;
+  font-size: var(--tcc-detail-size);
 }
 body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priority: normal ➖"; }
 body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priorität: normal ➖"; }
 
-/* Source as "Source: …" instead of "(…)" */
-body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-backlink {
-  font-size: 0;
+/* Source as "Source: …" instead of "(…)". Connected, the plugin removes the brackets;
+   until then they are hidden with font-size 0. */
+body.tcc-card-layout .plugin-tasks-list-item[data-tcc] > .task-extras .tasks-backlink {
+  font-size: var(--tcc-detail-size);
 }
 body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-backlink::before {
-  font-size: 0.8rem;
   color: var(--text-faint);
 }
 body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Source: "; }
 body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Quelle: "; }
-body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-backlink a {
-  font-size: 0.85rem;
+body.tcc-card-layout .plugin-tasks-list-item:not([data-tcc]) > .task-extras .tasks-backlink {
+  font-size: 0;
+}
+body.tcc-card-layout .plugin-tasks-list-item:not([data-tcc]) > .task-extras .tasks-backlink::before,
+body.tcc-card-layout .plugin-tasks-list-item:not([data-tcc]) > .task-extras .tasks-backlink a {
+  font-size: var(--font-text-size);
 }
 
 /* Overdue dates red, due today orange */
@@ -256,7 +268,7 @@ body.tcc-card-layout .plugin-tasks-list-item .task-due[data-task-due="today"] {
 body.tcc-card-layout .plugin-tasks-list-item > ul > li:not(.task-list-item),
 body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul > li:not(.task-list-item) {
   color: var(--text-muted);
-  font-size: 0.88em;
+  font-size: var(--tcc-detail-size);
 }
 body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history {
   margin-top: 0.15em;
