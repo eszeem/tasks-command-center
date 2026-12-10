@@ -1,0 +1,10 @@
+{
+  "id": "tasks-command-center",
+  "name": "Tasks Command Center",
+  "version": "1.0.0",
+  "minAppVersion": "1.13.1",
+  "description": "Add a project dashboard, owners, comments, a change history, one-click priority and a project picker to the Tasks plugin.",
+  "author": "eszeem",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/eszeem"
+}

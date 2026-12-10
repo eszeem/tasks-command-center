@@ -1,0 +1,314 @@
+/* Tasks Command Center */
+
+/* ---------- Elements added to rendered tasks ---------- */
+
+.plugin-tasks-list-item .tcc-prio {
+  cursor: pointer;
+  border-radius: var(--radius-s);
+}
+.plugin-tasks-list-item .tcc-prio:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.plugin-tasks-list-item .tcc-owner-x {
+  cursor: pointer;
+  color: var(--text-faint);
+  font-size: 0.75em;
+  margin: 0 0.3em 0 0.2em;
+}
+.plugin-tasks-list-item .tcc-owner-x:hover {
+  color: var(--text-error);
+}
+
+.plugin-tasks-list-item .tcc-owner-add {
+  cursor: pointer;
+  display: inline-block;
+  color: var(--text-faint);
+  font-size: 0.8em;
+  line-height: 1.3;
+  padding: 0 0.4em;
+  margin-left: 0.35em;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+.plugin-tasks-list-item .tcc-owner-add:hover {
+  color: var(--text-accent);
+  border-color: var(--text-accent);
+}
+.plugin-tasks-list-item .tcc-owner-line {
+  color: var(--text-faint);
+}
+
+/* 💬 comment: top right between pencil and postpone (without pencil at the far right) */
+.plugin-tasks-list-item[data-tcc] {
+  position: relative;
+  padding-right: 5.3em;
+}
+.plugin-tasks-list-item > .tcc-comment {
+  position: absolute;
+  top: 0.1em;
+  right: 1.7em;
+  font-size: 0.85em;
+  cursor: pointer;
+  opacity: 0.65;
+}
+.plugin-tasks-list-item > .tcc-comment:hover {
+  opacity: 1;
+}
+.plugin-tasks-list-item:not(:has(> .task-extras .tasks-edit)) > .tcc-comment {
+  right: 0;
+}
+
+/* Task count as badge */
+.task-count .tcc-count {
+  display: inline-block;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  line-height: 1.5;
+  padding: 0 0.6em;
+  border-radius: 999px;
+  background-color: var(--background-modifier-hover);
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+.task-count[data-tcc-count="0"] .tcc-count {
+  color: var(--text-faint);
+  font-weight: var(--font-normal);
+}
+
+/* Project picker in the Tasks edit dialog */
+.tasks-modal .tasks-modal-tcc-project {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+  margin: var(--size-4-2) 0;
+}
+
+.tcc-suggest-note {
+  color: var(--text-muted);
+}
+
+/* Window for comment and result */
+.tcc-note-modal .tcc-note-task {
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--size-4-2);
+}
+.tcc-note-modal .tcc-note-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-bottom: var(--size-4-1);
+}
+.tcc-note-modal .tcc-note-input {
+  width: 100%;
+  resize: vertical;
+}
+
+/* Project tags in rendered tasks */
+body.tcc-hide-project-tags .plugin-tasks-list-item a.tag.tcc-project-tag {
+  display: none;
+}
+
+/* ---------- Status styles: [/] in progress, [-] cancelled ---------- */
+
+body.tcc-status-styles li[data-task="/"] > input.task-list-item-checkbox:checked,
+body.tcc-status-styles .HyperMD-task-line[data-task="/"] input.task-list-item-checkbox:checked {
+  background: linear-gradient(90deg, var(--color-orange) 50%, transparent 50%);
+  border-color: var(--color-orange);
+}
+body.tcc-status-styles li[data-task="/"] > input.task-list-item-checkbox:checked::after,
+body.tcc-status-styles .HyperMD-task-line[data-task="/"] input.task-list-item-checkbox:checked::after {
+  display: none;
+}
+body.tcc-status-styles li.task-list-item[data-task="/"],
+body.tcc-status-styles .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="/"] {
+  text-decoration: none;
+  color: var(--text-normal);
+}
+body.tcc-status-styles li[data-task="-"] > input.task-list-item-checkbox:checked,
+body.tcc-status-styles .HyperMD-task-line[data-task="-"] input.task-list-item-checkbox:checked {
+  background-color: var(--background-modifier-border);
+  border-color: var(--text-faint);
+}
+body.tcc-status-styles li[data-task="-"] > input.task-list-item-checkbox:checked::after,
+body.tcc-status-styles .HyperMD-task-line[data-task="-"] input.task-list-item-checkbox:checked::after {
+  display: none;
+}
+body.tcc-status-styles li.task-list-item[data-task="-"],
+body.tcc-status-styles .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] {
+  text-decoration: line-through;
+  color: var(--text-faint);
+}
+
+/* ---------- Card layout ----------
+   Line 1: checkbox and the bold title, buttons at the top right.
+   Below, one line each: (deadline), owners, priority, dates, source. In the file a task stays one line. */
+
+body.tcc-card-layout .plugin-tasks-list-item {
+  position: relative;
+  padding-right: 3.6em;
+  margin-bottom: 1.4em;
+}
+body.tcc-card-layout .plugin-tasks-list-item[data-tcc] {
+  padding-right: 5.3em;
+}
+body.tcc-card-layout .plugin-tasks-list-item .task-description strong:first-child::after,
+body.tcc-card-layout .plugin-tasks-list-item .task-description strong:first-child + em::after {
+  content: "\A";
+  white-space: pre;
+}
+body.tcc-card-layout .plugin-tasks-list-item .task-description strong:first-child + em {
+  color: var(--text-muted);
+}
+body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > span:not(.task-description) {
+  display: block;
+}
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras {
+  display: block;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-edit,
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-postpone {
+  position: absolute;
+  top: 0.1em;
+}
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-edit {
+  right: 0;
+}
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-postpone {
+  right: 1.7em;
+}
+body.tcc-card-layout .plugin-tasks-list-item[data-tcc] > .task-extras .tasks-postpone {
+  right: 3.4em;
+}
+
+/* Block ID (^a1) hidden */
+body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > span.task-block-link {
+  display: none;
+}
+
+/* Field labels */
+body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > span:not(.task-description)::before {
+  color: var(--text-faint);
+  font-size: 0.85em;
+  margin-right: 0.3em;
+}
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::before { content: "Priority: highest"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::before { content: "Priority: high"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::before { content: "Priority: medium"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::before { content: "Priority: normal"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::before { content: "Priority: low"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::before { content: "Priority: lowest"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-created::before { content: "Created:"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-start::before { content: "Start:"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-scheduled::before { content: "Scheduled:"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-due::before { content: "Due:"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-done::before { content: "Done:"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-cancelled::before { content: "Cancelled:"; }
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-recurring::before { content: "Repeats:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::before { content: "Priorität: höchste"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::before { content: "Priorität: hoch"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::before { content: "Priorität: mittel"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::before { content: "Priorität: normal"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::before { content: "Priorität: niedrig"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::before { content: "Priorität: niedrigste"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-created::before { content: "Angelegt:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-start::before { content: "Beginn:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-scheduled::before { content: "Geplant:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-due::before { content: "Fällig:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-done::before { content: "Erledigt:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-cancelled::before { content: "Verworfen:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-recurring::before { content: "Wiederholung:"; }
+
+/* Priority "normal" is hidden by Tasks. Connected, the plugin adds it as a clickable element;
+   this is the fallback while it is not connected. */
+body.tcc-card-layout .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after {
+  white-space: pre;
+  color: var(--text-faint);
+  font-size: 0.85em;
+}
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priority: normal ➖"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priorität: normal ➖"; }
+
+/* Source as "Source: …" instead of "(…)" */
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-backlink {
+  font-size: 0;
+}
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-backlink::before {
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Source: "; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Quelle: "; }
+body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-backlink a {
+  font-size: 0.85rem;
+}
+
+/* Overdue dates red, due today orange */
+body.tcc-card-layout .plugin-tasks-list-item .task-due[data-task-due^="past"] {
+  color: var(--color-red);
+}
+body.tcc-card-layout .plugin-tasks-list-item .task-due[data-task-due="today"] {
+  color: var(--color-orange);
+}
+
+/* History: sub-items of a task, placed directly below the owners */
+body.tcc-card-layout .plugin-tasks-list-item > ul > li:not(.task-list-item),
+body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul > li:not(.task-list-item) {
+  color: var(--text-muted);
+  font-size: 0.88em;
+}
+body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history {
+  margin-top: 0.15em;
+  margin-bottom: 0.25em;
+}
+
+/* Task count of a query: small and right-aligned */
+body.tcc-card-layout .block-language-tasks .task-count {
+  text-align: right;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+/* Live Preview: room for the edit button at the top right */
+body.tcc-card-layout .markdown-source-view.mod-cm6 .cm-embed-block .block-language-tasks .task-count {
+  margin-right: 2.4em;
+}
+
+/* ---------- Dashboard (code block tasks-command-center) ---------- */
+
+.tcc-dashboard > h2.tcc-group {
+  margin-top: 4.5em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.tcc-dashboard > h2.tcc-group:first-child {
+  margin-top: 1.5em;
+}
+.tcc-dashboard > h3.tcc-project {
+  margin-top: 3em;
+}
+.tcc-dashboard .tcc-block {
+  position: relative;
+  margin-top: 1.6em;
+}
+.tcc-dashboard .tcc-block > h4.tcc-block-title {
+  margin: 0 0 var(--p-spacing) 0;
+  padding-right: 5em;
+}
+.tcc-dashboard .block-language-tasks {
+  position: static;
+}
+/* The count of each block stands at the right of its heading */
+.tcc-dashboard .tcc-block .task-count,
+body.tcc-card-layout .markdown-source-view.mod-cm6 .cm-embed-block .tcc-dashboard .tcc-block .task-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  font-size: var(--h4-size);
+  line-height: var(--h4-line-height);
+}
+.tcc-dashboard .tcc-dashboard-note {
+  color: var(--text-muted);
+  font-style: italic;
+}
