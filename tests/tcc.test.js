@@ -402,3 +402,19 @@ test('one owner and contributors (👥)', () => {
   const f = { ...I.PL_NO_FILTER, persons: ['John Roe'] };
   assert.equal(I.filterMatches(f, task(two)), true, 'the people filter finds contributors');
 });
+
+test('calendar: events of a day and the tabs', () => {
+  const m = (s) => stub.moment(s, s.length > 10 ? 'YYYY-MM-DD HH:mm' : 'YYYY-MM-DD');
+  const ev = (id, a, b, allDay) => ({ id, start: m(a), end: m(b), allDay: !!allDay });
+  const list = [
+    ev('meeting', '2026-12-11 09:00', '2026-12-11 10:00'),
+    ev('holiday', '2026-12-11', '2026-12-12', true),
+    ev('trip', '2026-12-10', '2026-12-13', true),
+    ev('late', '2026-12-11 23:30', '2026-12-12 00:30'),
+    ev('next', '2026-12-12 08:00', '2026-12-12 09:00'),
+  ];
+  assert.deepEqual(I.eventsOn(list, '2026-12-11').map((e) => e.id), ['meeting', 'holiday', 'trip', 'late']);
+  assert.deepEqual(I.eventsOn(list, '2026-12-12').map((e) => e.id), ['trip', 'late', 'next'], 'an all-day event ends the day before its end');
+  assert.deepEqual(I.CAL_ZOOMS, ['day', 'week', 'month', 'agenda']);
+  assert.ok(I.PL_VIEWS.includes('calendar') && !I.PL_VIEWS.includes('today') && !I.PL_VIEWS.includes('agenda'), 'today and agenda live in the calendar');
+});

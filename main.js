@@ -132,6 +132,7 @@ const DEFAULT_SETTINGS = {
   dayCapacity: 5,
   ownerMode: 'several',
   helperMarker: '👥',
+  lastCalZoom: 'day',
 };
 
 // Fields of a card that show an icon (default) or a text label in front of them.
@@ -289,7 +290,7 @@ const I18N = {
     'set.intro.desc': "Turns Tasks into a command center for your projects and meetings: dashboard, owners, history, comments, Microsoft To Do and Excel.",
     'set.intro.thanks': "Built on the wonderful Tasks plugin by Clare Macrae, Ilyas Landikov and Martin Schenck. Without their work this would not exist. Thank you!",
     'set.intro.f.view': "One view",
-    'set.intro.f.view.desc': "List, today, timeline, calendar, agenda, kanban, matrix, projects, people, heatmap and time",
+    'set.intro.f.view.desc': "List, calendar (day, week, month, agenda), timeline, kanban, matrix, projects, people, heatmap and hours",
     'set.intro.f.filters': "Filters",
     'set.intro.f.filters.desc': "Project, people, number, priority and date",
     'set.intro.f.owners': "Owners",
@@ -529,7 +530,6 @@ const I18N = {
     'cmd.openView': "Open Tasks Command Center",
     'view.settings': "Settings",
     'pl.view.list': "List",
-    'pl.view.time': "Time",
     'cmd.pomodoro-start': "Start Pomodoro for task",
     'cmd.stopwatch-start': "Start time tracking for task",
     'cmd.timer-stop': "Stop timer and save time",
@@ -888,7 +888,7 @@ const I18N = {
     'today.ideas': "Suggestions",
     'today.calendar': "Calendar",
     'today.calendarOff': "Calendar (not connected)",
-    'today.hint': "Drag a task to a time to block it in your calendar. ☀ plans a task for the day, ✕ takes it off again.",
+    'today.hint': "Drag a task to a time to block it in your calendar. Drag your own events to move them, their lower edge to change the length; right click for more. ☀ plans a task for the day, ✕ takes it off again, with its time block.",
     'today.hintNoCal': "Sign in to Microsoft or Google in the settings to see your events here. ☀ plans a task for the day.",
     'mx.urgent': "Urgent",
     'mx.notUrgent': "Not urgent",
@@ -1031,11 +1031,11 @@ const I18N = {
     'rem.snooze': "+1 hour",
     'set.h.plan': "Planning, reminders and review",
     'set.todayStart.name': "Day starts at",
-    'set.todayStart.desc': "First hour of the calendar in the tab Today.",
+    'set.todayStart.desc': "First hour of the calendar for day and week.",
     'set.todayEnd.name': "Day ends at",
-    'set.todayEnd.desc': "Last hour of the calendar in the tab Today.",
+    'set.todayEnd.desc': "Last hour of the calendar for day and week.",
     'set.blockMinutes.name': "Length of a time block",
-    'set.blockMinutes.desc': "Minutes of the event when you drag a task into the calendar of the day.",
+    'set.blockMinutes.desc': "Minutes of the event when you drag a task onto a time in the calendar.",
     'set.urgentDays.name': "Urgent within days",
     'set.urgentDays.desc': "Matrix: a task is urgent when it is due within this many days (or planned for today).",
     'set.mediumImportant.name': "Medium priority counts as important",
@@ -1061,7 +1061,7 @@ const I18N = {
     'set.briefingOnStart.name': "Morning briefing",
     'set.briefingOnStart.desc': "At the first start of the day: overdue, due today, your events, reminders, flagged mails and the weekly review.",
     'set.intro.f.today': "My day",
-    'set.intro.f.today.desc': "Events and tasks side by side, morning briefing",
+    'set.intro.f.today.desc': "Calendar with your events and tasks: day, week, month, agenda; morning briefing",
     'set.intro.f.mail': "Mail to task",
     'set.intro.f.mail.desc': "Flagged Outlook mails become tasks",
     'set.intro.f.review': "Review and follow-up",
@@ -1106,6 +1106,39 @@ const I18N = {
     'set.ownerMode.one': "One owner, others contribute",
     'set.helperMarker.name': "Marker for contributors",
     'set.helperMarker.desc': "Marks the people who contribute, for example 👥 [[Erika Beispiel]]. They count for filters and invitations, not as owners.",
+    'pl.view.time': "Hours",
+    'cal.z.day': "Day",
+    'cal.z.week': "Week",
+    'cal.z.month': "Month",
+    'cal.z.agenda': "Agenda",
+    'cal.events': "Events",
+    'cal.thisWeek': "This week",
+    'cal.openDay': "Open the day",
+    'cal.moreEvents': "+{n} events",
+    'cal.weekHint': "Drag a task onto a time for a time block, onto the top row to plan it for the day. Drag your own events to move them, their lower edge to change the length; right click for more.",
+    'ev.openTask': "Open the task",
+    'ev.openOutlook': "Open in Outlook",
+    'ev.openGoogle': "Open in Google Calendar",
+    'ev.delete': "Delete event",
+    'ev.deleteTitle': "Delete event?",
+    'ev.deleteText': "“{subject}” on {when} will be deleted from your calendar.",
+    'ev.deleted': "Event “{subject}” deleted.",
+    'ev.deletedHistory': "event on {when} deleted",
+    'ev.movedNotice': "Event moved to {when}.",
+    'ev.notOwn': "Event with attendees: change it in Outlook or Google",
+    'ev.ownHint': "Drag to move, lower edge for the length, right click for more",
+    'ev.resize': "Drag to change the length",
+    'menu.todoSend': "Send to To Do (Outlook tasks)",
+    'head.new': "New",
+    'head.number': "Number",
+    'head.report': "Report",
+    'head.mails': "Mails",
+    'head.template': "Template",
+    'head.review': "Review",
+    'head.briefing': "Briefing",
+    'head.todo': "To Do",
+    'head.settings': "Settings",
+    'head.open': "Open as tab",
   },
   de: {
     'cmd.changeProject': 'Projekt der Aufgabe wechseln',
@@ -1252,7 +1285,7 @@ const I18N = {
     'set.intro.desc': "Macht aus Tasks eine Kommandozentrale für Projekte und Besprechungen: Dashboard, Verantwortliche, Verlauf, Kommentare, Microsoft To Do und Excel.",
     'set.intro.thanks': "Gebaut auf dem großartigen Plugin Tasks von Clare Macrae, Ilyas Landikov und Martin Schenck. Ohne ihre Arbeit gäbe es das hier nicht. Danke!",
     'set.intro.f.view': "Eine Ansicht",
-    'set.intro.f.view.desc': "Liste, Heute, Zeitachse, Kalender, Agenda, Kanban, Matrix, Projekte, Personen, Heatmap und Zeit",
+    'set.intro.f.view.desc': "Liste, Kalender (Tag, Woche, Monat, Agenda), Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap und Stunden",
     'set.intro.f.filters': "Filter",
     'set.intro.f.filters.desc': "Projekt, Personen, Nummer, Priorität und Datum",
     'set.intro.f.owners': "Verantwortliche",
@@ -1492,7 +1525,6 @@ const I18N = {
     'cmd.openView': "Tasks Command Center öffnen",
     'view.settings': "Einstellungen",
     'pl.view.list': "Liste",
-    'pl.view.time': "Zeit",
     'cmd.pomodoro-start': "Pomodoro für Aufgabe starten",
     'cmd.stopwatch-start': "Zeiterfassung für Aufgabe starten",
     'cmd.timer-stop': "Timer stoppen und Zeit speichern",
@@ -1851,7 +1883,7 @@ const I18N = {
     'today.ideas': "Vorschläge",
     'today.calendar': "Kalender",
     'today.calendarOff': "Kalender (nicht verbunden)",
-    'today.hint': "Aufgabe auf eine Uhrzeit ziehen, um sie im Kalender zu blocken. ☀ plant eine Aufgabe für den Tag, ✕ nimmt sie wieder herunter.",
+    'today.hint': "Aufgabe auf eine Uhrzeit ziehen, um sie im Kalender zu blocken. Eigene Termine ziehen zum Verschieben, am unteren Rand für die Länge; Rechtsklick für mehr. ☀ plant eine Aufgabe für den Tag, ✕ nimmt sie mitsamt Zeitblock wieder herunter.",
     'today.hintNoCal': "In den Einstellungen bei Microsoft oder Google anmelden, dann stehen hier deine Termine. ☀ plant eine Aufgabe für den Tag.",
     'mx.urgent': "Dringend",
     'mx.notUrgent': "Nicht dringend",
@@ -1994,11 +2026,11 @@ const I18N = {
     'rem.snooze': "+1 Stunde",
     'set.h.plan': "Planen, Erinnern und Rückblick",
     'set.todayStart.name': "Tag beginnt um",
-    'set.todayStart.desc': "Erste Stunde des Kalenders im Reiter Heute.",
+    'set.todayStart.desc': "Erste Stunde des Kalenders in Tag und Woche.",
     'set.todayEnd.name': "Tag endet um",
-    'set.todayEnd.desc': "Letzte Stunde des Kalenders im Reiter Heute.",
+    'set.todayEnd.desc': "Letzte Stunde des Kalenders in Tag und Woche.",
     'set.blockMinutes.name': "Länge eines Zeitblocks",
-    'set.blockMinutes.desc': "Minuten des Termins, wenn du eine Aufgabe in den Kalender des Tages ziehst.",
+    'set.blockMinutes.desc': "Minuten des Termins, wenn du eine Aufgabe auf eine Uhrzeit im Kalender ziehst.",
     'set.urgentDays.name': "Dringend innerhalb von Tagen",
     'set.urgentDays.desc': "Matrix: Eine Aufgabe ist dringend, wenn sie in so vielen Tagen fällig ist (oder für heute geplant).",
     'set.mediumImportant.name': "Mittlere Priorität gilt als wichtig",
@@ -2024,7 +2056,7 @@ const I18N = {
     'set.briefingOnStart.name': "Morgen-Briefing",
     'set.briefingOnStart.desc': "Beim ersten Start des Tages: Überfälliges, heute Fälliges, deine Termine, Erinnerungen, markierte Mails und der Wochenrückblick.",
     'set.intro.f.today': "Mein Tag",
-    'set.intro.f.today.desc': "Termine und Aufgaben nebeneinander, Morgen-Briefing",
+    'set.intro.f.today.desc': "Kalender mit Terminen und Aufgaben: Tag, Woche, Monat, Agenda; Morgen-Briefing",
     'set.intro.f.mail': "Mail zur Aufgabe",
     'set.intro.f.mail.desc': "Markierte Outlook-Mails werden Aufgaben",
     'set.intro.f.review': "Rückblick und Nachfassen",
@@ -2069,6 +2101,39 @@ const I18N = {
     'set.ownerMode.one': "Eine verantwortliche Person, andere arbeiten zu",
     'set.helperMarker.name': "Zeichen für Zuarbeit",
     'set.helperMarker.desc': "Kennzeichnet die Personen, die zuarbeiten, z. B. 👥 [[Erika Beispiel]]. Sie zählen für Filter und Einladungen, nicht als verantwortlich.",
+    'pl.view.time': "Stunden",
+    'cal.z.day': "Tag",
+    'cal.z.week': "Woche",
+    'cal.z.month': "Monat",
+    'cal.z.agenda': "Agenda",
+    'cal.events': "Termine",
+    'cal.thisWeek': "Diese Woche",
+    'cal.openDay': "Tag öffnen",
+    'cal.moreEvents': "+{n} Termine",
+    'cal.weekHint': "Aufgabe auf eine Uhrzeit ziehen für einen Zeitblock, in die obere Zeile, um sie für den Tag zu planen. Eigene Termine ziehen zum Verschieben, am unteren Rand für die Länge; Rechtsklick für mehr.",
+    'ev.openTask': "Aufgabe öffnen",
+    'ev.openOutlook': "In Outlook öffnen",
+    'ev.openGoogle': "In Google Kalender öffnen",
+    'ev.delete': "Termin löschen",
+    'ev.deleteTitle': "Termin löschen?",
+    'ev.deleteText': "„{subject}“ am {when} wird aus deinem Kalender gelöscht.",
+    'ev.deleted': "Termin „{subject}“ gelöscht.",
+    'ev.deletedHistory': "Termin am {when} gelöscht",
+    'ev.movedNotice': "Termin auf {when} verschoben.",
+    'ev.notOwn': "Termin mit Teilnehmern: in Outlook oder Google ändern",
+    'ev.ownHint': "Ziehen zum Verschieben, unterer Rand für die Länge, Rechtsklick für mehr",
+    'ev.resize': "Ziehen, um die Länge zu ändern",
+    'menu.todoSend': "In To Do übernehmen (Outlook-Aufgaben)",
+    'head.new': "Neu",
+    'head.number': "Nummer",
+    'head.report': "Bericht",
+    'head.mails': "Mails",
+    'head.template': "Vorlage",
+    'head.review': "Rückblick",
+    'head.briefing': "Briefing",
+    'head.todo': "To Do",
+    'head.settings': "Einstellungen",
+    'head.open': "Als Tab",
   },
 };
 
@@ -5917,7 +5982,7 @@ class TodoSync {
 
       const ids = new Set([...Object.keys(state.links)]);
       for (const [id, c] of cand) {
-        if (!c.mine || !c.list || state.tombstones.includes(id)) continue;
+        if ((!c.mine && !state.forced.includes(id)) || !c.list || state.tombstones.includes(id)) continue;
         const open = c.task.status.type === 'TODO' || c.task.status.type === 'IN_PROGRESS';
         const created = c.task.createdDate && c.task.createdDate.isValid() ? c.task.createdDate.format('YYYY-MM-DD') : '';
         if (state.links[id] || (open && (byNumber.has(id) || state.forced.includes(id) || !since || (created && created >= since)))) ids.add(id);
@@ -5944,7 +6009,8 @@ class TodoSync {
         if (link) link.missingSince = 0;
         const history = await this.history(c.task);
         const want = await this.desired(c.task, history, projects.get(c.tag) || '');
-        const inScope = c.mine && c.list;
+        // Your own tasks, and tasks of others you sent to To Do yourself (they stay in "forced").
+        const inScope = (c.mine || state.forced.includes(id)) && c.list;
         if (!link) {
           if (!inScope) continue;
           const found = byNumber.get(id);
@@ -5963,7 +6029,7 @@ class TodoSync {
             if (want.reminder) Object.assign(body, todoReminderPatch(want.reminder));
             const x = await this.graph('POST', '/me/todo/lists/' + encodeURIComponent(c.list.id) + '/tasks', body);
             state.links[id] = { list: c.list.id, todo: x.id, remote: this.remoteOf(x), vault: want };
-            state.forced = state.forced.filter((f) => f !== id);
+            if (c.mine) state.forced = state.forced.filter((f) => f !== id);
             counts.created++;
           } });
           continue;
@@ -7031,9 +7097,11 @@ const helperChanges = (descA, descB) => {
 /* ---------- Planner: calendar, agenda, kanban, heatmap (and the timeline) ---------- */
 
 const PL_BLOCK = 'tasks-command-center-planner';
-const PL_VIEWS = ['list', 'today', 'timeline', 'calendar', 'agenda', 'kanban', 'matrix', 'projects', 'people', 'heatmap', 'time'];
+const PL_VIEWS = ['list', 'calendar', 'timeline', 'kanban', 'matrix', 'projects', 'people', 'heatmap', 'time'];
 // Views that show only what the filters let through and can select tasks.
-const PL_SELECTABLE = ['list', 'calendar', 'agenda', 'kanban', 'matrix'];
+const PL_SELECTABLE = ['list', 'calendar', 'kanban', 'matrix'];
+// Former tabs: "today" and "agenda" are now zoom levels of the calendar.
+const PL_ALIASES = { today: ['calendar', 'day'], agenda: ['calendar', 'agenda'] };
 
 const newFilter = () => ({ ...PL_NO_FILTER, persons: [], keys: [], prios: [] });
 
@@ -7052,7 +7120,15 @@ class PlannerChild extends MarkdownRenderChild {
     this.plugin = plugin;
     this.sourcePath = sourcePath;
     const o = plOptions(source);
-    this.view = PL_VIEWS.includes(o.view) ? o.view : 'calendar';
+    const alias = PL_ALIASES[o.view];
+    this.view = alias ? alias[0] : PL_VIEWS.includes(o.view) ? o.view : 'calendar';
+    // Zoom of the calendar: an option of the code block, a former tab, or the last one used in the view.
+    // A code block "view: calendar" without zoom keeps the month, as before.
+    this.calZoom = CAL_ZOOMS.includes(o.zoom) ? o.zoom : alias ? alias[1]
+      : sourcePath ? 'month' : (CAL_ZOOMS.includes(plugin.settings.lastCalZoom) ? plugin.settings.lastCalZoom : 'day');
+    this.week = 0;
+    this.showEvents = true;
+    this.dragEvent = null;
     this.mine = truthy(o.mine);
     this.done = truthy(o.done);
     this.project = o.project ? (o.project.startsWith('#') ? o.project : '#' + o.project) : '';
@@ -7416,13 +7492,16 @@ class PlannerChild extends MarkdownRenderChild {
   currentView() {
     const f = this.f;
     return {
-      view: this.view, project: this.project, mine: this.mine, done: this.done, sort: { ...this.sort },
+      view: this.view, zoom: this.calZoom, project: this.project, mine: this.mine, done: this.done, sort: { ...this.sort },
       f: { persons: f.persons.slice(), keys: f.keys.slice(), prios: f.prios.slice(), field: f.field, mode: f.mode, from: f.from, to: f.to, query: f.query || '' },
     };
   }
 
   applyView(v) {
-    this.view = PL_VIEWS.includes(v.view) ? v.view : this.view;
+    const alias = PL_ALIASES[v.view];
+    this.view = alias ? alias[0] : PL_VIEWS.includes(v.view) ? v.view : this.view;
+    if (alias) this.calZoom = alias[1];
+    else if (CAL_ZOOMS.includes(v.zoom)) this.calZoom = v.zoom;
     this.project = v.project || '';
     this.mine = !!v.mine;
     this.done = !!v.done;
@@ -7671,14 +7750,9 @@ class PlannerChild extends MarkdownRenderChild {
       const head = root.createDiv({ cls: 'tcc-view-head tcc-pl-head' });
       head.createDiv({ cls: 'tcc-view-title', text: 'Tasks Command Center' });
       const actions = head.createDiv({ cls: 'tcc-view-actions' });
-      const action = (icon, tip, run) => {
-        const b = actions.createEl('button', { cls: 'clickable-icon' });
-        setIcon(b, icon);
-        setTooltip(b, tip);
-        b.addEventListener('click', run);
-      };
+      const action = headButton(actions);
       viewActions(this.plugin, action);
-      action('maximize-2', t('cmd.openView'), () => void this.plugin.openView());
+      action('maximize-2', t('head.open'), t('cmd.openView'), () => void this.plugin.openView());
     }
     const tabs = root.createDiv({ cls: 'tcc-pl-tabs' });
     for (const v of PL_VIEWS) {
@@ -7714,10 +7788,8 @@ class PlannerChild extends MarkdownRenderChild {
       const tl = new TimelineChild(this.plugin, src, holder, this.sourcePath);
       tl.match = active || this.baseKeys ? (x) => this.matches(x) : null;
       this.sub = this.addChild(tl);
-    } else if (this.view === 'calendar') this.calendar(body, items);
-    else if (this.view === 'agenda') this.agenda(body, items);
+    } else if (this.view === 'calendar') await renderCalendar(this, body, items);
     else if (this.view === 'kanban') await this.kanban(body, items);
-    else if (this.view === 'today') await renderToday(this, body, items);
     else if (this.view === 'matrix') renderMatrix(this, body, items);
     else if (this.view === 'projects') renderProjects(this, body, items);
     else if (this.view === 'people') renderPeople(this, body, items);
@@ -7863,7 +7935,25 @@ class PlannerChild extends MarkdownRenderChild {
 
   /* --- calendar (month) --- */
 
-  calendar(body, items) {
+  // Events of Outlook or Google as small lines: right click for the menu, click opens the task or the event.
+  eventLine(parent, e, withTime) {
+    const el = parent.createDiv({ cls: 'tcc-cal-ev is-' + e.source + (e.own ? ' is-own' : '') });
+    el.setText((withTime && !e.allDay ? e.start.format(C.timeFmt) + ' ' : '') + e.subject);
+    setTooltip(el, e.subject + '\n' + eventWhenText(e) + (e.location ? '\n' + e.location : ''));
+    el.addEventListener('click', (ev) => {
+      const task = linkedTask(this.plugin, e);
+      if (task) void this.plugin.openSource(task, ev);
+      else if (e.link) window.open(e.link);
+    });
+    el.addEventListener('contextmenu', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      eventMenu(this, ev, e);
+    });
+    return el;
+  }
+
+  calendar(body, items, data) {
     const base = moment().startOf('month').add(this.month, 'month');
     const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
     this.button(bar, '‹', () => { this.month--; });
@@ -7900,6 +7990,13 @@ class PlannerChild extends MarkdownRenderChild {
         const more = cell.createDiv({ cls: 'tcc-pl-more', text: t('pl.more', { n: list.length - shown.length }) });
         setTooltip(more, list.slice(4).map(({ it }) => (it.nr ? it.nr + ' ' : '') + it.text).join('\n'));
       }
+      // Events of the day below the tasks, at most three.
+      const evs = data ? eventsOn(data.events, iso) : [];
+      for (const e of evs.slice(0, 3)) this.eventLine(cell, e, true);
+      if (evs.length > 3) {
+        const more = cell.createDiv({ cls: 'tcc-pl-more', text: t('cal.moreEvents', { n: evs.length - 3 }) });
+        setTooltip(more, evs.slice(3).map((e) => (e.allDay ? '' : e.start.format(C.timeFmt) + ' ') + e.subject).join('\n'));
+      }
       this.dropTarget(cell, (it, kind) => this.plugin.setTaskDate(it.task, kind === 'sch' ? 'scheduledDate' : 'dueDate', iso));
     }
     body.createDiv({ cls: 'tcc-tl-foot', text: Platform.isMobile ? t('pl.calHintMobile') : t('pl.calHint') });
@@ -7907,7 +8004,7 @@ class PlannerChild extends MarkdownRenderChild {
 
   /* --- agenda --- */
 
-  agenda(body, items) {
+  agenda(body, items, data) {
     const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
     for (const n of [7, 14, 30]) this.button(bar, t('pl.days', { n }), () => { this.days = n; }, this.days === n);
     const today = isoDay(new Date());
@@ -7927,7 +8024,21 @@ class PlannerChild extends MarkdownRenderChild {
       const iso = addDays(today, k);
       const list = open.filter((it) => it.due === iso || (it.sch === iso && it.due !== iso));
       const label = k === 0 ? t('tl.today') : k === 1 ? t('pl.tomorrow') : moment(iso).format('dddd, ' + C.dateFmt);
-      section(label + (k < 2 ? ' · ' + moment(iso).format('dd, ' + C.dateFmt) : ''), list, (it) => (it.sch === iso && it.due !== iso ? t('tl.scheduled') : ''));
+      const title = label + (k < 2 ? ' · ' + moment(iso).format('dd, ' + C.dateFmt) : '');
+      // The events of the day stand above its tasks.
+      const evs = data ? eventsOn(data.events, iso) : [];
+      if (evs.length && !list.length) {
+        const sec = body.createDiv({ cls: 'tcc-pl-section' });
+        sec.createDiv({ cls: 'tcc-pl-section-head' }).createSpan({ text: title });
+        for (const e of evs) this.eventLine(sec, e, true);
+      } else if (evs.length) {
+        const sec = body.createDiv({ cls: 'tcc-pl-section' });
+        const h = sec.createDiv({ cls: 'tcc-pl-section-head' });
+        h.createSpan({ text: title });
+        h.createSpan({ cls: 'tcc-tl-count', text: String(list.length) });
+        for (const e of evs) this.eventLine(sec, e, true);
+        for (const it of list) this.entry(sec, it, it.sch === iso && it.due !== iso ? t('tl.scheduled') : '');
+      } else section(title, list, (it) => (it.sch === iso && it.due !== iso ? t('tl.scheduled') : ''));
       if (this.done) section(label + ' · ' + t('x.col.closed'), items.filter((it) => !it.open && it.closed === iso), null, 'is-done');
     }
     const later = open.filter((it) => it.due && it.due > addDays(today, this.days - 1)).length;
@@ -8184,241 +8295,6 @@ const makeItem = (x, names, deps, today) => {
   };
 };
 
-// Buttons in the head of the view and of a code block with header: true.
-const viewActions = (plugin, action) => {
-  action('plus-circle', t('cap.title'), () => new CaptureModal(plugin).open());
-  action('hash', t('cmd.openNumber'), () => void NumberModal.open(plugin));
-  action('file-bar-chart', t('cmd.report'), () => void plugin.openReport());
-  action('mail-plus', t('cmd.mailImport'), () => void plugin.mail.open());
-  action('list-checks', t('cmd.review'), () => void ReviewModal.start(plugin));
-  action('files', t('cmd.template'), () => void plugin.templates.choose());
-  action('sunrise', t('cmd.briefing'), () => void BriefingModal.show(plugin, true));
-};
-
-/* --- events of a day from Outlook and Google, kept for five minutes --- */
-
-class DayEvents {
-  constructor(plugin) {
-    this.plugin = plugin;
-    this.cache = new Map();
-  }
-
-  clear(iso) {
-    if (iso) this.cache.delete(iso);
-    else this.cache.clear();
-  }
-
-  async get(iso, force) {
-    const hit = this.cache.get(iso);
-    if (!force && hit && Date.now() - hit.at < 300000) return hit;
-    const p = this.plugin;
-    const out = { at: Date.now(), events: [], errors: [] };
-    const day = moment(iso, 'YYYY-MM-DD').startOf('day');
-    const end = day.clone().add(1, 'day');
-    if (p.todo.signedIn()) {
-      try {
-        const q = '/me/calendarView?startDateTime=' + encodeURIComponent(day.toISOString()) + '&endDateTime=' + encodeURIComponent(end.toISOString())
-          + '&$select=subject,start,end,isAllDay,location,showAs,webLink,isCancelled&$orderby=start/dateTime&$top=100';
-        const r = await p.todo.graph('GET', q, null, CAL_SCOPE);
-        const local = (x) => (x && x.dateTime ? moment.utc(String(x.dateTime).slice(0, 19)).local() : null);
-        for (const e of r.value || []) {
-          if (e.isCancelled) continue;
-          out.events.push({
-            source: 'outlook', subject: e.subject || '', allDay: !!e.isAllDay, start: local(e.start), end: local(e.end),
-            location: (e.location && e.location.displayName) || '', link: e.webLink || '', free: e.showAs === 'free',
-          });
-        }
-      } catch (e) {
-        out.errors.push('Outlook: ' + String((e && e.message) || e));
-      }
-    }
-    if (p.google.signedIn()) {
-      try {
-        const cal = encodeURIComponent(String(p.settings.googleCalendar || 'primary'));
-        const r = await p.google.api('GET', '/calendars/' + cal + '/events?singleEvents=true&orderBy=startTime&maxResults=100&timeMin='
-          + encodeURIComponent(day.toISOString()) + '&timeMax=' + encodeURIComponent(end.toISOString()));
-        for (const e of r.items || []) {
-          if (e.status === 'cancelled') continue;
-          const allDay = !!(e.start && e.start.date);
-          out.events.push({
-            source: 'google', subject: e.summary || '', allDay,
-            start: allDay ? moment(e.start.date) : moment(e.start.dateTime), end: allDay ? moment(e.end.date) : moment(e.end.dateTime),
-            location: e.location || '', link: e.htmlLink || '', free: e.transparency === 'transparent',
-          });
-        }
-      } catch (e) {
-        out.errors.push('Google: ' + String((e && e.message) || e));
-      }
-    }
-    out.events.sort((a, b) => Number(b.allDay) - Number(a.allDay) || (a.start ? a.start.valueOf() : 0) - (b.start ? b.start.valueOf() : 0));
-    this.cache.set(iso, out);
-    return out;
-  }
-}
-
-// A task blocked in the calendar: an event at the time, ⏳ on that day. Outlook first, then Google, else only ⏳.
-const timeBlock = async (plugin, it, iso, time) => {
-  const task = it.task;
-  const minutes = Math.max(15, Number(plugin.settings.blockMinutes) || 30);
-  const history = await plugin.todo.history(task);
-  const want = await plugin.todo.desired(task, history, it.project || '');
-  const r = {
-    subject: eventSubject(task), date: iso, allDay: false, time, duration: minutes, reminder: 5, teams: false, attendees: [], body: want.body,
-  };
-  let ok = false;
-  if (plugin.todo.signedIn()) ok = !!(await postEvent(plugin, task, r, t('today.block')));
-  else if (plugin.google.signedIn()) ok = !!(await plugin.google.createEvent(task, r));
-  else new Notice(t('today.noCalendar'));
-  if (it.sch !== iso) {
-    const fresh = plugin.taskAt(task.path, task.taskLocation.lineNumber) || task;
-    await plugin.setTaskDate(fresh, 'scheduledDate', iso);
-  }
-  plugin.dayEvents.clear(iso);
-  return ok;
-};
-
-/* --- Today: the calendar of the day next to the tasks for it --- */
-
-const renderToday = async (pl, body, items) => {
-  const p = pl.plugin;
-  const today = isoDay(new Date());
-  const iso = addDays(today, pl.day || 0);
-  const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
-  pl.button(bar, '‹', () => { pl.day = (pl.day || 0) - 1; });
-  pl.button(bar, t('tl.today'), () => { pl.day = 0; }, !pl.day);
-  pl.button(bar, '›', () => { pl.day = (pl.day || 0) + 1; });
-  bar.createSpan({ cls: 'tcc-pl-heading', text: moment(iso).format('dddd, ' + C.dateFmt) });
-  const reload = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('today.reload') } });
-  setIcon(reload, 'refresh-cw');
-  reload.addEventListener('click', () => {
-    p.dayEvents.clear(iso);
-    pl.refresh();
-  });
-  const wrap = body.createDiv({ cls: 'tcc-today' });
-  const calCol = wrap.createDiv({ cls: 'tcc-today-cal' });
-  const taskCol = wrap.createDiv({ cls: 'tcc-today-tasks' });
-
-  // Tasks of the day
-  const open = items.filter((it) => it.open);
-  const used = new Set();
-  const section = (title, list, opts) => {
-    const o = opts || {};
-    const sec = taskCol.createDiv({ cls: 'tcc-pl-section' + (o.cls ? ' ' + o.cls : '') });
-    const h = sec.createDiv({ cls: 'tcc-pl-section-head' });
-    h.createSpan({ text: title });
-    h.createSpan({ cls: 'tcc-tl-count', text: String(list.length) });
-    if (!list.length && o.empty) sec.createDiv({ cls: 'tcc-today-empty', text: o.empty });
-    for (const it of list) {
-      used.add(it.key);
-      const row = pl.entry(sec, it, o.when ? o.when(it) : '');
-      pl.draggable(row, it, 'today');
-      const btns = row.createDiv({ cls: 'tcc-today-btns' });
-      const btn = (icon, tip, run) => {
-        const b = btns.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': tip } });
-        setIcon(b, icon);
-        setTooltip(b, tip);
-        b.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          void Promise.resolve(run()).then(() => pl.refresh());
-        });
-      };
-      if (o.plan) btn('sun', t('today.plan'), () => p.setTaskDate(it.task, 'scheduledDate', iso));
-      if (o.unplan) btn('x', t('today.unplan'), () => p.change(null, it.task, (cur) => p.withChanges(cur, { scheduledDate: null }).toFileLineString()));
-      btn('check', t('qm.s.DONE'), () => p.setTaskStatus(it.task, 'DONE'));
-    }
-  };
-  const fmt = (d) => moment(d).format(C.shortFmt);
-  section(t('today.planned'), open.filter((it) => it.sch === iso), { unplan: true, empty: t('today.plannedEmpty') });
-  const dueToday = open.filter((it) => it.due === iso && !used.has(it.key));
-  if (dueToday.length) section(t('today.due'), dueToday, { plan: true });
-  if (iso === today) {
-    section(t('x.kpi.overdue'), open.filter((it) => it.overdue && !used.has(it.key)).sort((a, b) => a.due.localeCompare(b.due)), { plan: true, cls: 'is-overdue', when: (it) => fmt(it.due) });
-    section(t('today.inProgress'), open.filter((it) => it.type === 'IN_PROGRESS' && !used.has(it.key)), { plan: true });
-  }
-  const horizon = addDays(iso, 3);
-  const ideas = open.filter((it) => !used.has(it.key) && it.mine && ((it.due && it.due <= horizon) || it.prio === '0' || it.prio === '1'))
-    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 15);
-  section(t('today.ideas'), ideas, { plan: true, when: (it) => (it.due ? fmt(it.due) : '') });
-
-  // Calendar of the day
-  const start = Math.max(0, Math.min(23, Number(p.settings.todayStart) || 7));
-  const endH = Math.max(start + 1, Math.min(24, Number(p.settings.todayEnd) || 19));
-  const head = calCol.createDiv({ cls: 'tcc-today-calhead' });
-  const signed = p.todo.signedIn() || p.google.signedIn();
-  head.createSpan({ text: signed ? t('today.calendar') : t('today.calendarOff') });
-  const data = signed ? await p.dayEvents.get(iso) : { events: [], errors: [] };
-  for (const e of data.errors) calCol.createDiv({ cls: 'tcc-today-error', text: e });
-  const allDay = data.events.filter((e) => e.allDay);
-  if (allDay.length) {
-    const ad = calCol.createDiv({ cls: 'tcc-today-allday' });
-    for (const e of allDay) ad.createDiv({ cls: 'tcc-today-event is-allday is-' + e.source, text: e.subject });
-  }
-  const grid = calCol.createDiv({ cls: 'tcc-today-grid' });
-  const hourPx = 48;
-  grid.setCssProps({ '--tcc-hours': String(endH - start), '--tcc-hour': hourPx + 'px' });
-  for (let h = start; h < endH; h++) {
-    for (const m of [0, 30]) {
-      const slot = grid.createDiv({ cls: 'tcc-today-slot' + (m ? ' is-half' : '') });
-      if (!m) slot.createSpan({ cls: 'tcc-today-hour', text: String(h).padStart(2, '0') + ':00' });
-      const time = String(h).padStart(2, '0') + ':' + (m ? '30' : '00');
-      slot.dataset.time = time;
-      pl.dropTarget(slot, (it) => timeBlock(p, it, iso, time));
-    }
-  }
-  // Events as blocks; overlapping ones side by side, each group of overlapping events with its own width.
-  const timed = data.events.filter((e) => !e.allDay && e.start && e.end);
-  const placed = [];
-  let group = [];
-  let lanes = [];
-  let groupEnd = 0;
-  const close = () => {
-    for (const g of group) g.width = 100 / Math.max(1, lanes.length);
-    group = [];
-    lanes = [];
-  };
-  for (const e of timed) {
-    if (group.length && e.start.valueOf() >= groupEnd) close();
-    let lane = lanes.findIndex((endMs) => endMs <= e.start.valueOf());
-    if (lane < 0) {
-      lane = lanes.length;
-      lanes.push(0);
-    }
-    lanes[lane] = e.end.valueOf();
-    groupEnd = Math.max(groupEnd, e.end.valueOf());
-    const pe = { e, lane, width: 100 };
-    group.push(pe);
-    placed.push(pe);
-  }
-  close();
-  const minutesOf = (m) => m.hours() * 60 + m.minutes() + (m.isAfter(moment(iso).endOf('day')) ? 24 * 60 : 0);
-  const byNumber = new Map(items.filter((it) => it.nr).map((it) => [it.nr, it]));
-  for (const { e, lane, width } of placed) {
-    const a = Math.max(start * 60, minutesOf(e.start));
-    const b = Math.min(endH * 60, Math.max(a + 15, minutesOf(e.end)));
-    if (b <= start * 60 || a >= endH * 60) continue;
-    const el = grid.createDiv({ cls: 'tcc-today-event is-' + e.source + (e.free ? ' is-free' : '') });
-    el.setCssProps({ '--y': ((a - start * 60) / 60) * hourPx + 'px', '--h': Math.max(18, ((b - a) / 60) * hourPx - 2) + 'px', '--x': lane * width + '%', '--w': width + '%' });
-    el.createSpan({ cls: 'tcc-today-time', text: e.start.format(C.timeFmt) + '–' + e.end.format(C.timeFmt) });
-    el.createSpan({ text: ' ' + e.subject });
-    const nr = (/^([A-Z]{1,4}\d+)\b/.exec(e.subject) || [])[1];
-    const linked = nr ? byNumber.get(nr) : null;
-    setTooltip(el, e.subject + (e.location ? '\n' + e.location : '') + '\n' + e.start.format(C.timeFmt) + '–' + e.end.format(C.timeFmt));
-    if (linked) {
-      el.addClass('is-task');
-      pl.clickable(el, linked);
-    } else if (e.link) {
-      el.addEventListener('click', () => window.open(e.link));
-    }
-  }
-  if (iso === today) {
-    const now = moment();
-    const mins = now.hours() * 60 + now.minutes();
-    if (mins >= start * 60 && mins <= endH * 60) grid.createDiv({ cls: 'tcc-today-now' }).setCssProps({ '--y': ((mins - start * 60) / 60) * hourPx + 'px' });
-  }
-  body.createDiv({ cls: 'tcc-tl-foot', text: signed ? t('today.hint') : t('today.hintNoCal') });
-};
-
 /* --- Eisenhower matrix --- */
 
 const renderMatrix = (pl, body, items) => {
@@ -8673,6 +8549,585 @@ const followUpDraft = async (plugin, person, list) => {
   } catch (e) {
     new Notice(t('mail.failed', { message: String((e && e.message) || e) }), 12000);
   }
+};
+
+/* ---------- 1.4: the tab Calendar: day, week, month and agenda with the events of Outlook and Google ---------- */
+
+const CAL_ZOOMS = ['day', 'week', 'month', 'agenda'];
+const HOUR_PX = 48;
+
+// Buttons in the head of the view and of a code block with header: true: an icon and a short word each.
+const viewActions = (plugin, action) => {
+  action('plus-circle', t('head.new'), t('cap.title'), () => new CaptureModal(plugin).open());
+  action('hash', t('head.number'), t('cmd.openNumber'), () => void NumberModal.open(plugin));
+  action('file-bar-chart', t('head.report'), t('cmd.report'), () => void plugin.openReport());
+  action('mail-plus', t('head.mails'), t('cmd.mailImport'), () => void plugin.mail.open());
+  action('files', t('head.template'), t('cmd.template'), () => void plugin.templates.choose());
+  action('list-checks', t('head.review'), t('cmd.review'), () => void ReviewModal.start(plugin));
+  action('sunrise', t('head.briefing'), t('cmd.briefing'), () => void BriefingModal.show(plugin));
+};
+
+const headButton = (actions) => (icon, label, tip, run) => {
+  const b = actions.createEl('button', { cls: 'tcc-head-btn' });
+  setIcon(b.createSpan({ cls: 'tcc-head-icon' }), icon);
+  b.createSpan({ cls: 'tcc-head-label', text: label });
+  setTooltip(b, tip);
+  b.addEventListener('click', run);
+  return b;
+};
+
+/* --- events of Outlook and Google --- */
+
+class CalendarEvents {
+  constructor(plugin) {
+    this.plugin = plugin;
+    this.cache = new Map();
+  }
+
+  clear() {
+    this.cache.clear();
+  }
+
+  get(iso, force) {
+    return this.range(iso, iso, force);
+  }
+
+  // Events between two days (both included), kept for five minutes. "own": you organize it and nobody else is
+  // invited (time blocks, own appointments); only these can be moved and deleted from here.
+  async range(fromIso, toIso, force) {
+    const key = fromIso + '|' + toIso;
+    const hit = this.cache.get(key);
+    if (!force && hit && Date.now() - hit.at < 300000) return hit;
+    const p = this.plugin;
+    const out = { at: Date.now(), events: [], errors: [] };
+    const from = moment(fromIso, 'YYYY-MM-DD').startOf('day');
+    const to = moment(toIso, 'YYYY-MM-DD').add(1, 'day').startOf('day');
+    if (p.todo.signedIn()) {
+      try {
+        let url = '/me/calendarView?startDateTime=' + encodeURIComponent(from.toISOString()) + '&endDateTime=' + encodeURIComponent(to.toISOString())
+          + '&$select=id,subject,start,end,isAllDay,location,showAs,webLink,isCancelled,isOrganizer,attendees&$orderby=start/dateTime&$top=250';
+        const local = (x) => (x && x.dateTime ? moment.utc(String(x.dateTime).slice(0, 19)).local() : null);
+        const day = (x) => (x && x.dateTime ? moment(String(x.dateTime).slice(0, 10), 'YYYY-MM-DD') : null);
+        for (let n = 0; url && n < 10; n++) {
+          const r = await p.todo.graph('GET', url, null, CAL_SCOPE);
+          for (const e of r.value || []) {
+            if (e.isCancelled) continue;
+            const allDay = !!e.isAllDay;
+            out.events.push({
+              id: e.id, source: 'outlook', subject: e.subject || '', allDay,
+              start: allDay ? day(e.start) : local(e.start), end: allDay ? day(e.end) : local(e.end),
+              location: (e.location && e.location.displayName) || '', link: e.webLink || '', free: e.showAs === 'free',
+              own: !!e.isOrganizer && !(e.attendees || []).length,
+            });
+          }
+          url = r['@odata.nextLink'] || null;
+        }
+      } catch (e) {
+        out.errors.push('Outlook: ' + String((e && e.message) || e));
+      }
+    }
+    if (p.google.signedIn()) {
+      try {
+        const cal = encodeURIComponent(String(p.settings.googleCalendar || 'primary'));
+        const r = await p.google.api('GET', '/calendars/' + cal + '/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='
+          + encodeURIComponent(from.toISOString()) + '&timeMax=' + encodeURIComponent(to.toISOString()));
+        for (const e of r.items || []) {
+          if (e.status === 'cancelled') continue;
+          const allDay = !!(e.start && e.start.date);
+          out.events.push({
+            id: e.id, source: 'google', subject: e.summary || '', allDay,
+            start: allDay ? moment(e.start.date, 'YYYY-MM-DD') : moment(e.start.dateTime),
+            end: allDay ? moment(e.end.date, 'YYYY-MM-DD') : moment(e.end.dateTime),
+            location: e.location || '', link: e.htmlLink || '', free: e.transparency === 'transparent',
+            own: (!e.organizer || !!e.organizer.self) && !(e.attendees || []).some((a) => !a.self),
+          });
+        }
+      } catch (e) {
+        out.errors.push('Google: ' + String((e && e.message) || e));
+      }
+    }
+    out.events.sort((a, b) => Number(b.allDay) - Number(a.allDay) || (a.start ? a.start.valueOf() : 0) - (b.start ? b.start.valueOf() : 0));
+    this.cache.set(key, out);
+    return out;
+  }
+}
+
+// Events that touch a day; an all-day event counts on each of its days (its end is the day after).
+const eventsOn = (events, iso) => {
+  const a = moment(iso, 'YYYY-MM-DD');
+  const b = a.clone().add(1, 'day');
+  return events.filter((e) => e.start && e.end && e.start.isBefore(b) && (e.end.isAfter(a) || e.start.isSame(a)));
+};
+
+// The task an event belongs to: its subject starts with the number of the task.
+const linkedTask = (plugin, e) => {
+  const nr = (/^([A-Z]{1,4}\d+)\b/.exec(e.subject || '') || [])[1];
+  if (!nr) return null;
+  return plugin.tasksOf(plugin.tasksPlugin()).find((x) => numberOf(x.description) === nr) || null;
+};
+
+const calLabel = (plugin, e) => (e.source === 'google' ? plugin.settings.googleSourceLabel || '📆 Google' : plugin.settings.calendarSourceLabel || '📆 Outlook');
+const eventWhenText = (e) => (e.allDay ? e.start.format(C.dateFmt) : e.start.format(C.dateFmt + ' ' + C.timeFmt) + '–' + e.end.format(C.timeFmt));
+
+// A task blocked in the calendar: an event at the time, ⏳ on that day. Outlook first, then Google, else only ⏳.
+const timeBlock = async (plugin, it, iso, time) => {
+  const task = it.task;
+  const minutes = Math.max(15, Number(plugin.settings.blockMinutes) || 30);
+  const history = await plugin.todo.history(task);
+  const want = await plugin.todo.desired(task, history, it.project || '');
+  const r = {
+    subject: eventSubject(task), date: iso, allDay: false, time, duration: minutes, reminder: 5, teams: false, attendees: [], body: want.body,
+  };
+  let ok = false;
+  if (plugin.todo.signedIn()) ok = !!(await postEvent(plugin, task, r, t('today.block')));
+  else if (plugin.google.signedIn()) ok = !!(await plugin.google.createEvent(task, r));
+  else new Notice(t('today.noCalendar'));
+  if (it.sch !== iso) {
+    const fresh = plugin.taskAt(task.path, task.taskLocation.lineNumber) || task;
+    await plugin.setTaskDate(fresh, 'scheduledDate', iso);
+  }
+  plugin.dayEvents.clear();
+  return ok;
+};
+
+// Moves an own event to a day and time, with a new length if given; the task it belongs to gets a history line.
+const moveEvent = async (plugin, e, iso, time, minutes) => {
+  const dur = minutes || Math.max(15, Math.round((e.end.valueOf() - e.start.valueOf()) / 60000));
+  try {
+    if (e.source === 'outlook') {
+      await plugin.todo.graph('PATCH', '/me/events/' + encodeURIComponent(e.id), eventTimes(iso, false, time, dur), CAL_SCOPE);
+    } else {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const st = moment(iso + ' ' + time, 'YYYY-MM-DD HH:mm');
+      const cal = encodeURIComponent(String(plugin.settings.googleCalendar || 'primary'));
+      await plugin.google.api('PATCH', '/calendars/' + cal + '/events/' + encodeURIComponent(e.id) + '?sendUpdates=none', {
+        start: { dateTime: st.format('YYYY-MM-DDTHH:mm:ss'), timeZone: zone },
+        end: { dateTime: st.clone().add(dur, 'minutes').format('YYYY-MM-DDTHH:mm:ss'), timeZone: zone },
+      });
+    }
+  } catch (err) {
+    new Notice(t('cal.failed', { message: String((err && err.message) || err) }), 12000);
+    return false;
+  }
+  plugin.dayEvents.clear();
+  const when = eventWhen({ date: iso, allDay: false, time, duration: dur });
+  const task = linkedTask(plugin, e);
+  if (task) await plugin.addNoteToFile(task, t('cal.moved', { when }), calLabel(plugin, e));
+  new Notice(t('ev.movedNotice', { when }));
+  return true;
+};
+
+class ConfirmModal extends Modal {
+  constructor(app, title, text, ok, done) {
+    super(app);
+    this.title = title;
+    this.text = text;
+    this.ok = ok;
+    this.done = done;
+    this.value = false;
+  }
+  onOpen() {
+    this.titleEl.setText(this.title);
+    this.contentEl.createDiv({ text: this.text });
+    const bar = this.contentEl.createDiv({ cls: 'modal-button-container' });
+    bar.createEl('button', { cls: 'mod-warning', text: this.ok }).addEventListener('click', () => {
+      this.value = true;
+      this.close();
+    });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.done(this.value);
+  }
+}
+
+const confirmBox = (app, title, text, ok) => new Promise((resolve) => new ConfirmModal(app, title, text, ok, resolve).open());
+
+// Deletes an own event after asking; the task it belongs to gets a history line.
+const deleteEvent = async (plugin, e) => {
+  const when = eventWhenText(e);
+  if (!(await confirmBox(plugin.app, t('ev.deleteTitle'), t('ev.deleteText', { subject: e.subject, when }), t('ev.delete')))) return false;
+  try {
+    if (e.source === 'outlook') await plugin.todo.graph('DELETE', '/me/events/' + encodeURIComponent(e.id), null, CAL_SCOPE);
+    else {
+      const cal = encodeURIComponent(String(plugin.settings.googleCalendar || 'primary'));
+      await plugin.google.api('DELETE', '/calendars/' + cal + '/events/' + encodeURIComponent(e.id) + '?sendUpdates=none');
+    }
+  } catch (err) {
+    new Notice(t('cal.failed', { message: String((err && err.message) || err) }), 12000);
+    return false;
+  }
+  plugin.dayEvents.clear();
+  const task = linkedTask(plugin, e);
+  if (task) await plugin.addNoteToFile(task, t('ev.deletedHistory', { when }), calLabel(plugin, e));
+  new Notice(t('ev.deleted', { subject: e.subject }));
+  return true;
+};
+
+// Right click on an event: open the task or the event; own events can be deleted.
+const eventMenu = (pl, ev, e) => {
+  const p = pl.plugin;
+  const m = new Menu();
+  const task = linkedTask(p, e);
+  if (task) m.addItem((i) => i.setTitle(t('ev.openTask')).setIcon('check-square').onClick(() => void p.openSource(task, ev)));
+  if (e.link) m.addItem((i) => i.setTitle(e.source === 'google' ? t('ev.openGoogle') : t('ev.openOutlook')).setIcon('external-link').onClick(() => window.open(e.link)));
+  if (e.own) {
+    m.addSeparator();
+    m.addItem((i) => i.setTitle(t('ev.delete')).setIcon('trash-2').onClick(() => void deleteEvent(p, e).then((ok) => {
+      if (ok) pl.refresh();
+    })));
+  } else m.addItem((i) => i.setTitle(t('ev.notOwn')).setIsLabel(true));
+  m.showAtMouseEvent(ev);
+};
+
+// A slot of the time grid: a task dropped here gets a time block, an own event dropped here moves.
+// The lower half of a slot means a quarter past.
+const slotDrop = (pl, slot, iso, minute) => {
+  const p = pl.plugin;
+  slot.addEventListener('dragover', (ev) => {
+    ev.preventDefault();
+    slot.addClass('is-drop');
+  });
+  slot.addEventListener('dragleave', () => slot.removeClass('is-drop'));
+  slot.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    slot.removeClass('is-drop');
+    const r = slot.getBoundingClientRect();
+    const mins = minute + (ev.clientY - r.top >= r.height / 2 ? 15 : 0);
+    const time = String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+    const e = pl.dragEvent;
+    const d = pl.dragItem;
+    pl.dragEvent = null;
+    pl.dragItem = null;
+    pl.dragging = false;
+    if (e) void moveEvent(p, e, iso, time).then(() => pl.refresh());
+    else if (d) void timeBlock(p, d.it, iso, time).then(() => pl.refresh());
+  });
+};
+
+// An event as a block in a day column. Own events can be dragged to another time (or day) and made longer or
+// shorter at the lower edge, in quarters of an hour.
+const eventBlock = (pl, col, e, geom, byNumber) => {
+  const p = pl.plugin;
+  const el = col.createDiv({ cls: 'tcc-today-event is-' + e.source + (e.free ? ' is-free' : '') + (e.own ? ' is-own' : '') });
+  el.setCssProps({ '--y': geom.y + 'px', '--h': geom.h + 'px', '--x': geom.x + '%', '--w': geom.w + '%' });
+  el.createSpan({ cls: 'tcc-today-time', text: e.start.format(C.timeFmt) + '–' + e.end.format(C.timeFmt) });
+  el.createSpan({ text: ' ' + e.subject });
+  const nr = (/^([A-Z]{1,4}\d+)\b/.exec(e.subject) || [])[1];
+  const linked = nr ? byNumber.get(nr) : null;
+  setTooltip(el, e.subject + (e.location ? '\n' + e.location : '') + '\n' + e.start.format(C.timeFmt) + '–' + e.end.format(C.timeFmt)
+    + '\n' + (e.own ? t('ev.ownHint') : t('ev.notOwn')));
+  if (linked) el.addClass('is-task');
+  el.addEventListener('click', (ev) => {
+    if (pl.dragging || el.hasClass('is-resizing')) return;
+    if (linked) {
+      p.expect(linked.task, 'modal');
+      void p.editInline(ev, linked.task);
+    } else if (e.link) window.open(e.link);
+  });
+  el.addEventListener('contextmenu', (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    eventMenu(pl, ev, e);
+  });
+  if (!e.own || Platform.isMobile) return el;
+  el.setAttr('draggable', 'true');
+  el.addEventListener('dragstart', (ev) => {
+    pl.dragging = true;
+    pl.dragEvent = e;
+    pl.dragItem = null;
+    if (ev.dataTransfer) {
+      ev.dataTransfer.effectAllowed = 'move';
+      ev.dataTransfer.setData('text/plain', e.id);
+    }
+    el.addClass('is-dragging');
+  });
+  el.addEventListener('dragend', () => {
+    el.removeClass('is-dragging');
+    window.setTimeout(() => {
+      pl.dragging = false;
+      pl.dragEvent = null;
+    }, 50);
+  });
+  const grip = el.createDiv({ cls: 'tcc-ev-resize' });
+  setTooltip(grip, t('ev.resize'));
+  grip.addEventListener('mousedown', (down) => {
+    down.preventDefault();
+    down.stopPropagation();
+    const doc = el.ownerDocument;
+    const y0 = down.clientY;
+    const min0 = Math.max(15, Math.round((e.end.valueOf() - e.start.valueOf()) / 60000));
+    let mins = min0;
+    el.addClass('is-resizing');
+    pl.dragging = true;
+    const move = (mv) => {
+      mins = Math.max(15, Math.round((min0 + ((mv.clientY - y0) / HOUR_PX) * 60) / 15) * 15);
+      el.setCssProps({ '--h': Math.max(18, (mins / 60) * HOUR_PX - 2) + 'px' });
+    };
+    const up = () => {
+      doc.removeEventListener('mousemove', move);
+      doc.removeEventListener('mouseup', up);
+      window.setTimeout(() => {
+        el.removeClass('is-resizing');
+        pl.dragging = false;
+        if (mins !== min0) void moveEvent(p, e, e.start.format('YYYY-MM-DD'), e.start.format('HH:mm'), mins).then(() => pl.refresh());
+      }, 50);
+    };
+    doc.addEventListener('mousemove', move);
+    doc.addEventListener('mouseup', up);
+  });
+  return el;
+};
+
+const hourLabels = (parent, startH, endH) => {
+  const col = parent.createDiv({ cls: 'tcc-cal-hours' });
+  col.setCssProps({ '--tcc-hours': String(endH - startH), '--tcc-hour': HOUR_PX + 'px' });
+  for (let h = startH; h < endH; h++) col.createDiv({ cls: 'tcc-cal-hour', text: String(h).padStart(2, '0') + ':00' });
+};
+
+// The time grid of one day: slots to drop on, the events as blocks (overlapping ones side by side), a line for now.
+const dayColumn = (pl, col, iso, events, byNumber, startH, endH) => {
+  col.setCssProps({ '--tcc-hours': String(endH - startH), '--tcc-hour': HOUR_PX + 'px' });
+  for (let h = startH; h < endH; h++) {
+    for (const half of [0, 30]) {
+      const slot = col.createDiv({ cls: 'tcc-today-slot' + (half ? ' is-half' : '') });
+      if (!Platform.isMobile) slotDrop(pl, slot, iso, h * 60 + half);
+    }
+  }
+  const timed = events.filter((e) => !e.allDay && e.start && e.end);
+  const placed = [];
+  let group = [];
+  let lanes = [];
+  let groupEnd = 0;
+  const close = () => {
+    for (const g of group) g.width = 100 / Math.max(1, lanes.length);
+    group = [];
+    lanes = [];
+  };
+  for (const e of timed) {
+    if (group.length && e.start.valueOf() >= groupEnd) close();
+    let lane = lanes.findIndex((endMs) => endMs <= e.start.valueOf());
+    if (lane < 0) {
+      lane = lanes.length;
+      lanes.push(0);
+    }
+    lanes[lane] = e.end.valueOf();
+    groupEnd = Math.max(groupEnd, e.end.valueOf());
+    const pe = { e, lane, width: 100 };
+    group.push(pe);
+    placed.push(pe);
+  }
+  close();
+  const day0 = moment(iso, 'YYYY-MM-DD').valueOf();
+  const minutesOf = (m) => Math.round((m.valueOf() - day0) / 60000);
+  for (const { e, lane, width } of placed) {
+    const a = Math.max(startH * 60, minutesOf(e.start));
+    const b = Math.min(endH * 60, Math.max(a + 15, minutesOf(e.end)));
+    if (b <= startH * 60 || a >= endH * 60) continue;
+    eventBlock(pl, col, e, { y: ((a - startH * 60) / 60) * HOUR_PX, h: Math.max(18, ((b - a) / 60) * HOUR_PX - 2), x: lane * width, w: width }, byNumber);
+  }
+  if (iso === isoDay(new Date())) {
+    const now = moment();
+    const mins = now.hours() * 60 + now.minutes();
+    if (mins >= startH * 60 && mins <= endH * 60) col.createDiv({ cls: 'tcc-today-now' }).setCssProps({ '--y': ((mins - startH * 60) / 60) * HOUR_PX + 'px' });
+  }
+};
+
+const dayHours = (plugin) => {
+  const startH = Math.max(0, Math.min(23, Number(plugin.settings.todayStart) || 7));
+  return [startH, Math.max(startH + 1, Math.min(24, Number(plugin.settings.todayEnd) || 19))];
+};
+
+const reloadButton = (pl, bar) => {
+  const b = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('today.reload') } });
+  setIcon(b, 'refresh-cw');
+  setTooltip(b, t('today.reload'));
+  b.addEventListener('click', () => {
+    pl.plugin.dayEvents.clear();
+    pl.refresh();
+  });
+};
+
+/* --- the tab: zoom, then day, week, month or agenda --- */
+
+const renderCalendar = async (pl, body, items) => {
+  const p = pl.plugin;
+  const signed = p.todo.signedIn() || p.google.signedIn();
+  const bar = body.createDiv({ cls: 'tcc-tl-toolbar tcc-cal-zoom' });
+  for (const z of CAL_ZOOMS) {
+    pl.button(bar, t('cal.z.' + z), () => {
+      pl.calZoom = z;
+      if (!pl.sourcePath && !p.settingsUnreadable) {
+        p.settings.lastCalZoom = z;
+        void p.saveData(p.settings);
+      }
+    }, pl.calZoom === z);
+  }
+  if (signed) {
+    bar.createSpan({ cls: 'tcc-tl-gap' });
+    pl.button(bar, t('cal.events'), () => { pl.showEvents = !pl.showEvents; }, pl.showEvents);
+  }
+  const show = signed && pl.showEvents;
+  const empty = { events: [], errors: [] };
+  if (pl.calZoom === 'week') await renderWeek(pl, body, items, show);
+  else if (pl.calZoom === 'month') {
+    const base = moment().startOf('month').add(pl.month, 'month');
+    const data = show ? await p.dayEvents.range(base.clone().startOf('isoWeek').format('YYYY-MM-DD'), base.clone().endOf('month').endOf('isoWeek').format('YYYY-MM-DD')) : empty;
+    pl.calendar(body, items, data);
+  } else if (pl.calZoom === 'agenda') {
+    const today = isoDay(new Date());
+    const data = show ? await p.dayEvents.range(today, addDays(today, pl.days - 1)) : empty;
+    pl.agenda(body, items, data);
+  } else await renderDay(pl, body, items, show);
+};
+
+/* --- day: the calendar next to the tasks for the day --- */
+
+const renderDay = async (pl, body, items, show) => {
+  const p = pl.plugin;
+  const today = isoDay(new Date());
+  const iso = addDays(today, pl.day || 0);
+  const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
+  pl.button(bar, '‹', () => { pl.day = (pl.day || 0) - 1; });
+  pl.button(bar, t('tl.today'), () => { pl.day = 0; }, !pl.day);
+  pl.button(bar, '›', () => { pl.day = (pl.day || 0) + 1; });
+  bar.createSpan({ cls: 'tcc-pl-heading', text: moment(iso).format('dddd, ' + C.dateFmt) });
+  if (show) reloadButton(pl, bar);
+  const data = show ? await p.dayEvents.get(iso) : { events: [], errors: [] };
+  const events = eventsOn(data.events, iso);
+  const wrap = body.createDiv({ cls: 'tcc-today' });
+  const calCol = wrap.createDiv({ cls: 'tcc-today-cal' });
+  const taskCol = wrap.createDiv({ cls: 'tcc-today-tasks' });
+
+  // Tasks of the day
+  const open = items.filter((it) => it.open);
+  const used = new Set();
+  const section = (title, list, opts) => {
+    const o = opts || {};
+    const sec = taskCol.createDiv({ cls: 'tcc-pl-section' + (o.cls ? ' ' + o.cls : '') });
+    const h = sec.createDiv({ cls: 'tcc-pl-section-head' });
+    h.createSpan({ text: title });
+    h.createSpan({ cls: 'tcc-tl-count', text: String(list.length) });
+    if (!list.length && o.empty) sec.createDiv({ cls: 'tcc-today-empty', text: o.empty });
+    for (const it of list) {
+      used.add(it.key);
+      const row = pl.entry(sec, it, o.when ? o.when(it) : '');
+      pl.draggable(row, it, 'today');
+      const btns = row.createDiv({ cls: 'tcc-today-btns' });
+      const btn = (icon, tip, run) => {
+        const b = btns.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': tip } });
+        setIcon(b, icon);
+        setTooltip(b, tip);
+        b.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          void Promise.resolve(run()).then(() => pl.refresh());
+        });
+      };
+      if (o.plan) btn('sun', t('today.plan'), () => p.setTaskDate(it.task, 'scheduledDate', iso));
+      if (o.unplan) {
+        btn('x', t('today.unplan'), async () => {
+          await p.change(null, it.task, (cur) => p.withChanges(cur, { scheduledDate: null }).toFileLineString());
+          // Its time blocks of the day go too, after asking.
+          const blocks = it.nr ? events.filter((e) => e.own && !e.allDay && String(e.subject).startsWith(it.nr + ' ')) : [];
+          for (const e of blocks) await deleteEvent(p, e);
+        });
+      }
+      btn('check', t('qm.s.DONE'), () => p.setTaskStatus(it.task, 'DONE'));
+    }
+  };
+  const fmt = (d) => moment(d).format(C.shortFmt);
+  section(t('today.planned'), open.filter((it) => it.sch === iso), { unplan: true, empty: t('today.plannedEmpty') });
+  const dueToday = open.filter((it) => it.due === iso && !used.has(it.key));
+  if (dueToday.length) section(t('today.due'), dueToday, { plan: true });
+  if (iso === today) {
+    const late = open.filter((it) => it.overdue && !used.has(it.key)).sort((a, b) => a.due.localeCompare(b.due));
+    if (late.length) section(t('x.kpi.overdue'), late, { plan: true, cls: 'is-overdue', when: (it) => fmt(it.due) });
+    const busy = open.filter((it) => it.type === 'IN_PROGRESS' && !used.has(it.key));
+    if (busy.length) section(t('today.inProgress'), busy, { plan: true });
+  }
+  const horizon = addDays(iso, 3);
+  const ideas = open.filter((it) => !used.has(it.key) && it.mine && ((it.due && it.due <= horizon) || it.prio === '0' || it.prio === '1'))
+    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 15);
+  if (ideas.length) section(t('today.ideas'), ideas, { plan: true, when: (it) => (it.due ? fmt(it.due) : '') });
+
+  // Calendar of the day
+  const [startH, endH] = dayHours(p);
+  const head = calCol.createDiv({ cls: 'tcc-today-calhead' });
+  head.createSpan({ text: show ? t('today.calendar') : t('today.calendarOff') });
+  for (const e of data.errors) calCol.createDiv({ cls: 'tcc-today-error', text: e });
+  const allDay = events.filter((e) => e.allDay);
+  if (allDay.length) {
+    const ad = calCol.createDiv({ cls: 'tcc-today-allday' });
+    for (const e of allDay) {
+      const el = ad.createDiv({ cls: 'tcc-today-event is-allday is-' + e.source, text: e.subject });
+      el.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        eventMenu(pl, ev, e);
+      });
+    }
+  }
+  const grid = calCol.createDiv({ cls: 'tcc-cal-day' });
+  hourLabels(grid, startH, endH);
+  const byNumber = new Map(items.filter((it) => it.nr).map((it) => [it.nr, it]));
+  dayColumn(pl, grid.createDiv({ cls: 'tcc-cal-col' }), iso, events, byNumber, startH, endH);
+  body.createDiv({ cls: 'tcc-tl-foot', text: show ? t('today.hint') : t('today.hintNoCal') });
+};
+
+/* --- week: seven days side by side --- */
+
+const renderWeek = async (pl, body, items, show) => {
+  const p = pl.plugin;
+  const today = isoDay(new Date());
+  const monday = moment(today, 'YYYY-MM-DD').startOf('isoWeek').add(pl.week || 0, 'weeks');
+  const days = Array.from({ length: 7 }, (_, i) => monday.clone().add(i, 'days').format('YYYY-MM-DD'));
+  const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
+  pl.button(bar, '‹', () => { pl.week = (pl.week || 0) - 1; });
+  pl.button(bar, t('cal.thisWeek'), () => { pl.week = 0; }, !pl.week);
+  pl.button(bar, '›', () => { pl.week = (pl.week || 0) + 1; });
+  bar.createSpan({ cls: 'tcc-pl-heading', text: t('ppl.kw', { n: monday.isoWeek() }) + ' · ' + moment(days[0]).format(C.shortFmt) + ' – ' + moment(days[6]).format(C.dateFmt) });
+  if (show) reloadButton(pl, bar);
+  const data = show ? await p.dayEvents.range(days[0], days[6]) : { events: [], errors: [] };
+  for (const e of data.errors) body.createDiv({ cls: 'tcc-today-error', text: e });
+  const [startH, endH] = dayHours(p);
+  const byNumber = new Map(items.filter((it) => it.nr).map((it) => [it.nr, it]));
+  const open = items.filter((it) => it.open);
+  const wrap = body.createDiv({ cls: 'tcc-week' });
+  const head = wrap.createDiv({ cls: 'tcc-week-row' });
+  head.createDiv({ cls: 'tcc-cal-corner' });
+  for (const iso of days) {
+    const h = head.createDiv({ cls: 'tcc-week-day' + (iso === today ? ' is-today' : '') + (moment(iso).isoWeekday() > 5 ? ' is-weekend' : '') });
+    h.createSpan({ cls: 'tcc-week-dname', text: moment(iso).format('dd') });
+    h.createSpan({ cls: 'tcc-week-dnum', text: moment(iso).format(C.shortFmt) });
+    setTooltip(h, t('cal.openDay'));
+    h.addEventListener('click', () => {
+      pl.calZoom = 'day';
+      pl.day = moment(iso, 'YYYY-MM-DD').diff(moment(today, 'YYYY-MM-DD'), 'days');
+      pl.refresh();
+    });
+  }
+  // All-day events and the tasks of each day (due or planned); a task dropped here is planned for that day.
+  const allRow = wrap.createDiv({ cls: 'tcc-week-row' });
+  allRow.createDiv({ cls: 'tcc-cal-corner', text: t('cal.allDay') });
+  for (const iso of days) {
+    const cell = allRow.createDiv({ cls: 'tcc-week-allday' });
+    for (const e of eventsOn(data.events, iso).filter((x) => x.allDay)) {
+      const el = cell.createDiv({ cls: 'tcc-today-event is-allday is-' + e.source, text: e.subject });
+      el.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        eventMenu(pl, ev, e);
+      });
+    }
+    const tasks = open.filter((it) => it.due === iso || it.sch === iso);
+    for (const it of tasks.slice(0, 6)) pl.chip(cell, it, it.sch === iso && it.due !== iso ? 'sch' : 'due');
+    if (tasks.length > 6) cell.createDiv({ cls: 'tcc-pl-more', text: t('pl.more', { n: tasks.length - 6 }) });
+    pl.dropTarget(cell, (it) => p.setTaskDate(it.task, 'scheduledDate', iso));
+  }
+  const grid = wrap.createDiv({ cls: 'tcc-week-row tcc-week-grid' });
+  hourLabels(grid, startH, endH);
+  for (const iso of days) dayColumn(pl, grid.createDiv({ cls: 'tcc-cal-col' + (iso === today ? ' is-today' : '') }), iso, eventsOn(data.events, iso), byNumber, startH, endH);
+  body.createDiv({ cls: 'tcc-tl-foot', text: show ? t('cal.weekHint') : t('today.hintNoCal') });
 };
 
 /* ---------- Outlook calendar entries for tasks ---------- */
@@ -9878,10 +10333,10 @@ const showTaskMenu = (plugin, ev, task) => {
       });
     }).open());
   }
-  if (plugin.todo.signedIn()) {
-    item(t('menu.outlook'), 'calendar-plus', () => createOutlookEvent(plugin, task));
-  }
-  if (plugin.google.signedIn()) item(t('menu.google'), 'calendar-plus', () => createGoogleEvent(plugin, task));
+  // Both calendars are always offered; without sign-in the dialog says where to connect them.
+  item(t('menu.outlook'), 'calendar-plus', () => createOutlookEvent(plugin, task));
+  item(t('menu.google'), 'calendar-plus', () => createGoogleEvent(plugin, task));
+  if (plugin.todo.signedIn()) item(t('menu.todoSend'), 'list-plus', () => plugin.sendTaskToTodo(task));
   m.addSeparator();
   item(t('time.openTask'), 'file-text', () => plugin.openSource(task, ev));
   m.showAtMouseEvent(ev);
@@ -11108,8 +11563,12 @@ class BriefingModal extends Modal {
       pl.mine = true;
     });
     tile(data.overdue.length, t('x.kpi.overdue'), 'is-overdue', overdueView);
-    tile(data.due.length, t('brief.dueToday'), '', () => p.openViewAt('today'));
-    tile(data.planned.length, t('today.planned'), '', () => p.openViewAt('today'));
+    const myDay = () => p.openViewAt('calendar', (pl) => {
+      pl.calZoom = 'day';
+      pl.day = 0;
+    });
+    tile(data.due.length, t('brief.dueToday'), '', myDay);
+    tile(data.planned.length, t('today.planned'), '', myDay);
     tile(data.progress.length, t('today.inProgress'), '', () => p.openViewAt('kanban'));
     tile(data.waiting.length, t('brief.waiting'), 'is-overdue', () => p.openViewAt('people'));
     if (data.events) {
@@ -11154,7 +11613,7 @@ class BriefingModal extends Modal {
     });
     bar.createEl('button', { cls: 'mod-cta', text: t('brief.openToday') }).addEventListener('click', () => {
       this.close();
-      void p.openViewAt('today');
+      void myDay();
     });
     bar.createEl('button', { text: t('rv.close') }).addEventListener('click', () => this.close());
   }
@@ -11343,15 +11802,10 @@ class CommandCenterView extends ItemView {
     const head = root.createDiv({ cls: 'tcc-view-head' });
     head.createDiv({ cls: 'tcc-view-title', text: 'Tasks Command Center' });
     const actions = head.createDiv({ cls: 'tcc-view-actions' });
-    const action = (icon, tip, run) => {
-      const b = actions.createEl('button', { cls: 'clickable-icon' });
-      setIcon(b, icon);
-      setTooltip(b, tip);
-      b.addEventListener('click', run);
-    };
+    const action = headButton(actions);
     viewActions(this.plugin, action);
-    if (this.plugin.todo.signedIn()) action('refresh-cw', t('cmd.todoSync'), () => void this.plugin.todo.sync({ show: true }));
-    action('settings', t('view.settings'), () => {
+    if (this.plugin.todo.signedIn()) action('refresh-cw', t('head.todo'), t('cmd.todoSync'), () => void this.plugin.todo.sync({ show: true }));
+    action('settings', t('head.settings'), t('view.settings'), () => {
       this.app.setting.open();
       this.app.setting.openTabById(this.plugin.manifest.id);
     });
@@ -11382,7 +11836,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.todo = new TodoSync(this);
     this.time = new TimeTracker(this);
     this.bulk = new Bulk(this);
-    this.dayEvents = new DayEvents(this);
+    this.dayEvents = new CalendarEvents(this);
     this.mail = new MailImport(this);
     this.templates = new Templates(this);
     this.reminders = new Reminders(this);
@@ -11656,7 +12110,12 @@ class TasksCommandCenter extends obsidian.Plugin {
       callback: () => void this.compatCheck(this.tasksPlugin(), { show: true }),
     });
     this.addCommand({ id: 'open-number', name: t('cmd.openNumber'), callback: () => void NumberModal.open(this) });
-    this.addCommand({ id: 'open-today', name: t('cmd.today'), callback: () => void this.openViewAt('today') });
+    this.addCommand({
+      id: 'open-today', name: t('cmd.today'), callback: () => void this.openViewAt('calendar', (pl) => {
+        pl.calZoom = 'day';
+        pl.day = 0;
+      }),
+    });
     this.addCommand({ id: 'mail-import', name: t('cmd.mailImport'), callback: () => void this.mail.open() });
     this.addCommand({ id: 'weekly-review', name: t('cmd.review'), callback: () => void ReviewModal.start(this) });
     this.addCommand({ id: 'from-template', name: t('cmd.template'), callback: () => void this.templates.choose() });
@@ -12681,6 +13140,30 @@ class TasksCommandCenter extends obsidian.Plugin {
     pl.refresh();
   }
 
+  // Sends a task to Microsoft To Do: your own tasks from before the start date, and tasks of others you want to follow.
+  async sendTaskToTodo(task) {
+    if (!this.todo.signedIn()) {
+      new Notice(t('mail.signIn'));
+      return;
+    }
+    const id = blockIdOf(task).toLowerCase();
+    if (!id) {
+      new Notice(t('todo.noBlock'));
+      return;
+    }
+    const tag = (task.tags || []).find((g) => g.startsWith(C.prefix)) || '';
+    if (!this.todo.listFor(tag)) {
+      new Notice(t('todo.notMapped'));
+      return;
+    }
+    const state = await this.todo.loadState();
+    if (!state.forced.includes(id)) state.forced.push(id);
+    state.tombstones = state.tombstones.filter((x) => x !== id);
+    await this.todo.saveState();
+    new Notice(t('todo.sent'));
+    void this.todo.sync({ show: !!this.settings.todoDryRun });
+  }
+
   // The morning briefing once a day, after the tasks are loaded.
   async maybeBriefing() {
     if (!this.settings.briefingOnStart || this.settingsUnreadable || this.briefingBusy || new Date().getHours() < 5) return;
@@ -13142,7 +13625,7 @@ TasksCommandCenter.internals = {
   projectHealth, dependencyMap, newDependencyId, stampDay, lastActivity, checklistOf, reviewGroups, suggestProject, followUpLines,
   todoReminder, todoReminderPatch, DEP_MODES, addDependency, removeDependency, timeBlock, followUpDraft, allItems, makeItem,
   ReviewModal, BriefingModal, helperParts, helperTokens, helpersOf, setHelpersInDescription, setResponsible, helperChanges,
-  mineFilter, othersFilter, ownerTokens, isOpenTask,
+  mineFilter, othersFilter, ownerTokens, isOpenTask, eventsOn, CAL_ZOOMS, PL_VIEWS,
 };
 
 module.exports = TasksCommandCenter;
