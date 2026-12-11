@@ -94,7 +94,9 @@ A coffee via PayPal (with a QR code), a bug report or an idea on GitHub, and lin
 
 ![The whole view with the list](images/view.jpg)
 
-**Open Tasks Command Center** opens one tab with nine tabs of its own: **List, Calendar, Timeline, Kanban, Matrix, Projects, People, Heatmap, Hours**. The view remembers the last tab and the last zoom of the calendar.
+**Open Tasks Command Center** opens one tab with nine tabs of its own: **List, Calendar, Timeline, Kanban, Matrix, Projects, People, Heatmap, Hours**. The view remembers the last tab and the last zoom of the calendar. Under **Settings → View and cards → Tabs of the view** you hide the tabs you do not need and give each tab a color: the open tab is filled with it, the others show it in a lighter shade.
+
+![Tabs of the view: show and color](images/settings-tabs.jpg)
 
 ### The header
 
@@ -500,6 +502,8 @@ One `.xlsx` per project, for people who do not use Obsidian. Put it into a folde
 
 *Settings → Excel*, the row of the project: enter the path of the file, optionally choose a logo with the image button. The upload button writes the file now; your first export is always started by you.
 
+**Template**: *Settings → Excel → Excel template → Save template* (or the command *Excel: save an empty template*) saves an empty file in the format of the plugin to your folder for exports. Show it to your team, or let them fill it in: set it as the file of a project, and their rows become tasks. You can also download it: [English](https://github.com/eszeem/tasks-command-center/raw/main/docs/excel/tasks-command-center-template.xlsx), [German](https://github.com/eszeem/tasks-command-center/raw/main/docs/excel/tasks-command-center-vorlage.xlsx).
+
 ### The workbook
 
 ![The sheet Tasks of the workbook](images/excel.jpg)
@@ -643,7 +647,7 @@ The **Report** button in the view or the command *Status report*: choose a proje
 
 Below the start page the settings are grouped into pages. **People and projects** holds the groups People and owners and Projects. **View and cards** holds Dashboard and Appearance. **History** and **Planning, reminders and review** are pages of their own. **Time, capture and exports** holds Time tracking and quick capture and Exports and reports. Under **Integrations** the list **Set up in this order** says what to connect first and what each step opens; then each tool has a page with its state: **Microsoft To Do and Outlook**, **Excel**, **Microsoft Lists** and **Google Calendar**. Microsoft and Google start with a step-by-step assistant with buttons. The search of the Obsidian settings still finds every setting inside the pages.
 
-Your settings live in `data.json` in the folder of the plugin. At every save the plugin keeps a copy, `data.backup.json`. If `data.json` is ever empty or broken, for example after a cloud sync, the plugin takes the copy at the next start and tells you so.
+Your settings live in `data.json` in the folder of the plugin. The plugin writes them through a temporary file that replaces `data.json` in one step, never as an empty file, and keeps a copy, `data.backup.json`. If something outside the plugin empties or breaks `data.json` while Obsidian runs, for example a cloud sync, the plugin writes its settings back at once and tells you so; at the next start it would take the copy.
 
 <a id="numbers"></a>
 **Numbers**: tasks created by quick capture, templates, mails or from Excel get the next number of their project. The prefix comes from a line of the project note such as ``Prefix for numbers: `A` `` (setting *Number prefix marker*). The plugin looks at all numbers in the vault and, if you set one, at a counter note with lines like `A 12`.
@@ -680,6 +684,7 @@ Your settings live in `data.json` in the folder of the plugin. At every save the
 | | Date format, short date format, time format | Moment.js formats for the history. |
 | | Word for informal deadlines | For example *by* in `*(by end of May)*`. |
 | Appearance | Card layout | Every part of a task on its own line, buttons at the top right. |
+| | Tabs of the view | Show or hide each tab of the view and give it a color of its own. |
 | | Parts of a card | Per part of the card: show or hide it, an icon or a word on the left, and a color of its own (✕: the color of the theme). |
 | | Status styles | In progress as a half-filled box, cancelled grey and struck through. |
 | | Hide project tags | In rendered tasks. |
@@ -702,6 +707,7 @@ Your settings live in `data.json` in the folder of the plugin. At every save the
 | | Sound | A chime at the end of a phase. |
 | | Number prefix without project | For tasks captured into the daily note. |
 | Excel | Logo | Default logo of the overview sheet. |
+| | Excel template | Saves an empty file in the format of the plugin to the folder for exports. |
 | | Column “Latest update” | The newest history entry per task. Check that the readers may see your comments. |
 | | Update the file automatically | Write the file again after tasks changed. |
 | | Take over changes from Excel and Lists automatically | Without review. |
@@ -755,7 +761,7 @@ Your settings live in `data.json` in the folder of the plugin. At every save the
 | Start Pomodoro for task / Start time tracking for task | in the editor |
 | Stop timer and save time | while a timer runs |
 | Send task to To Do / To Do: sync now | Microsoft To Do |
-| Excel: write project file / take over changes from the project file / check all project files | Excel |
+| Excel: write project file / take over changes from the project file / check all project files / save an empty template | Excel |
 | Microsoft Lists: sync now | Lists |
 
 ## 25. Privacy and network

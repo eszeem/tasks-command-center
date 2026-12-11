@@ -94,7 +94,9 @@ Ein Kaffee über PayPal (mit QR-Code), eine Fehlermeldung oder eine Idee auf Git
 
 ![Die ganze Ansicht mit der Liste](images/view.jpg)
 
-**Tasks Command Center öffnen** öffnet einen Tab mit neun eigenen Reitern: **Liste, Kalender, Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap, Stunden**. Die Ansicht merkt sich den letzten Reiter und die letzte Zoomstufe des Kalenders.
+**Tasks Command Center öffnen** öffnet einen Tab mit neun eigenen Reitern: **Liste, Kalender, Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap, Stunden**. Die Ansicht merkt sich den letzten Reiter und die letzte Zoomstufe des Kalenders. Unter **Einstellungen → Ansicht und Karten → Reiter der Ansicht** blendest du Reiter aus, die du nicht brauchst, und gibst jedem Reiter eine Farbe: der offene Reiter ist damit gefüllt, die anderen zeigen sie in einem helleren Ton.
+
+![Reiter der Ansicht: anzeigen und Farbe](images/settings-tabs.jpg)
 
 ### Die Kopfzeile
 
@@ -500,6 +502,8 @@ Eine `.xlsx` je Projekt, für alle, die nicht mit Obsidian arbeiten. Leg sie in 
 
 *Einstellungen → Excel*, die Zeile des Projekts: den Pfad der Datei eintragen, auf Wunsch über den Bild-Knopf ein Logo wählen. Der Hochlade-Knopf schreibt die Datei sofort; den ersten Export startest immer du.
 
+**Vorlage**: *Einstellungen → Excel → Excel-Vorlage → Vorlage speichern* (oder der Befehl *Excel: leere Vorlage speichern*) legt eine leere Datei im Format des Plugins in deinen Ordner für Exporte. Zeig sie deinem Team oder lass sie ausfüllen: Trägst du sie bei einem Projekt als Datei ein, werden die Zeilen zu Aufgaben. Du kannst sie auch herunterladen: [Deutsch](https://github.com/eszeem/tasks-command-center/raw/main/docs/excel/tasks-command-center-vorlage.xlsx), [Englisch](https://github.com/eszeem/tasks-command-center/raw/main/docs/excel/tasks-command-center-template.xlsx).
+
 ### Die Arbeitsmappe
 
 ![Das Blatt Aufgaben der Arbeitsmappe](images/excel.jpg)
@@ -643,7 +647,7 @@ Der Knopf **Bericht** in der Ansicht oder der Befehl *Statusbericht*: ein Projek
 
 Unter der Startseite sind die Einstellungen in Seiten gegliedert. **Personen und Projekte** enthält die Gruppen Personen und Verantwortliche sowie Projekte. **Ansicht und Karten** enthält Dashboard und Darstellung. **Verlauf** und **Planen, Erinnern und Rückblick** sind eigene Seiten. **Zeit, Erfassung und Exporte** enthält Zeiterfassung und Schnellerfassung sowie Exporte und Berichte. Unter **Integrationen** sagt die Liste **In dieser Reihenfolge einrichten**, was du zuerst verbindest und was jeder Schritt bringt; danach hat jedes Werkzeug eine Seite mit seinem Status: **Microsoft To Do und Outlook**, **Excel**, **Microsoft Lists** und **Google Kalender**. Microsoft und Google beginnen mit einem Assistenten Schritt für Schritt mit Knöpfen. Die Suche der Obsidian-Einstellungen findet weiterhin jede Einstellung in den Seiten.
 
-Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speichern legt das Plugin eine Kopie an, `data.backup.json`. Ist `data.json` einmal leer oder beschädigt, etwa nach einem Cloud-Abgleich, nimmt das Plugin beim nächsten Start die Kopie und sagt dir Bescheid.
+Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Das Plugin schreibt sie über eine temporäre Datei, die `data.json` in einem Schritt ersetzt, nie als leere Datei, und legt eine Kopie an, `data.backup.json`. Leert oder beschädigt etwas außerhalb des Plugins `data.json`, während Obsidian läuft, etwa ein Cloud-Abgleich, schreibt das Plugin seine Einstellungen sofort zurück und sagt dir Bescheid; beim nächsten Start nähme es die Kopie.
 
 <a id="nummern"></a>
 **Nummern**: Aufgaben aus der Schnellerfassung, aus Vorlagen, aus Mails oder aus Excel bekommen die nächste Nummer ihres Projekts. Das Kürzel kommt aus einer Zeile der Projektnotiz wie ``Kürzel für Nummern: `A` `` (Einstellung *Kennzeichen des Nummernkürzels*). Das Plugin sieht sich alle Nummern im Vault an und, wenn du eine festlegst, eine Zähler-Notiz mit Zeilen wie `A 12`.
@@ -680,6 +684,7 @@ Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speic
 | | Datumsformat, kurzes Datumsformat, Uhrzeitformat | Moment.js-Formate für den Verlauf. |
 | | Wort für ungefähre Fristen | Zum Beispiel *bis* in `*(bis Ende Mai)*`. |
 | Darstellung | Kartenansicht | Jeder Teil einer Aufgabe auf eigener Zeile, Knöpfe oben rechts. |
+| | Reiter der Ansicht | Jeden Reiter der Ansicht anzeigen oder ausblenden und ihm eine eigene Farbe geben. |
 | | Teile der Karte | Je Teil der Karte: anzeigen oder ausblenden, links ein Icon oder ein Wort, eine eigene Farbe (✕: die Farbe des Designs). |
 | | Status-Darstellung | In Bearbeitung als halb gefülltes Kästchen, Verworfen grau und durchgestrichen. |
 | | Projekt-Tags ausblenden | In angezeigten Aufgaben. |
@@ -702,6 +707,7 @@ Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speic
 | | Ton | Ein Klang am Ende einer Phase. |
 | | Nummernkürzel ohne Projekt | Für Aufgaben, die in die Tagesnotiz erfasst werden. |
 | Excel | Logo | Standardlogo des Blatts Übersicht. |
+| | Excel-Vorlage | Legt eine leere Datei im Format des Plugins in den Ordner für Exporte. |
 | | Spalte „Letzter Stand“ | Der neueste Verlaufseintrag je Aufgabe. Prüfe, ob die Leser deine Kommentare sehen dürfen. |
 | | Datei automatisch aktualisieren | Die Datei nach Änderungen an Aufgaben neu schreiben. |
 | | Änderungen aus Excel und Lists automatisch übernehmen | Ohne Prüfung. |
@@ -755,7 +761,7 @@ Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speic
 | Pomodoro für Aufgabe starten / Zeiterfassung für Aufgabe starten | im Editor |
 | Timer stoppen und Zeit speichern | während ein Timer läuft |
 | Aufgabe nach To Do schicken / To Do: jetzt abgleichen | Microsoft To Do |
-| Excel: Projektdatei schreiben / Änderungen aus der Projektdatei übernehmen / alle Projektdateien prüfen | Excel |
+| Excel: Projektdatei schreiben / Änderungen aus der Projektdatei übernehmen / alle Projektdateien prüfen / leere Vorlage speichern | Excel |
 | Microsoft Lists: jetzt abgleichen | Lists |
 
 ## 25. Datenschutz und Netzwerk

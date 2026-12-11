@@ -494,3 +494,18 @@ test('granted Microsoft permissions and the parts of a card', () => {
   assert.deepEqual(I.DEFAULT_SETTINGS.partHidden, {}, 'all parts shown by default');
   assert.deepEqual(I.DEFAULT_SETTINGS.partColors, {}, 'colors of the theme by default');
 });
+
+test('tabs of the view and the settings file', () => {
+  assert.deepEqual(I.shownTabs({}), ['list', 'calendar', 'timeline', 'kanban', 'matrix', 'projects', 'people', 'heatmap', 'time'], 'all tabs by default');
+  assert.deepEqual(I.shownTabs({ tabHidden: { kanban: true, time: true } }), ['list', 'calendar', 'timeline', 'matrix', 'projects', 'people', 'heatmap']);
+  const all = Object.fromEntries(['list', 'calendar', 'timeline', 'kanban', 'matrix', 'projects', 'people', 'heatmap', 'time'].map((v) => [v, true]));
+  assert.equal(I.shownTabs({ tabHidden: all }).length, 9, 'never no tab at all');
+  assert.equal(I.settingsText({}), '', 'an empty object is never written');
+  assert.equal(I.settingsText(null), '');
+  assert.equal(I.settingsText([1, 2, 3, 4, 5, 6]), '', 'no list');
+  const text = I.settingsText(I.DEFAULT_SETTINGS);
+  assert.ok(text.length > 500, 'the defaults are written');
+  assert.deepEqual(JSON.parse(text), JSON.parse(JSON.stringify(I.DEFAULT_SETTINGS)));
+  assert.deepEqual(I.DEFAULT_SETTINGS.tabHidden, {});
+  assert.deepEqual(I.DEFAULT_SETTINGS.tabColors, {});
+});

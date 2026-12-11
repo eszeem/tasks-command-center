@@ -2246,3 +2246,147 @@ body.tcc-color-history .plugin-tasks-list-item ul.tcc-history a { color: var(--t
 .tcc-setup-order { margin: 0; padding-inline-start: 1.4em; }
 .tcc-setup-order li { margin-bottom: 3px; }
 
+
+/* ---------- 1.4.1: tabs of the view in a color of their own (settings: Tabs of the view) ----------
+   The open tab is filled with the color (text white or black, whichever reads better), the others show the color
+   in a lighter shade on dark themes and a darker one on light themes. */
+.tcc-pl-tabs .tcc-pl-tab {
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+}
+body.tcc-tabcolor-list .tcc-pl-tabs .tcc-pl-tab[data-tab="list"] {
+  color: oklch(from var(--tcc-tab-list) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-list .tcc-pl-tabs .tcc-pl-tab[data-tab="list"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-list) 22%, transparent);
+}
+body.tcc-tabcolor-list .tcc-pl-tabs .tcc-pl-tab[data-tab="list"].is-active {
+  background-color: var(--tcc-tab-list);
+  border-bottom-color: var(--tcc-tab-list);
+  color: oklch(from var(--tcc-tab-list) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-list .tcc-pl-tabs .tcc-pl-tab[data-tab="list"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-list) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-calendar .tcc-pl-tabs .tcc-pl-tab[data-tab="calendar"] {
+  color: oklch(from var(--tcc-tab-calendar) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-calendar .tcc-pl-tabs .tcc-pl-tab[data-tab="calendar"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-calendar) 22%, transparent);
+}
+body.tcc-tabcolor-calendar .tcc-pl-tabs .tcc-pl-tab[data-tab="calendar"].is-active {
+  background-color: var(--tcc-tab-calendar);
+  border-bottom-color: var(--tcc-tab-calendar);
+  color: oklch(from var(--tcc-tab-calendar) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-calendar .tcc-pl-tabs .tcc-pl-tab[data-tab="calendar"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-calendar) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-timeline .tcc-pl-tabs .tcc-pl-tab[data-tab="timeline"] {
+  color: oklch(from var(--tcc-tab-timeline) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-timeline .tcc-pl-tabs .tcc-pl-tab[data-tab="timeline"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-timeline) 22%, transparent);
+}
+body.tcc-tabcolor-timeline .tcc-pl-tabs .tcc-pl-tab[data-tab="timeline"].is-active {
+  background-color: var(--tcc-tab-timeline);
+  border-bottom-color: var(--tcc-tab-timeline);
+  color: oklch(from var(--tcc-tab-timeline) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-timeline .tcc-pl-tabs .tcc-pl-tab[data-tab="timeline"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-timeline) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-kanban .tcc-pl-tabs .tcc-pl-tab[data-tab="kanban"] {
+  color: oklch(from var(--tcc-tab-kanban) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-kanban .tcc-pl-tabs .tcc-pl-tab[data-tab="kanban"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-kanban) 22%, transparent);
+}
+body.tcc-tabcolor-kanban .tcc-pl-tabs .tcc-pl-tab[data-tab="kanban"].is-active {
+  background-color: var(--tcc-tab-kanban);
+  border-bottom-color: var(--tcc-tab-kanban);
+  color: oklch(from var(--tcc-tab-kanban) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-kanban .tcc-pl-tabs .tcc-pl-tab[data-tab="kanban"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-kanban) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-matrix .tcc-pl-tabs .tcc-pl-tab[data-tab="matrix"] {
+  color: oklch(from var(--tcc-tab-matrix) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-matrix .tcc-pl-tabs .tcc-pl-tab[data-tab="matrix"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-matrix) 22%, transparent);
+}
+body.tcc-tabcolor-matrix .tcc-pl-tabs .tcc-pl-tab[data-tab="matrix"].is-active {
+  background-color: var(--tcc-tab-matrix);
+  border-bottom-color: var(--tcc-tab-matrix);
+  color: oklch(from var(--tcc-tab-matrix) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-matrix .tcc-pl-tabs .tcc-pl-tab[data-tab="matrix"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-matrix) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-projects .tcc-pl-tabs .tcc-pl-tab[data-tab="projects"] {
+  color: oklch(from var(--tcc-tab-projects) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-projects .tcc-pl-tabs .tcc-pl-tab[data-tab="projects"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-projects) 22%, transparent);
+}
+body.tcc-tabcolor-projects .tcc-pl-tabs .tcc-pl-tab[data-tab="projects"].is-active {
+  background-color: var(--tcc-tab-projects);
+  border-bottom-color: var(--tcc-tab-projects);
+  color: oklch(from var(--tcc-tab-projects) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-projects .tcc-pl-tabs .tcc-pl-tab[data-tab="projects"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-projects) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-people .tcc-pl-tabs .tcc-pl-tab[data-tab="people"] {
+  color: oklch(from var(--tcc-tab-people) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-people .tcc-pl-tabs .tcc-pl-tab[data-tab="people"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-people) 22%, transparent);
+}
+body.tcc-tabcolor-people .tcc-pl-tabs .tcc-pl-tab[data-tab="people"].is-active {
+  background-color: var(--tcc-tab-people);
+  border-bottom-color: var(--tcc-tab-people);
+  color: oklch(from var(--tcc-tab-people) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-people .tcc-pl-tabs .tcc-pl-tab[data-tab="people"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-people) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-heatmap .tcc-pl-tabs .tcc-pl-tab[data-tab="heatmap"] {
+  color: oklch(from var(--tcc-tab-heatmap) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-heatmap .tcc-pl-tabs .tcc-pl-tab[data-tab="heatmap"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-heatmap) 22%, transparent);
+}
+body.tcc-tabcolor-heatmap .tcc-pl-tabs .tcc-pl-tab[data-tab="heatmap"].is-active {
+  background-color: var(--tcc-tab-heatmap);
+  border-bottom-color: var(--tcc-tab-heatmap);
+  color: oklch(from var(--tcc-tab-heatmap) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-heatmap .tcc-pl-tabs .tcc-pl-tab[data-tab="heatmap"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-heatmap) min(l, 0.5) c h);
+}
+body.tcc-tabcolor-time .tcc-pl-tabs .tcc-pl-tab[data-tab="time"] {
+  color: oklch(from var(--tcc-tab-time) max(l, 0.76) c h);
+}
+body.tcc-tabcolor-time .tcc-pl-tabs .tcc-pl-tab[data-tab="time"]:hover {
+  background-color: color-mix(in srgb, var(--tcc-tab-time) 22%, transparent);
+}
+body.tcc-tabcolor-time .tcc-pl-tabs .tcc-pl-tab[data-tab="time"].is-active {
+  background-color: var(--tcc-tab-time);
+  border-bottom-color: var(--tcc-tab-time);
+  color: oklch(from var(--tcc-tab-time) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+body.theme-light.tcc-tabcolor-time .tcc-pl-tabs .tcc-pl-tab[data-tab="time"]:not(.is-active) {
+  color: oklch(from var(--tcc-tab-time) min(l, 0.5) c h);
+}
+
+/* Settings: the tabs as a table with a preview of each tab */
+.tcc-tabs-row { grid-template-columns: minmax(150px, 1.4fr) 80px 110px; }
+.tcc-tabs-preview { margin: 0; border-bottom: none; }
+.tcc-tabs-preview .tcc-pl-tab { display: inline-block; padding: 2px var(--size-4-3); font-size: var(--font-ui-small); }
+.tcc-tabs-preview .tcc-pl-tab.has-color {
+  background-color: var(--tcc-tab-c);
+  border-bottom-color: var(--tcc-tab-c);
+  color: oklch(from var(--tcc-tab-c) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+}
+

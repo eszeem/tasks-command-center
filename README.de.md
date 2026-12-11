@@ -91,7 +91,7 @@ Verantwortlich, Zuarbeit, Frist, Erinnerung, der letzte Verlauf und die Aktionen
 
 <img src="https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/hl-excel.png" alt="Die Excel-Datei eines Projekts">
 
-Eine Datei je Projekt mit Diagrammen. Was Team oder Kunde dort ändern, kommt in deine Notizen zurück, mit Namen.
+Eine Datei je Projekt mit Diagrammen. Was Team oder Kunde dort ändern, kommt in deine Notizen zurück, mit Namen. [Excel-Vorlage herunterladen](https://github.com/eszeem/tasks-command-center/raw/main/docs/excel/tasks-command-center-vorlage.xlsx), um zu sehen, was dein Team bekommt.
 
 </td>
 </tr>

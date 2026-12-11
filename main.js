@@ -137,6 +137,8 @@ const DEFAULT_SETTINGS = {
   authorName: '',
   partHidden: {},
   partColors: {},
+  tabHidden: {},
+  tabColors: {},
 };
 
 // Fields of a card that show an icon (default) or a text label in front of them.
@@ -449,7 +451,7 @@ const I18N = {
     'x.m.week': "Week from",
     'x.metricsNote': "Calculated from the sheet Tasks; Excel updates the numbers and charts with every change.",
     'x.footer': "Created with Tasks Command Center for Obsidian · github.com/eszeem/tasks-command-center",
-    'x.infoText': "This file is created from Obsidian with the plugin Tasks Command Center. The notes in Obsidian are the source; this file is a shared view of them.\nWhat you can change on the sheet Tasks: Status, Owner, Priority, Due, Deadline (text), Link and Feedback. Feedback is collected as a comment.\nNew items: write them into the first empty row of the table, without a number. They get a number when they are taken over.\n{review} After that the file is written again; changes to layout, other columns or other sheets are not kept.\nOwners: separate several names with commas. Status and priority have drop-down lists.\nPlugin and help: https://github.com/eszeem/tasks-command-center",
+    'x.infoText': "This file is created from Obsidian with the plugin Tasks Command Center. The notes in Obsidian are the source; this file is a shared view of them.\nWhat you can change on the sheet Tasks: Status, Owner, Contributors, Priority, Due, Deadline (text), Link and Feedback. Feedback is collected as a comment.\nNew items: write them into the first empty row of the table, without a number. They get a number when they are taken over.\n{review} After that the file is written again; changes to layout, other columns or other sheets are not kept.\nOwner: one name. Contributors: separate several names with commas. Status and priority have drop-down lists.\nPlugin and help: https://github.com/eszeem/tasks-command-center",
     'cmd.insertTimeline': "Insert timeline",
     'tl.prev': "Earlier",
     'tl.next': "Later",
@@ -643,6 +645,19 @@ const I18N = {
     'todo.mass.title': "Complete in To Do?",
     'todo.mass.text': "{n} tasks no longer belong to you or are missing in the vault, for example after a changed setting: {names}. Complete them in Microsoft To Do? Cancel leaves them open in To Do and stops syncing them; once they belong to you again they are linked again.",
     'todo.mass.ok': "Complete",
+    'cmd.excelTemplate': "Excel: save an empty template",
+    'set.tabs.name': "Tabs of the view",
+    'set.tabs.desc': "Which tabs the view shows, and their color: the open tab filled, the others in a lighter shade. ✕ goes back to the color of the theme. One tab always stays.",
+    'set.tabs.tab': "Tab",
+    'set.tabs.show': "Show",
+    'set.tabs.color': "Color",
+    'set.excel.template.name': "Excel template",
+    'set.excel.template.desc': "An empty file in the format of the plugin, saved to the folder for exports: to show your team what they get, or as a start. Set it as the file of a project, and the rows your team filled in become tasks.",
+    'set.excel.template.button': "Save template",
+    'x.template.project': "Project",
+    'x.template.file': "Tasks Command Center template",
+    'excel.templateSaved': "Excel template saved: {path}",
+    'notice.settingsRewritten': "Tasks Command Center: the settings file was emptied outside the plugin (for example by a cloud sync). The settings were written back; nothing is lost.",
     'todo.device.auto': "The code is already copied and the Microsoft page is open: paste it there and confirm.",
     'setup.copied': "{what} copied",
     'setup.copyName': "Copy the name",
@@ -707,7 +722,7 @@ const I18N = {
     'set.p.people': "People and projects",
     'set.p.people.desc': "Owner marker, your name, contributors, people folder, project notes and tags.",
     'set.p.view': "View and cards",
-    'set.p.view.desc': "Blocks of the dashboard, order, sorting, layout of the cards, which parts a card shows, icons or words, colors.",
+    'set.p.view.desc': "Blocks of the dashboard, order, sorting, tabs of the view (shown, color), layout of the cards, icons or words.",
     'set.p.history.desc': "History lines, names, a result when a task is done, date formats.",
     'set.p.plan.desc': "Calendar hours, capacity, matrix, review, templates, mails, reminders, briefing.",
     'set.p.time': "Time, capture and exports",
@@ -959,7 +974,7 @@ const I18N = {
     'set.sortReverse.name': "Descending",
     'set.sortReverse.desc': "Reverses the order, for example the latest due date first. Tasks without a date stay at the end.",
     'set.labels.name': "Parts of a card",
-    'set.labels.desc': "What a card shows, whether an icon or a word stands before each part, and its color. ✕ goes back to the color of the theme.",
+    'set.labels.desc': "What a card shows and whether an icon or a word stands before each part; a color only if you want one. ✕ goes back to the color of the theme.",
     'set.labels.icon': "Icon",
     'set.labels.text': "Text",
     'set.labels.prio': "Priority",
@@ -1585,7 +1600,7 @@ const I18N = {
     'x.m.week': "Woche ab",
     'x.metricsNote': "Berechnet aus dem Blatt Aufgaben; Excel aktualisiert Zahlen und Diagramme bei jeder Änderung.",
     'x.footer': "Erstellt mit Tasks Command Center für Obsidian · github.com/eszeem/tasks-command-center",
-    'x.infoText': "Diese Datei wird mit dem Plugin Tasks Command Center aus Obsidian erstellt. Maßgeblich sind die Notizen in Obsidian; die Datei ist eine gemeinsame Sicht darauf.\nWas du im Blatt Aufgaben ändern kannst: Status, Verantwortlich, Priorität, Fällig, Bis (Freitext), Link und Rückmeldung. Rückmeldungen werden als Kommentar übernommen.\nNeue Punkte: in die erste freie Zeile der Tabelle schreiben, ohne Nr. Sie bekommen beim Übernehmen eine Nummer.\n{review} Danach wird die Datei neu geschrieben; Änderungen an Layout, anderen Spalten oder anderen Blättern bleiben nicht erhalten.\nVerantwortlich: mehrere Namen mit Komma trennen. Status und Priorität haben Auswahllisten.\nPlugin und Hilfe: https://github.com/eszeem/tasks-command-center",
+    'x.infoText': "Diese Datei wird mit dem Plugin Tasks Command Center aus Obsidian erstellt. Maßgeblich sind die Notizen in Obsidian; die Datei ist eine gemeinsame Sicht darauf.\nWas du im Blatt Aufgaben ändern kannst: Status, Verantwortlich, Zuarbeit, Priorität, Fällig, Bis (Freitext), Link und Rückmeldung. Rückmeldungen werden als Kommentar übernommen.\nNeue Punkte: in die erste freie Zeile der Tabelle schreiben, ohne Nr. Sie bekommen beim Übernehmen eine Nummer.\n{review} Danach wird die Datei neu geschrieben; Änderungen an Layout, anderen Spalten oder anderen Blättern bleiben nicht erhalten.\nVerantwortlich: ein Name. Zuarbeit: mehrere Namen mit Komma trennen. Status und Priorität haben Auswahllisten.\nPlugin und Hilfe: https://github.com/eszeem/tasks-command-center",
     'cmd.insertTimeline': "Zeitachse einfügen",
     'tl.prev': "Früher",
     'tl.next': "Später",
@@ -1779,6 +1794,19 @@ const I18N = {
     'todo.mass.title': "In To Do abschließen?",
     'todo.mass.text': "{n} Aufgaben gehören nicht mehr zu dir oder fehlen im Vault, etwa nach einer geänderten Einstellung: {names}. In Microsoft To Do abschließen? „Abbrechen“ lässt sie in To Do offen und gleicht sie nicht mehr ab; gehören sie wieder zu dir, werden sie wieder verknüpft.",
     'todo.mass.ok': "Abschließen",
+    'cmd.excelTemplate': "Excel: leere Vorlage speichern",
+    'set.tabs.name': "Reiter der Ansicht",
+    'set.tabs.desc': "Welche Reiter die Ansicht zeigt und in welcher Farbe: der offene Reiter gefüllt, die anderen in einem helleren Ton. ✕ nimmt wieder die Farbe des Designs. Ein Reiter bleibt immer.",
+    'set.tabs.tab': "Reiter",
+    'set.tabs.show': "Anzeigen",
+    'set.tabs.color': "Farbe",
+    'set.excel.template.name': "Excel-Vorlage",
+    'set.excel.template.desc': "Eine leere Datei im Format des Plugins, gespeichert im Ordner für Exporte: um dem Team zu zeigen, was es bekommt, oder als Start. Trägst du sie bei einem Projekt als Datei ein, werden die Zeilen, die dein Team ausgefüllt hat, zu Aufgaben.",
+    'set.excel.template.button': "Vorlage speichern",
+    'x.template.project': "Projekt",
+    'x.template.file': "Tasks Command Center Vorlage",
+    'excel.templateSaved': "Excel-Vorlage gespeichert: {path}",
+    'notice.settingsRewritten': "Tasks Command Center: Die Einstellungsdatei wurde außerhalb des Plugins geleert (zum Beispiel durch eine Cloud-Synchronisierung). Die Einstellungen sind zurückgeschrieben, nichts ging verloren.",
     'todo.device.auto': "Der Code ist schon kopiert und die Microsoft-Seite geöffnet: dort einfügen und bestätigen.",
     'setup.copied': "{what} kopiert",
     'setup.copyName': "Name kopieren",
@@ -1843,7 +1871,7 @@ const I18N = {
     'set.p.people': "Personen und Projekte",
     'set.p.people.desc': "Personenzeichen, dein Name, Zuarbeit, Personenordner, Projektnotizen und Tags.",
     'set.p.view': "Ansicht und Karten",
-    'set.p.view.desc': "Blöcke des Dashboards, Reihenfolge, Sortierung, Kartenlayout, welche Teile eine Karte zeigt, Icons oder Wörter, Farben.",
+    'set.p.view.desc': "Blöcke des Dashboards, Reihenfolge, Sortierung, Reiter der Ansicht (anzeigen, Farbe), Kartenlayout, Icons oder Wörter.",
     'set.p.history.desc': "Verlaufszeilen, Namen, Ergebnis beim Erledigen, Datumsformate.",
     'set.p.plan.desc': "Kalenderzeiten, Kapazität, Matrix, Rückblick, Vorlagen, Mails, Erinnerungen, Briefing.",
     'set.p.time': "Zeit, Erfassung und Exporte",
@@ -2095,7 +2123,7 @@ const I18N = {
     'set.sortReverse.name': "Absteigend",
     'set.sortReverse.desc': "Dreht die Reihenfolge um, z. B. die späteste Fälligkeit zuerst. Aufgaben ohne Datum bleiben am Ende.",
     'set.labels.name': "Teile der Karte",
-    'set.labels.desc': "Was eine Karte zeigt, ob vor jedem Teil ein Icon oder ein Wort steht, und in welcher Farbe. ✕ nimmt wieder die Farbe des Designs.",
+    'set.labels.desc': "Was eine Karte zeigt und ob vor jedem Teil ein Icon oder ein Wort steht; eine Farbe nur, wenn du eine willst. ✕ nimmt wieder die Farbe des Designs.",
     'set.labels.icon': "Icon",
     'set.labels.text': "Text",
     'set.labels.prio': "Priorität",
@@ -3090,6 +3118,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
       },
       {
         type: 'group', heading: t('set.h.appearance'), items: [
+          { name: t('set.tabs.name'), searchable: false, render: (setting) => renderTabSettings(plugin, setting) },
           toggle('cardLayout', 'card'),
           toggle('statusStyles', 'statusStyles'),
           toggle('hideProjectTags', 'hideTags'),
@@ -3133,6 +3162,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
       {
         type: 'group', heading: t('set.h.excel'), items: [
           { name: t('set.h.excel'), desc: t('set.excel.desc') + (Platform.isDesktop ? '' : ' ' + t('set.excel.desktopOnly')) },
+          { name: t('set.excel.template.name'), searchable: false, render: (setting) => renderExcelTemplate(plugin, setting) },
           file('excelLogo', 'excel.logo'),
           toggle('excelLatest', 'excel.latest'),
           toggle('excelAuto', 'excel.auto'),
@@ -7550,6 +7580,8 @@ class PlannerChild extends MarkdownRenderChild {
     const o = plOptions(source);
     const alias = PL_ALIASES[o.view];
     this.view = alias ? alias[0] : PL_VIEWS.includes(o.view) ? o.view : 'calendar';
+    // The view itself opens on a tab that is shown; a code block keeps the tab it names.
+    if (!sourcePath && !shownTabs(plugin.settings).includes(this.view)) this.view = shownTabs(plugin.settings)[0];
     // Zoom of the calendar: an option of the code block, a former tab, or the last one used in the view.
     // A code block "view: calendar" without zoom keeps the month, as before.
     this.calZoom = CAL_ZOOMS.includes(o.zoom) ? o.zoom : alias ? alias[1]
@@ -8232,8 +8264,11 @@ class PlannerChild extends MarkdownRenderChild {
       action('maximize-2', t('head.open'), t('cmd.openView'), () => void this.plugin.openView());
     }
     const tabs = root.createDiv({ cls: 'tcc-pl-tabs' });
+    // Hidden tabs (settings) stay out of the bar, unless one is open; the colors come from classes on the body.
+    const shown = shownTabs(this.plugin.settings);
     for (const v of PL_VIEWS) {
-      const b = tabs.createEl('button', { cls: 'tcc-pl-tab' + (this.view === v ? ' is-active' : ''), text: t('pl.view.' + v) });
+      if (!shown.includes(v) && this.view !== v) continue;
+      const b = tabs.createEl('button', { cls: 'tcc-pl-tab' + (this.view === v ? ' is-active' : ''), text: t('pl.view.' + v), attr: { 'data-tab': v } });
       b.addEventListener('click', () => {
         this.view = v;
         if (!this.sourcePath) {
@@ -12732,6 +12767,140 @@ const renderCardParts = (plugin, setting) => {
   }));
 };
 
+/* --- the tabs of the view: shown or hidden, a color of their own --- */
+
+// The tabs shown, in their order; at least one stays.
+const shownTabs = (s) => {
+  const hidden = (s && s.tabHidden) || {};
+  const shown = PL_VIEWS.filter((v) => !hidden[v]);
+  return shown.length ? shown : PL_VIEWS.slice();
+};
+
+// Draws the open views again; the main view leaves a hidden tab for the first one shown.
+const refreshPlanners = (plugin) => {
+  const shown = shownTabs(plugin.settings);
+  for (const x of plugin.timelines) {
+    if (!(x instanceof PlannerChild)) continue;
+    if (!x.sourcePath && !shown.includes(x.view)) x.view = shown[0];
+    x.refresh();
+  }
+};
+
+const renderTabSettings = (plugin, setting) => {
+  const repaint = () => {
+    for (const doc of plugin.windowDocs) plugin.applyBodyClasses(doc);
+  };
+  setting.setName(t('set.tabs.name')).setDesc(createFragment((f) => {
+    f.createDiv({ text: t('set.tabs.desc') });
+    const table = f.createDiv({ cls: 'tcc-parts tcc-tabs-table' });
+    const head = table.createDiv({ cls: 'tcc-parts-row tcc-tabs-row is-head' });
+    for (const k of ['tab', 'show', 'color']) head.createDiv({ text: t('set.tabs.' + k) });
+    const boxes = [];
+    // The last tab shown cannot be hidden.
+    const lockLast = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      for (const b of boxes) b.disabled = b.checked && n === 1;
+    };
+    for (const v of PL_VIEWS) {
+      const label = t('pl.view.' + v);
+      const row = table.createDiv({ cls: 'tcc-parts-row tcc-tabs-row' });
+      const chip = row.createDiv({ cls: 'tcc-pl-tabs tcc-tabs-preview' }).createSpan({ cls: 'tcc-pl-tab is-active', text: label });
+      const paint = (c) => {
+        chip.toggleClass('has-color', !!c);
+        chip.setCssProps({ '--tcc-tab-c': c || '' });
+      };
+      const show = row.createDiv().createEl('input', { attr: { type: 'checkbox', 'aria-label': t('set.tabs.show') + ': ' + label } });
+      show.checked = !(plugin.settings.tabHidden || {})[v];
+      boxes.push(show);
+      show.addEventListener('change', () => {
+        const hidden = { ...(plugin.settings.tabHidden || {}) };
+        if (show.checked) delete hidden[v];
+        else hidden[v] = true;
+        plugin.settings.tabHidden = hidden;
+        lockLast();
+        void plugin.saveSettings().then(() => refreshPlanners(plugin));
+      });
+      const cc = row.createDiv({ cls: 'tcc-parts-color' });
+      const cur = (plugin.settings.tabColors || {})[v] || '';
+      paint(cur);
+      const color = cc.createEl('input', { attr: { type: 'color', 'aria-label': t('set.tabs.color') + ': ' + label } });
+      color.value = cur || '#888888';
+      cc.toggleClass('is-unset', !cur);
+      color.addEventListener('input', () => {
+        plugin.settings.tabColors = { ...(plugin.settings.tabColors || {}), [v]: color.value };
+        cc.removeClass('is-unset');
+        paint(color.value);
+        repaint();
+      });
+      color.addEventListener('change', () => void plugin.saveSettings());
+      const reset = cc.createEl('button', { cls: 'clickable-icon tcc-parts-reset', attr: { 'aria-label': t('set.parts.reset') } });
+      setIcon(reset, 'x');
+      reset.addEventListener('click', () => {
+        const c = { ...(plugin.settings.tabColors || {}) };
+        delete c[v];
+        plugin.settings.tabColors = c;
+        cc.addClass('is-unset');
+        color.value = '#888888';
+        paint('');
+        void plugin.saveSettings();
+      });
+    }
+    lockLast();
+  }));
+};
+
+/* --- Excel template: an empty workbook in the format of the plugin --- */
+
+// Saved to the folder for exports (desktop: a folder on the computer, default Downloads; mobile: a folder in the vault).
+// Set as the file of a project, the rows the team filled in become tasks.
+const saveExcelTemplate = async (plugin) => {
+  try {
+    const now = new Date();
+    const model = {
+      project: t('x.template.project'), tag: '', exportedAt: now, today: isoDay(now), includeLatest: false, includeOutlook: false,
+      autoApply: true, protect: plugin.settings.excelProtect !== false, version: plugin.manifest.version,
+      status: await plugin.excel.statusNames(), prios: ['0', '1', '2', '3', '4', '5'].map((p) => t('prio.' + PRIO[p][0])),
+      rows: [], extraRows: [], logo: null,
+    };
+    const bytes = await zipFiles(buildWorkbook(model));
+    const dir = TimeExportModal.prototype.target.call({ plugin });
+    const stem = t('x.template.file');
+    let path;
+    if (Platform.isDesktop) {
+      const fs = nodeModule('fs');
+      fs.mkdirSync(dir, { recursive: true });
+      const base = dir.replace(/\/+$/, '') + '/' + stem;
+      path = base + '.xlsx';
+      for (let i = 2; fs.existsSync(path); i++) path = base + ' (' + i + ').xlsx';
+      fs.writeFileSync(path, bytes);
+    } else {
+      if (!plugin.app.vault.getAbstractFileByPath(dir)) await plugin.app.vault.createFolder(dir);
+      path = dir + '/' + stem + '.xlsx';
+      for (let i = 2; plugin.app.vault.getAbstractFileByPath(path); i++) path = dir + '/' + stem + ' (' + i + ').xlsx';
+      await plugin.app.vault.createBinary(path, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    }
+    new Notice(t('excel.templateSaved', { path }), 10000);
+    return path;
+  } catch (e) {
+    console.error('[Tasks Command Center] Excel template', e);
+    new Notice(t('excel.failed', { message: String((e && e.message) || e) }), 10000);
+    return '';
+  }
+};
+
+const renderExcelTemplate = (plugin, setting) => {
+  setting.setName(t('set.excel.template.name')).setDesc(t('set.excel.template.desc'));
+  setting.addButton((b) => b.setButtonText(t('set.excel.template.button')).onClick(() => void saveExcelTemplate(plugin)));
+};
+
+/* --- settings file --- */
+
+// The text of the settings file, or '' for something that must never be written (no object, an empty one).
+const settingsText = (data) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).length < 5) return '';
+  return JSON.stringify(data, null, 2);
+};
+
 /* ---------- Plugin ---------- */
 
 class TasksCommandCenter extends obsidian.Plugin {
@@ -12831,6 +13000,7 @@ class TasksCommandCenter extends obsidian.Plugin {
         return true;
       },
     });
+    this.addCommand({ id: 'excel-template', name: t('cmd.excelTemplate'), callback: () => void saveExcelTemplate(this) });
     this.addCommand({
       id: 'excel-check',
       name: t('cmd.excelAll'),
@@ -12942,7 +13112,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.register(() => {
       for (const doc of this.windowDocs) {
         doc.body.removeClasses(BODY_CLASSES.concat(LABEL_FIELDS.map((f) => 'tcc-lbl-' + f),
-          CARD_PARTS.map(([k]) => 'tcc-hide-' + k), CARD_PARTS.map(([k]) => 'tcc-color-' + k)));
+          CARD_PARTS.map(([k]) => 'tcc-hide-' + k), CARD_PARTS.map(([k]) => 'tcc-color-' + k), PL_VIEWS.map((v) => 'tcc-tabcolor-' + v)));
       }
     });
 
@@ -12957,6 +13127,8 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.registerView(VIEW_TYPE, (leaf) => new CommandCenterView(leaf, this));
     addIcon(LOGO_ICON, LOGO_SVG);
     this.app.workspace.onLayoutReady(() => this.decorateSettingsIcons());
+    // Every minute: is the settings file still there and readable? (A second line of defence next to the event above.)
+    this.registerInterval(window.setInterval(() => void this.checkSettingsFile(), 60000));
     this.addRibbonIcon(LOGO_ICON, t('cmd.openView'), () => void this.openView());
     this.addCommand({ id: 'open-view', name: t('cmd.openView'), callback: () => void this.openView() });
     this.addCommand({ id: 'quick-capture', name: t('cap.title'), callback: () => new CaptureModal(this).open() });
@@ -13162,19 +13334,87 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.settings.labels = { ...(this.settings.labels || {}) };
     this.settings.partHidden = { ...(this.settings.partHidden || {}) };
     this.settings.partColors = { ...(this.settings.partColors || {}) };
+    this.settings.tabHidden = { ...(this.settings.tabHidden || {}) };
+    this.settings.tabColors = { ...(this.settings.tabColors || {}) };
     this.settings.savedViews = Array.isArray(this.settings.savedViews) ? this.settings.savedViews.slice() : [];
     compile(this.settings);
+  }
+
+  // Settings are written so that data.json never ends up empty: not while they could not be read, never as an empty
+  // object, and through a temporary file that replaces data.json in one step, so a crash or a cloud sync while writing
+  // cannot leave half a file. data.backup.json gets the same text, for the next start.
+  async saveData(data) {
+    if (this.settingsUnreadable) return;
+    const json = settingsText(data);
+    if (!json) {
+      console.warn('[Tasks Command Center] settings not saved: empty');
+      return;
+    }
+    this.lastSettingsText = json;
+    const dir = this.manifest.dir;
+    const adapter = this.app.vault.adapter;
+    const fs = nodeModule('fs');
+    const base = fs && typeof adapter.getBasePath === 'function' ? adapter.getBasePath() : '';
+    if (base) {
+      try {
+        for (const name of ['data.json', 'data.backup.json']) {
+          const full = base + '/' + dir + '/' + name;
+          fs.writeFileSync(full + '.tcc-tmp', json);
+          fs.renameSync(full + '.tcc-tmp', full);
+        }
+        // Read back once; if the file is not what was written, it is written again below.
+        if (fs.readFileSync(base + '/' + dir + '/data.json', 'utf8') === json) return;
+      } catch (e) {
+        console.warn('[Tasks Command Center] settings', e);
+      }
+    }
+    await adapter.write(dir + '/data.json', json);
+    await adapter.write(dir + '/data.backup.json', json);
+  }
+
+  // data.json changed outside the plugin. Emptied or broken (a cloud sync, a crash while another program wrote it):
+  // the plugin writes the settings it holds back at once. Anything else waits for the next save, as before.
+  onExternalSettingsChange() {
+    void this.checkSettingsFile();
+  }
+
+  async checkSettingsFile() {
+    if (this.settingsUnreadable || this.checkingSettings) return;
+    this.checkingSettings = true;
+    try {
+      const path = this.manifest.dir + '/data.json';
+      const adapter = this.app.vault.adapter;
+      const read = async () => {
+        try {
+          return (await adapter.exists(path)) ? await adapter.read(path) : '';
+        } catch {
+          return '';
+        }
+      };
+      const valid = (raw) => {
+        try {
+          return !!settingsText(raw.trim() ? JSON.parse(raw) : null);
+        } catch {
+          return false;
+        }
+      };
+      let raw = await read();
+      if (raw === this.lastSettingsText || valid(raw)) return;
+      // A sync may still be writing: look once more.
+      await pause(1500);
+      raw = await read();
+      if (raw === this.lastSettingsText || valid(raw)) return;
+      console.warn('[Tasks Command Center] settings file emptied or broken outside the plugin; written back');
+      await this.saveData(this.settings);
+      new Notice(t('notice.settingsRewritten'), 12000);
+    } finally {
+      this.checkingSettings = false;
+    }
   }
 
   async saveSettings() {
     if (this.settingsUnreadable) return;
     await this.saveData(this.settings);
-    // A copy for the next start, in case the settings file gets emptied (cloud sync, a crash while writing).
-    try {
-      await this.app.vault.adapter.write(this.manifest.dir + '/data.backup.json', JSON.stringify(this.settings, null, 2));
-    } catch (e) {
-      console.warn('[Tasks Command Center] copy of the settings', e);
-    }
     compile(this.settings);
     this.projectCache = null;
     this.settingsVersion++;
@@ -13216,6 +13456,12 @@ class TasksCommandCenter extends obsidian.Plugin {
       const color = (s.partColors || {})[key] || '';
       body.toggleClass('tcc-color-' + key, !!color);
       vars['--tcc-part-' + key] = color;
+    }
+    // Tabs of the view in a color of their own.
+    for (const v of PL_VIEWS) {
+      const color = (s.tabColors || {})[v] || '';
+      body.toggleClass('tcc-tabcolor-' + v, !!color);
+      vars['--tcc-tab-' + v] = color;
     }
     body.setCssProps(vars);
   }
@@ -13558,6 +13804,7 @@ class TasksCommandCenter extends obsidian.Plugin {
       [t('set.h.todo'), 'list-checks'], [t('set.h.excel'), 'sheet'], [t('set.h.lists'), 'list'],
       [t('set.status.name'), 'activity'], [t('set.language.name'), 'languages'],
       [t('setup.order.name'), 'list-ordered'], [t('setup.ms.name'), 'wand-sparkles'], [t('set.labels.name'), 'palette'],
+      [t('set.tabs.name'), 'panels-top-left'], [t('set.excel.template.name'), 'file-down'],
     ]);
     const run = () => {
       const tab = setting.activeTab;
@@ -14986,7 +15233,7 @@ TasksCommandCenter.internals = {
   todoReminder, todoReminderPatch, DEP_MODES, addDependency, removeDependency, timeBlock, followUpDraft, allItems, makeItem,
   ReviewModal, BriefingModal, helperParts, helperTokens, helpersOf, setHelpersInDescription, setResponsible, helperChanges,
   mineFilter, othersFilter, ownerTokens, isOpenTask, eventsOn, CAL_ZOOMS, PL_VIEWS, responsibleOf, contributorsOf, normalizeOwners,
-  noteText, withWho, titleParts, setTitle, parseScopes, CARD_PARTS,
+  noteText, withWho, titleParts, setTitle, parseScopes, CARD_PARTS, shownTabs, settingsText,
 };
 
 module.exports = TasksCommandCenter;

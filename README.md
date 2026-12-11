@@ -91,7 +91,7 @@ Owner, contributors, deadline, reminder, the latest history and the actions of t
 
 <img src="https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/hl-excel.png" alt="The Excel file of a project">
 
-One file per project with charts. What your team or customer changes comes back into your notes, with their name.
+One file per project with charts. What your team or customer changes comes back into your notes, with their name. [Download the Excel template](https://github.com/eszeem/tasks-command-center/raw/main/docs/excel/tasks-command-center-template.xlsx) to see what your team gets.
 
 </td>
 </tr>
