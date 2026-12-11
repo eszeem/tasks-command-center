@@ -3,7 +3,8 @@ import obsidianmd from "eslint-plugin-obsidianmd";
 import globals from "globals";
 
 export default defineConfig([
-  globalIgnores(["node_modules"]),
+  // The tests run in Node, not in Obsidian; the Obsidian rules do not apply to them.
+  globalIgnores(["node_modules", "tests"]),
   ...obsidianmd.configs.recommended,
   {
     languageOptions: {

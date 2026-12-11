@@ -6,19 +6,21 @@ Everything the plugin does, how to use it, and every setting. The screenshots sh
 
 1. [Your tasks](#1-your-tasks)
 2. [First steps](#2-first-steps)
-3. [The view](#3-the-view)
+3. [The view](#3-the-view): filters, saved views, selecting many tasks
 4. [Working with a task](#4-working-with-a-task)
 5. [The history](#5-the-history)
 6. [Quick capture](#6-quick-capture)
-7. [Pomodoro and time tracking](#7-pomodoro-and-time-tracking)
+7. [Pomodoro, time tracking and the time export](#7-pomodoro-time-tracking-and-the-time-export)
 8. [Links to other tools](#8-links-to-other-tools)
 9. [Dashboards in your notes](#9-dashboards-in-your-notes)
 10. [Excel for your team and your customer](#10-excel-for-your-team-and-your-customer)
-11. [Microsoft To Do](#11-microsoft-to-do)
-12. [Outlook events](#12-outlook-events)
-13. [Settings](#13-settings)
-14. [Commands](#14-commands)
-15. [Questions and answers](#15-questions-and-answers)
+11. [Microsoft Lists](#11-microsoft-lists)
+12. [Microsoft To Do](#12-microsoft-to-do)
+13. [Outlook and Google Calendar](#13-outlook-and-google-calendar)
+14. [Status report](#14-status-report)
+15. [Settings](#15-settings)
+16. [Commands](#16-commands)
+17. [Questions and answers](#17-questions-and-answers)
 
 ---
 
@@ -43,7 +45,7 @@ Tasks Command Center works with the checkbox lines of the [Tasks](https://github
 | `^a12` | The block ID, used to find the task again. |
 | indented lines | The [history](#5-the-history) of the task: comments, results, changes, time. |
 
-All markers and words can be changed in the [settings](#13-settings).
+All markers and words can be changed in the [settings](#15-settings).
 
 ## 2. First steps
 
@@ -61,7 +63,7 @@ All markers and words can be changed in the [settings](#13-settings).
 
 ## 3. The view
 
-**Open Tasks Command Center** opens one tab with seven views: **List, Timeline, Calendar, Agenda, Kanban, Heatmap, Time**. The ⊕ button at the top captures a new task, the gear opens the settings. The view remembers the last tab.
+**Open Tasks Command Center** opens one tab with seven views: **List, Timeline, Calendar, Agenda, Kanban, Heatmap, Time**. The buttons at the top: ⊕ captures a new task, **#** opens a task by its number, 📄 writes a [status report](#14-status-report), the gear opens the settings. The view remembers the last tab.
 
 ### The filter row
 
@@ -75,13 +77,27 @@ All filters stand in one row above every view:
 | **People** | Tasks owned by one of the chosen people. *me* means your tasks. |
 | **Number** | Tasks with one of the chosen numbers, for example A7 and B12. Type to search; *Select all … shown* picks every match, for example all numbers starting with A. |
 | **Priority** | One or more priorities. |
-| **Date** | Due, scheduled, created or done date; **on** one day or **from–to** a range. A range may stay open at either end. |
+| **Date** | Due, scheduled, created or done date: **on** one day, **from–to** a range (open at either end), or a period that moves with the calendar: **overdue**, **today**, **this week**, **next 7 days**, **next week**, **this month**. |
+| **Query** | Extra lines in the query language of Tasks, for example `path includes Meetings` or `preset my_preset`. They apply to every view. |
+| **Select** | Selects tasks with a click, to change many at once (see below). |
 
 People, numbers and priorities are checklists with a search field; the choice applies at once. A filter that is set is highlighted and gets its own **✕** to clear just that filter. **Reset filters** appears as soon as any filter is set and clears all of them.
 
 ![The filter row with the people picker](images/filters.jpg)
 
-In the list, the filters become lines of the Tasks queries, so counts, sorting and the Tasks edit dialog keep working; projects without a matching task are left out.
+In the list, the filters become lines of the Tasks queries, so counts, sorting and the Tasks edit dialog keep working; projects without a matching task are left out. All views read the tasks through the search of Tasks itself (`queryTasks`, Tasks 8.7), so your global query of Tasks (for example excluded folders) applies everywhere.
+
+### Saved views
+
+**Views ▾** at the start of the row: save the current tab, project and all filters under a name (“Acme · John · overdue”), apply a saved view with one click, delete it with the bin. Saved views with a period such as *overdue* or *this week* stay current. If you defined presets in the Tasks settings, they are listed too: a click applies `preset <name>` as the query. *Tasks query …* edits the extra query.
+
+![Saved views](images/views.jpg)
+
+### Selecting many tasks
+
+**Select** in the filter row (list, calendar, agenda and kanban): a click on a task selects it instead of opening it. The bar above shows how many are selected and changes all of them at once: status, due date (today, tomorrow, next Monday, in one week, a date of your choice, none), priority, add or remove a person, project, comment. *All shown* selects every task the view shows. Each task gets its own history line; no result window opens for tasks completed this way.
+
+![Several tasks selected](images/bulk.jpg)
 
 ### List
 
@@ -125,7 +141,7 @@ When is it busy? Due dates, completions or new tasks per day, like a contributio
 
 ### Time
 
-The time you tracked: this week, this month, the last 30 days or all; per day, per project and per task, with the number of Pomodoros. See [time tracking](#7-pomodoro-and-time-tracking).
+The time you tracked: this week, this month, the last 30 days or all; per day, per project and per task, with the number of Pomodoros. See [time tracking](#7-pomodoro-time-tracking-and-the-time-export).
 
 ![Time](images/time.jpg)
 
@@ -151,9 +167,15 @@ Right-click any task in a query, a dashboard or the view: status, priority, due 
 
 ![The quick menu](images/menu.jpg)
 
+### Open a task by its number
+
+The **#** button in the view or the command *Open task by number*: type `K139`, a part of the number or words of the title, and press Enter to open the note at the task.
+
+![Open by number](images/jump.jpg)
+
 ### In the editor
 
-Right-click a task line in the editor for *Change project …*, *Add comment …*, *Set link …* and *Create Outlook event …*. The same actions are [commands](#14-commands), so you can give them hotkeys.
+Right-click a task line in the editor for *Change project …*, *Add comment …*, *Set link …* and *Create Outlook event …*. The same actions are [commands](#16-commands), so you can give them hotkeys.
 
 ### The Tasks edit dialog
 
@@ -173,7 +195,7 @@ The history is the list of indented lines under a task, shown under the heading 
 | `2026-12-11 10:05 📊 Excel: Status Todo → Done` | the plugin, for changes taken over from the Excel file |
 | `2026-12-11 ☑️ To Do: done` | the plugin, for changes taken over from Microsoft To Do |
 | `2026-12-11 10:10 📆 Outlook: event on 2026-12-15 10:00 (30 min) created` | the plugin, when it creates or moves an Outlook event |
-| `2026-12-11 08:00 ⏱ 25 min 🍅` | the timer, see [time tracking](#7-pomodoro-and-time-tracking) |
+| `2026-12-11 08:00 ⏱ 25 min 🍅` | the timer, see [time tracking](#7-pomodoro-time-tracking-and-the-time-export) |
 
 Several changes to the same task within the *merge window* (2 minutes) update one line; changes that cancel each other out remove it again. A change reads *old → new*: `Status Todo → Done`, `Priority normal → high`, `📅 2026-12-10 → 2026-12-11`, `👤 + Jane Doe`, `👤 − John Roe`, `Project Acme Rollout → Beta Migration`, `🔗 ERP-482`. History lines are never changed afterwards.
 
@@ -193,13 +215,17 @@ Command **Quick capture** or the ⊕ button in the view. Type one line; the prev
 
 The task gets the next number of the project and goes into the project note under the heading for new tasks (default `## Tasks`). Without a project it goes into today’s daily note, with an optional number prefix.
 
-## 7. Pomodoro and time tracking
+## 7. Pomodoro, time tracking and the time export
 
 Start a **Pomodoro** or the **stopwatch** for a task from the quick menu or with the commands *Start Pomodoro for task* and *Start time tracking for task*. The timer runs in the status bar:
 
 ![The timer in the status bar](images/timer.png)
 
 Click it to stop and save the time, to discard it or to open the task. A finished Pomodoro (25 minutes) writes `⏱ 25 min 🍅` into the history and starts a break (5 minutes, 15 after four Pomodoros), with a short chime. The stopwatch writes `⏱ … min` when you stop it. A running timer survives a restart of Obsidian. The [Time](#time) tab sums everything up.
+
+**Time export**: *Export month* in the Time tab or the command *Export tracked time of a month* writes an Excel file for timesheets and invoices: one row per day and one column per project with daily and monthly totals, every entry, and the hours per task. Choose the month and, if you like, one project. The file goes to your Downloads folder (setting *Folder for exports*; on mobile a folder in the vault).
+
+![Time export](images/timeexport.jpg)
 
 ## 8. Links to other tools
 
@@ -262,7 +288,9 @@ One `.xlsx` per project, for people who do not use Obsidian. Put it into a folde
 - Feedback becomes a history line `📊 Excel: Feedback “…”`. A new row becomes a numbered task in the project note, under the heading for new tasks. Names are matched to person notes by file name, alias or a unique first name in the project; unknown names are written as `[Name]`, a row without owner gets the placeholder for an unknown owner.
 - After that the file is written again. Only the columns above are read; layout changes and other sheets are not kept.
 
-**Outlook events from Excel** (columns *Meeting* and *Outlook*, needs the [Microsoft sign-in](#11-microsoft-to-do)): “Yes” in *Outlook* creates an event in your calendar at the time in *Meeting*, for example `15.12.2026 10:00` or `15.12.2026 10:00-11:00`. Without a time the event is all day and shown as free; an empty *Meeting* takes the due date. The column then says “created”, and a new time in *Meeting* moves the event. Owners are only invited with the setting *Invite the owners to these events*.
+**Outlook events from Excel** (columns *Meeting* and *Outlook*, needs the [Microsoft sign-in](#12-microsoft-to-do)): “Yes” in *Outlook* creates an event in your calendar at the time in *Meeting*, for example `15.12.2026 10:00` or `15.12.2026 10:00-11:00`. Without a time the event is all day and shown as free; an empty *Meeting* takes the due date. The column then says “created”, and a new time in *Meeting* moves the event. Owners are only invited with the setting *Invite the owners to these events*.
+
+**Protection** (setting *Protect what the team should not change*, on by default): No., ID, Created, Closed on and Source and the sheets Overview, Metrics and Info are locked with sheet protection without password. Everything the team may change stays open, also the empty rows below the table for new items; the filters of the table keep working.
 
 **Safety**
 
@@ -271,7 +299,20 @@ One `.xlsx` per project, for people who do not use Obsidian. Put it into a folde
 - Files are written atomically: first a temporary file, then a rename.
 - With **Update the file automatically** the file is written again whenever tasks of the project change, but only if nobody changed it since the last export.
 
-## 11. Microsoft To Do
+## 11. Microsoft Lists
+
+An alternative to Excel for teams that work in Microsoft Teams or SharePoint: one list per project, synced **item by item** in both directions. There is no file to rewrite, so nothing waits for a file that is open somewhere, and SharePoint keeps a version history per item.
+
+**Set up**: *Settings → Microsoft Lists*, the row of the project: the address of the SharePoint site (for example `https://contoso.sharepoint.com/sites/Projects`) and the name of the list. The list button creates the list with its columns (task, No., owner, status, priority, due, deadline, link, feedback, created, source, ID). Needs the Microsoft sign-in (see [To Do](#12-microsoft-to-do)) with the permissions **Sites.ReadWrite.All** and, for creating lists, **Sites.Manage.All**.
+
+**How it syncs** (every few minutes, setting; command *Microsoft Lists: sync now*):
+
+- Changes in the list (status, owner, priority, due date, deadline, link, title, feedback) come into your notes with a history line `📋 Lists: …`, automatically or after your review (the same switch as for Excel: *Take over changes from Excel and Lists automatically*). If a task was changed in both places, the list wins.
+- New items of the team become numbered tasks in the project note; the item gets its number back. This needs a number prefix for the project; the number is saved before anything else, so an item never becomes two tasks.
+- Changes in your notes go to the list. Only numbered tasks are synced, their block ID is the key. An item the team deletes is not created again; tasks that leave the project are removed from the list, never more than a third of it at once.
+- The list must have been created by Tasks Command Center (column TccId); other lists are left alone. Lists works in the Microsoft 365 of your own sign-in; a list in the tenant of another company needs a sign-in there.
+
+## 12. Microsoft To Do
 
 Your own open tasks appear in Microsoft To Do, one list per project. Completed, due date and star come back into your notes (`☑️ To Do: done`); the title stays yours. Text you write in To Do below the line *Open in Obsidian* is kept.
 
@@ -289,7 +330,9 @@ Your own open tasks appear in Microsoft To Do, one list per project. Completed, 
 
 The sign-in is stored in Obsidian’s secret storage on your device, not in your vault, and the sync only runs on devices where you signed in.
 
-## 12. Outlook events
+## 13. Outlook and Google Calendar
+
+### Outlook
 
 Right-click a task → **Create Outlook event …**: subject, date, all day or time and duration, reminder, Teams meeting, attendees (the owners with the e-mail address from their person note, plus more addresses) and a text with the task and its history. With attendees, Outlook sends the invitations at once. The history gets a line `📆 Outlook: event on … created, invited …`. Needs the Microsoft sign-in and the permission *Calendars.ReadWrite*.
 
@@ -297,7 +340,31 @@ Right-click a task → **Create Outlook event …**: subject, date, all day or t
 
 Readers of the Excel file can ask for events too, see [Excel](#10-excel-for-your-team-and-your-customer).
 
-## 13. Settings
+### Google Calendar
+
+Right-click a task → **Create Google Calendar event …**: the same dialog, with Google Meet instead of a Teams meeting. History line `📆 Google: …`.
+
+**Setup (once, about five minutes, desktop)**:
+
+1. [Google Cloud console](https://console.cloud.google.com/apis/credentials): create or pick a project, enable the **Google Calendar API**.
+2. OAuth consent screen: user type *Internal* (Google Workspace) or *External*; for External add yourself as test user.
+3. Credentials → OAuth client ID → application type **Desktop app**.
+4. Copy client ID and client secret into *Settings → Google Calendar*.
+5. Click **Sign in**: your browser opens, you confirm, and Google sends the answer to a short-lived address on your own computer. Then choose the calendar.
+
+The sign-in is kept in Obsidian’s secret storage on your device.
+
+## 14. Status report
+
+The 📄 button in the view or the command *Status report*: choose a project (or all) and a week. The report lists what was **done**, what is **new**, what is **overdue**, what is **in progress** and what is **due next week**, each task with number, owners and date. A preview shows it before you create it:
+
+- **Copy** puts it on the clipboard as formatted text, ready for a mail, a Teams chat or a document.
+- **As a note** saves it in the folder for status reports.
+- **As an Outlook draft** creates a draft in your Outlook (permission *Mail.ReadWrite*); nothing is sent.
+
+![Status report](images/report.jpg)
+
+## 15. Settings
 
 <a id="numbers"></a>
 **Numbers**: tasks created by quick capture or from Excel get the next number of their project. The prefix comes from a line of the project note such as ``Prefix for numbers: `A` `` (setting *Number prefix marker*). The plugin looks at all numbers in the vault and, if you set one, at a counter note with lines like `A 12`.
@@ -342,6 +409,7 @@ Readers of the Excel file can ask for events too, see [Excel](#10-excel-for-your
 | | Label of changes from Excel | Default `📊 Excel`. |
 | | Heading for new tasks | Where new rows go in the project note, default `## Tasks`. |
 | | Number prefix marker, number counter file | See *Numbers* above. |
+| | Protect what the team should not change | Sheet protection without password; on by default. |
 | | One row per project | Path, logo, write now, take over now. |
 | Microsoft To Do | Setup | The steps above. |
 | | Application (client) ID, tenant | From your app registration. |
@@ -351,26 +419,43 @@ Readers of the Excel file can ask for events too, see [Excel](#10-excel-for-your
 | | Check To Do every … minutes | Default 5. |
 | | Label of changes from To Do | Default `☑️ To Do`. |
 | | One row per project | The To Do list of the project. |
+| Google Calendar | Setup, client ID, client secret | From your Google OAuth client (Desktop app). |
+| | Account, calendar | Sign in or out; the calendar for new events. |
+| | Label of Google events | Default `📆 Google`. |
+| Microsoft Lists | Check the lists every … minutes | Default 5. |
+| | Label of changes from Lists | Default `📋 Lists`. |
+| | One row per project | Site, list name, create the list, sync now. |
+| Exports and reports | Folder for exports | Default: Downloads. |
+| | Folder for status reports | A folder in the vault for reports saved as notes. |
 
-## 14. Commands
+## 16. Commands
 
 | Command | |
 | --- | --- |
 | Open Tasks Command Center | the view |
+| Open task by number | jump to K139 |
+| Status report | report of a project and week |
+| Export tracked time of a month | Excel file of the hours |
+| Check connection to Tasks | the self-test |
 | Quick capture | a new task in one line |
 | Insert dashboard / timeline / planner | a code block at the cursor |
 | Change project of task | in the editor, on a task line |
 | Add comment to task | in the editor |
 | Set link of task | in the editor |
-| Create Outlook event for task | in the editor |
+| Create Outlook event for task / Create Google Calendar event for task | in the editor |
 | Start Pomodoro for task / Start time tracking for task | in the editor |
 | Stop timer and save time | while a timer runs |
 | Send task to To Do / To Do: sync now | Microsoft To Do |
 | Excel: write project file / take over changes from the project file / check all project files | Excel |
+| Microsoft Lists: sync now | Lists |
 
-## 15. Questions and answers
+## 17. Questions and answers
 
-**The settings say the connection to Tasks failed.** Tasks offers no public way to add controls to rendered tasks, so Tasks Command Center hooks into its rendering. After a Tasks update this can break; the views keep working. Please [open an issue](https://github.com/eszeem/tasks-command-center/issues).
+**The settings say the connection to Tasks failed.** Tasks offers no public way to add controls to rendered tasks, so Tasks Command Center hooks into its rendering. After every start of Tasks the plugin tests this itself and tells you after an update whether everything still works (*Settings → Connection to Tasks → Check now*). The views keep working in any case. Please [open an issue](https://github.com/eszeem/tasks-command-center/issues).
+
+**Excel or Microsoft Lists?** Excel suits customers and teams outside your organization: the file travels with OneDrive or SharePoint, no app registration is needed on their side, and it has the charts. Lists suits teams in your own Microsoft 365: item by item, version history, the Lists and Teams apps, no waiting for open files.
+
+**Why can my team not type into some Excel columns?** They are calculated or managed by the plugin (No., ID, Created, Closed on, Source). Turn off *Protect what the team should not change* if you want them open.
 
 **A notice says the Excel file is open in Excel.** Excel on this computer has the file open. Close it there, and the plugin writes it. Changes in it are taken over anyway.
 
@@ -378,6 +463,6 @@ Readers of the Excel file can ask for events too, see [Excel](#10-excel-for-your
 
 **A notice says the settings file could not be read.** Restart Obsidian. Until then nothing is saved, so that your settings are not overwritten.
 
-**Does it work on my phone?** The view, the filters, the cards, the history, quick capture and time tracking do. Excel needs the desktop. To Do syncs only on devices where you signed in.
+**Does it work on my phone?** The view, the filters, saved views, selecting, the cards, the history, quick capture, time tracking and the status report do. Excel and the Google sign-in need the desktop. To Do and Lists sync only on devices where you signed in to Microsoft.
 
 **Where is the view stored?** Nowhere: it is computed from your tasks when you open it. The last tab is remembered.

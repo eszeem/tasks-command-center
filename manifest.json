@@ -1,9 +1,9 @@
 {
   "id": "tasks-command-center",
   "name": "Tasks Command Center",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "minAppVersion": "1.13.1",
-  "description": "Turn Tasks into a command center: a self-maintaining project dashboard, owners, an automatic change history, comments, one-click priority and a project picker.",
+  "description": "Companion for Tasks: one view with filters and saved views, owners, history, bulk edits, time tracking, status reports, Excel, Microsoft Lists, To Do, Outlook and Google Calendar.",
   "author": "eszeem",
   "isDesktopOnly": false,
   "authorUrl": "https://github.com/eszeem"

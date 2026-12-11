@@ -99,6 +99,18 @@ const DEFAULT_SETTINGS = {
   noProjectPrefix: '',
   lastCaptureProject: '',
   lastView: 'list',
+  savedViews: [],
+  exportFolder: '',
+  reportFolder: '',
+  lastReportOutput: '',
+  excelProtect: true,
+  googleClientId: '',
+  googleClientSecret: '',
+  googleCalendar: 'primary',
+  googleSourceLabel: '📆 Google',
+  lists: {},
+  listsInterval: 5,
+  listsSourceLabel: '📋 Lists',
 };
 
 /* ---------- Texts ---------- */
@@ -294,7 +306,7 @@ const I18N = {
     'set.excel.latest.desc': "Adds the newest history entry of each task. Field changes (✏️, ☑️) are skipped. Check that your comments may be seen by the readers of the file.",
     'set.excel.auto.name': "Update the file automatically",
     'set.excel.auto.desc': "Writes the file again after tasks of the project changed, but only if nobody changed it since the last export. The first export is always started by you.",
-    'set.excel.autoApply.name': "Take over changes from Excel automatically",
+    'set.excel.autoApply.name': "Take over changes from Excel and Lists automatically",
     'set.excel.autoApply.desc': "Without preview: changes, feedback and new rows go into your tasks as soon as the file was saved, each with a history line. If a task was changed in your notes as well, Excel wins. Off: a notice asks you to review the changes.",
     'set.excel.outlook.name': "Columns “Meeting” and “Outlook”",
     'set.excel.outlook.desc': "Readers of the file can ask for an Outlook event: “Yes” in the column Outlook creates it in your calendar at the time in the column Meeting (without time: all day; empty: on the due date). A new time moves the event. Needs the sign-in to Microsoft (section Microsoft To Do) and the permission Calendars.ReadWrite.",
@@ -455,7 +467,7 @@ const I18N = {
     'set.todo.setup.summary': "How to connect Microsoft To Do (once, about 5 minutes)",
     'set.todo.setup.1': "Open the Entra admin center → App registrations → New registration. Name: Tasks Command Center; account type: your organization only (work account) or personal Microsoft accounts; no redirect URI.",
     'set.todo.setup.2': "Authentication → Settings: turn on “Allow public client flows” and save.",
-    'set.todo.setup.3': "API permissions → Add a permission → Microsoft Graph → Delegated: Tasks.ReadWrite (User.Read is already there). For calendar entries also Calendars.ReadWrite.",
+    'set.todo.setup.3': "API permissions → Add a permission → Microsoft Graph → Delegated: Tasks.ReadWrite (User.Read is already there). Optional: Calendars.ReadWrite for Outlook events, Mail.ReadWrite for report drafts, Sites.ReadWrite.All and Sites.Manage.All for Microsoft Lists.",
     'set.todo.setup.4': "If your organization requires it: grant admin consent.",
     'set.todo.setup.5': "Copy the Application (client) ID and the Directory (tenant) ID into the two fields below.",
     'set.todo.setup.6': "Click Sign in, enter the code on the Microsoft page, then choose a To Do list for each project and run a dry run.",
@@ -641,6 +653,153 @@ const I18N = {
     'set.status.tested': "This version was checked with Tasks {tested}.",
     'set.status.check': "Check now",
     'cmd.checkTasks': "Check connection to Tasks",
+    'pl.f.mode.day': "on",
+    'pl.f.mode.range': "from–to",
+    'pl.f.mode.overdue': "overdue",
+    'pl.f.mode.today': "today",
+    'pl.f.mode.thisweek': "this week",
+    'pl.f.mode.next7': "next 7 days",
+    'pl.f.mode.nextweek': "next week",
+    'pl.f.mode.thismonth': "this month",
+    'pl.f.queryShort': "Query",
+    'pl.f.queryTitle': "Tasks query",
+    'pl.f.queryLabel': "Extra lines in the Tasks query language, for example path includes Meetings or preset my_preset. They apply to every view.",
+    'pl.f.queryClear': "No query",
+    'pl.f.queryError': "The Tasks query is not valid: {message}",
+    'pl.v.title': "Views",
+    'pl.v.none': "No saved views yet.",
+    'pl.v.save': "Save current view …",
+    'pl.v.saveTitle': "Save view",
+    'pl.v.saveLabel': "Name of the view (tab, project and all filters are saved)",
+    'pl.v.useSuggestion': "Use the suggestion",
+    'pl.v.saved': "View “{name}” saved.",
+    'pl.v.delete': "Delete view",
+    'pl.v.presets': "Tasks presets",
+    'pl.v.all': "All tasks",
+    'bulk.select': "Select",
+    'bulk.count': "{n} selected",
+    'bulk.all': "All shown",
+    'bulk.none': "None",
+    'bulk.done': "{n} tasks changed.",
+    'bulk.pickDate': "Pick a date …",
+    'bulk.addPerson': "Add person",
+    'bulk.removePerson': "Remove person",
+    'bulk.commentTitle': "Comment on {n} tasks",
+    'jump.placeholder': "Number or text, for example K139",
+    'cmd.openNumber': "Open task by number",
+    'cmd.report': "Status report",
+    'cmd.timeExport': "Export tracked time of a month",
+    'cmd.listsSync': "Microsoft Lists: sync now",
+    'cmd.google': "Create Google Calendar event for task",
+    'menu.google': "Create Google Calendar event …",
+    'rep.dialog': "Status report",
+    'rep.title': "Status report {project} · week {week}/{year}",
+    'rep.sub': "{from} – {to} · as of {today}",
+    'rep.done': "Done",
+    'rep.new': "New",
+    'rep.overdue': "Overdue",
+    'rep.progress': "In progress",
+    'rep.next': "Due next week",
+    'rep.cancelled': "Cancelled",
+    'rep.nothing': "nothing",
+    'rep.week': "Week",
+    'rep.thisWeek': "This week",
+    'rep.lastWeek': "Last week",
+    'rep.weekN': "Week {week}",
+    'rep.output': "Output",
+    'rep.out.clipboard': "Copy (for mail, Teams or Word)",
+    'rep.out.note': "As a note",
+    'rep.out.mail': "As an Outlook draft",
+    'rep.create': "Create",
+    'rep.copied': "Status report copied. Paste it into a mail, a chat or a document.",
+    'rep.failed': "Could not copy: {message}",
+    'rep.drafted': "Draft created in Outlook; nothing was sent.",
+    'rep.mailFailed': "Outlook draft: {message}. Does the app registration have the permission Mail.ReadWrite?",
+    'te.button': "Export month",
+    'te.dialog': "Export tracked time",
+    'te.month': "Month",
+    'te.where': "The Excel file is saved in {folder}.",
+    'te.export': "Export",
+    'te.empty': "No tracked time in this month.",
+    'te.file': "Time {month}",
+    'te.done': "Saved: {path} ({hours} h)",
+    'te.title': "Tracked time · {month}",
+    'te.sub': "{hours} hours in {n} entries · from the history of the tasks (⏱)",
+    'te.date': "Date",
+    'te.day': "Day",
+    'te.sum': "Total",
+    'te.entries': "All entries",
+    'te.perTask': "Hours per task",
+    'te.project': "Project",
+    'te.nr': "No.",
+    'te.task': "Task",
+    'te.minutes': "Minutes",
+    'te.hours': "Hours",
+    'te.sheet.hours': "Hours",
+    'te.sheet.entries': "Entries",
+    'te.sheet.tasks': "Per task",
+    'x.info.protect': "Protected: No., ID, Created, Closed on and Source, and the sheets Overview, Metrics and Info (sheet protection without password). Everything you may change stays open, also the empty rows for new items.",
+    'set.excel.protect.name': "Protect what the team should not change",
+    'set.excel.protect.desc': "Locks No., ID, Created, Closed on and Source and the sheets Overview, Metrics and Info (sheet protection without password). Status, owner, priority, dates, deadline, link, meeting, feedback and new rows stay open.",
+    'set.h.google': "Google Calendar",
+    'set.g.desc': "Create events for tasks in your Google Calendar: right-click a task → Create Google Calendar event. Optional.",
+    'set.g.setup.name': "Setup",
+    'set.g.setup.summary': "How to connect Google Calendar (once, about 5 minutes)",
+    'set.g.setup.1': "Google Cloud console → create or pick a project → APIs & Services → Library → enable “Google Calendar API”.",
+    'set.g.setup.2': "OAuth consent screen: user type Internal (Google Workspace) or External; for External add yourself as test user.",
+    'set.g.setup.3': "Credentials → Create credentials → OAuth client ID → application type “Desktop app”.",
+    'set.g.setup.4': "Copy the client ID and the client secret into the two fields below.",
+    'set.g.setup.5': "Click Sign in: your browser opens, confirm the access; then choose the calendar.",
+    'set.g.setup.link': "Open the Google Cloud console",
+    'set.g.client.name': "Client ID",
+    'set.g.client.desc': "Of your OAuth client of the type “Desktop app”.",
+    'set.g.secret.name': "Client secret",
+    'set.g.secret.desc': "Of the same OAuth client. For desktop apps Google does not treat it as confidential.",
+    'set.g.account': "Account",
+    'set.g.signedIn': "Signed in on this device.",
+    'set.g.signedOut': "Not signed in on this device.",
+    'set.g.calendar': "Calendar",
+    'set.g.calendarHint': "Sign in to choose the calendar.",
+    'set.g.loading': "Loading calendars …",
+    'set.g.source.name': "Label of Google events",
+    'set.g.source.desc': "Written after the timestamp of the history line when an event was created.",
+    'g.title': "Google Calendar event for this task",
+    'g.meet': "Google Meet",
+    'g.inviteWarn': "Google sends the invitation to the attendees right away.",
+    'g.desktopOnly': "The Google sign-in works on the desktop only.",
+    'g.noClient': "Enter the client ID of your Google OAuth client first.",
+    'g.browser': "Confirm the access in your browser.",
+    'g.browserOk': "Done. You can close this window and go back to Obsidian.",
+    'g.browserFail': "The sign-in did not work. Please try again in Obsidian.",
+    'g.signedIn': "Signed in to Google Calendar.",
+    'g.signIn': "Sign in to Google first (settings of Tasks Command Center, Google Calendar).",
+    'g.failed': "Google Calendar: {message}",
+    'g.done': "Google Calendar event on {when} created.",
+    'set.h.lists': "Microsoft Lists",
+    'set.li.desc': "One shared list per project in SharePoint or Teams, as an alternative to Excel: every task is an item, changes go both ways item by item, new items of the team become tasks. Needs the Microsoft sign-in (section Microsoft To Do) with the permissions Sites.ReadWrite.All and, to create lists, Sites.Manage.All.",
+    'set.li.interval.name': "Check the lists every … minutes",
+    'set.li.interval.desc': "Changes made in the lists come back after at most this time.",
+    'set.li.source.name': "Label of changes from Lists",
+    'set.li.source.desc': "Written after the timestamp of history lines for changes taken over from a list.",
+    'set.li.path.desc': "Address of the SharePoint site and name of the list. Empty: no list for this project.",
+    'set.li.create': "Create the list with its columns in this site",
+    'li.created': "List “{list}” created.",
+    'li.failed': "Microsoft Lists: {message}. Does the app registration have the permissions Sites.ReadWrite.All and Sites.Manage.All?",
+    'li.synced': "{list}: {taken} changes taken over, {sent} items updated.",
+    'li.last': "Last sync {time}: {taken} taken over, {sent} updated.",
+    'set.h.exports': "Exports and reports",
+    'set.exp.folder.name': "Folder for exports",
+    'set.exp.folder.desc': "Where the time export is saved. Desktop: a folder on your computer (default Downloads); mobile: a folder in the vault.",
+    'set.exp.reports.name': "Folder for status reports",
+    'set.exp.reports.desc': "Folder in the vault for status reports saved as notes.",
+    'li.stateUnreadable': "Microsoft Lists: the state file could not be read; nothing was synced, so that nothing is created twice. Restart Obsidian.",
+    'li.notOurs': "the list “{list}” was not created by Tasks Command Center (no column TccId). Create a new list with the button in the settings",
+    'li.noPrefix': "{list}: new items become tasks only in projects with a number prefix (line like “Prefix for numbers: `A`” in the project note).",
+    'li.heldBack': "{list}: {n} items of tasks that left the project were not deleted, because that would be more than a third of the list. Please check the list.",
+    'li.review': "{project}: the list has changes. Click to review them.",
+    'li.errors': "{n} items could not be synced; details in the developer console.",
+    'g.expired': "The Google sign-in has expired. Please sign in again in the settings.",
+    'te.failed': "Time export: {message}",
   },
   de: {
     'cmd.changeProject': 'Projekt der Aufgabe wechseln',
@@ -832,7 +991,7 @@ const I18N = {
     'set.excel.latest.desc': "Zeigt den neuesten Verlaufseintrag jeder Aufgabe. Feldänderungen (✏️, ☑️) werden übersprungen. Prüfe, ob die Leser der Datei deine Kommentare sehen dürfen.",
     'set.excel.auto.name': "Datei automatisch aktualisieren",
     'set.excel.auto.desc': "Schreibt die Datei neu, wenn sich Aufgaben des Projekts geändert haben, aber nur, wenn seit dem letzten Export niemand die Datei geändert hat. Den ersten Export startest immer du.",
-    'set.excel.autoApply.name': "Änderungen aus Excel automatisch übernehmen",
+    'set.excel.autoApply.name': "Änderungen aus Excel und Lists automatisch übernehmen",
     'set.excel.autoApply.desc': "Ohne Vorschau: Änderungen, Rückmeldungen und neue Zeilen kommen in die Aufgaben, sobald die Datei gespeichert ist, jeweils mit Verlaufszeile. Wurde eine Aufgabe auch in den Notizen geändert, gilt Excel. Aus: ein Hinweis bittet dich, die Änderungen zu prüfen.",
     'set.excel.outlook.name': "Spalten „Termin“ und „Outlook“",
     'set.excel.outlook.desc': "Leser der Datei können einen Outlook-Termin anfordern: „Ja“ in der Spalte Outlook legt ihn in deinem Kalender zur Zeit in der Spalte Termin an (ohne Uhrzeit: ganztägig; leer: am Fälligkeitsdatum). Eine neue Zeit verschiebt den Termin. Braucht die Anmeldung bei Microsoft (Abschnitt Microsoft To Do) und die Berechtigung Calendars.ReadWrite.",
@@ -993,7 +1152,7 @@ const I18N = {
     'set.todo.setup.summary': "So verbindest du Microsoft To Do (einmalig, etwa 5 Minuten)",
     'set.todo.setup.1': "Entra Admin Center öffnen → App-Registrierungen → Neue Registrierung. Name: Tasks Command Center; Kontotyp: nur deine Organisation (Geschäftskonto) oder private Microsoft-Konten; keine Umleitungs-URI.",
     'set.todo.setup.2': "Authentifizierung → Einstellungen: „Öffentliche Clientflows zulassen“ einschalten und speichern.",
-    'set.todo.setup.3': "API-Berechtigungen → Berechtigung hinzufügen → Microsoft Graph → Delegiert: Tasks.ReadWrite (User.Read ist schon da). Für Kalendereinträge zusätzlich Calendars.ReadWrite.",
+    'set.todo.setup.3': "API-Berechtigungen → Berechtigung hinzufügen → Microsoft Graph → Delegiert: Tasks.ReadWrite (User.Read ist schon da). Optional: Calendars.ReadWrite für Outlook-Termine, Mail.ReadWrite für Berichtsentwürfe, Sites.ReadWrite.All und Sites.Manage.All für Microsoft Lists.",
     'set.todo.setup.4': "Falls deine Organisation es verlangt: Administratorzustimmung erteilen.",
     'set.todo.setup.5': "Anwendungs-ID (Client) und Verzeichnis-ID (Mandant) in die beiden Felder unten kopieren.",
     'set.todo.setup.6': "Auf Anmelden klicken, den Code auf der Microsoft-Seite eingeben, dann je Projekt eine To-Do-Liste wählen und einen Trockenlauf starten.",
@@ -1179,6 +1338,153 @@ const I18N = {
     'set.status.tested': "Diese Version ist mit Tasks {tested} geprüft.",
     'set.status.check': "Jetzt prüfen",
     'cmd.checkTasks': "Anbindung an Tasks prüfen",
+    'pl.f.mode.day': "am",
+    'pl.f.mode.range': "von–bis",
+    'pl.f.mode.overdue': "überfällig",
+    'pl.f.mode.today': "heute",
+    'pl.f.mode.thisweek': "diese Woche",
+    'pl.f.mode.next7': "nächste 7 Tage",
+    'pl.f.mode.nextweek': "nächste Woche",
+    'pl.f.mode.thismonth': "dieser Monat",
+    'pl.f.queryShort': "Abfrage",
+    'pl.f.queryTitle': "Tasks-Abfrage",
+    'pl.f.queryLabel': "Zusätzliche Zeilen in der Abfragesprache von Tasks, z. B. path includes Meetings oder preset meine_liste. Sie gelten in jeder Ansicht.",
+    'pl.f.queryClear': "Keine Abfrage",
+    'pl.f.queryError': "Die Tasks-Abfrage ist ungültig: {message}",
+    'pl.v.title': "Ansichten",
+    'pl.v.none': "Noch keine gespeicherten Ansichten.",
+    'pl.v.save': "Aktuelle Ansicht speichern …",
+    'pl.v.saveTitle': "Ansicht speichern",
+    'pl.v.saveLabel': "Name der Ansicht (Reiter, Projekt und alle Filter werden gespeichert)",
+    'pl.v.useSuggestion': "Vorschlag übernehmen",
+    'pl.v.saved': "Ansicht „{name}“ gespeichert.",
+    'pl.v.delete': "Ansicht löschen",
+    'pl.v.presets': "Presets von Tasks",
+    'pl.v.all': "Alle Aufgaben",
+    'bulk.select': "Auswählen",
+    'bulk.count': "{n} ausgewählt",
+    'bulk.all': "Alle angezeigten",
+    'bulk.none': "Keine",
+    'bulk.done': "{n} Aufgaben geändert.",
+    'bulk.pickDate': "Datum wählen …",
+    'bulk.addPerson': "Person zuweisen",
+    'bulk.removePerson': "Person entfernen",
+    'bulk.commentTitle': "Kommentar zu {n} Aufgaben",
+    'jump.placeholder': "Nummer oder Text, z. B. K139",
+    'cmd.openNumber': "Aufgabe per Nummer öffnen",
+    'cmd.report': "Statusbericht",
+    'cmd.timeExport': "Erfasste Zeit eines Monats exportieren",
+    'cmd.listsSync': "Microsoft Lists: jetzt abgleichen",
+    'cmd.google': "Aufgabe als Google-Termin anlegen",
+    'menu.google': "Als Google-Termin anlegen …",
+    'rep.dialog': "Statusbericht",
+    'rep.title': "Statusbericht {project} · KW {week}/{year}",
+    'rep.sub': "{from} – {to} · Stand {today}",
+    'rep.done': "Erledigt",
+    'rep.new': "Neu",
+    'rep.overdue': "Überfällig",
+    'rep.progress': "In Bearbeitung",
+    'rep.next': "Nächste Woche fällig",
+    'rep.cancelled': "Verworfen",
+    'rep.nothing': "nichts",
+    'rep.week': "Woche",
+    'rep.thisWeek': "Diese Woche",
+    'rep.lastWeek': "Letzte Woche",
+    'rep.weekN': "KW {week}",
+    'rep.output': "Ausgabe",
+    'rep.out.clipboard': "Kopieren (für Mail, Teams oder Word)",
+    'rep.out.note': "Als Notiz",
+    'rep.out.mail': "Als Outlook-Entwurf",
+    'rep.create': "Erstellen",
+    'rep.copied': "Statusbericht kopiert. In eine Mail, einen Chat oder ein Dokument einfügen.",
+    'rep.failed': "Kopieren fehlgeschlagen: {message}",
+    'rep.drafted': "Entwurf in Outlook angelegt; verschickt wurde nichts.",
+    'rep.mailFailed': "Outlook-Entwurf: {message}. Hat die App-Registrierung die Berechtigung Mail.ReadWrite?",
+    'te.button': "Monat exportieren",
+    'te.dialog': "Erfasste Zeit exportieren",
+    'te.month': "Monat",
+    'te.where': "Die Excel-Datei wird in {folder} gespeichert.",
+    'te.export': "Exportieren",
+    'te.empty': "In diesem Monat ist keine Zeit erfasst.",
+    'te.file': "Zeiterfassung {month}",
+    'te.done': "Gespeichert: {path} ({hours} Std.)",
+    'te.title': "Zeiterfassung · {month}",
+    'te.sub': "{hours} Stunden in {n} Einträgen · aus dem Verlauf der Aufgaben (⏱)",
+    'te.date': "Datum",
+    'te.day': "Tag",
+    'te.sum': "Summe",
+    'te.entries': "Alle Einträge",
+    'te.perTask': "Stunden je Aufgabe",
+    'te.project': "Projekt",
+    'te.nr': "Nr.",
+    'te.task': "Aufgabe",
+    'te.minutes': "Minuten",
+    'te.hours': "Stunden",
+    'te.sheet.hours': "Stunden",
+    'te.sheet.entries': "Einträge",
+    'te.sheet.tasks': "Je Aufgabe",
+    'x.info.protect': "Geschützt: Nr., ID, Angelegt, Erledigt am und Quelle sowie die Blätter Übersicht, Kennzahlen und Info (Blattschutz ohne Passwort). Alles, was du ändern darfst, bleibt offen, auch die leeren Zeilen für neue Punkte.",
+    'set.excel.protect.name': "Schützen, was das Team nicht ändern soll",
+    'set.excel.protect.desc': "Sperrt Nr., ID, Angelegt, Erledigt am und Quelle sowie die Blätter Übersicht, Kennzahlen und Info (Blattschutz ohne Passwort). Status, Verantwortlich, Priorität, Daten, Bis, Link, Termin, Rückmeldung und neue Zeilen bleiben offen.",
+    'set.h.google': "Google Kalender",
+    'set.g.desc': "Termine für Aufgaben in deinem Google Kalender anlegen: Rechtsklick auf eine Aufgabe → Als Google-Termin anlegen. Optional.",
+    'set.g.setup.name': "Einrichtung",
+    'set.g.setup.summary': "So verbindest du Google Kalender (einmalig, etwa 5 Minuten)",
+    'set.g.setup.1': "Google Cloud Console → Projekt anlegen oder wählen → APIs und Dienste → Bibliothek → „Google Calendar API“ aktivieren.",
+    'set.g.setup.2': "OAuth-Zustimmungsbildschirm: Nutzertyp Intern (Google Workspace) oder Extern; bei Extern dich selbst als Testnutzer eintragen.",
+    'set.g.setup.3': "Anmeldedaten → Anmeldedaten erstellen → OAuth-Client-ID → Anwendungstyp „Desktop-App“.",
+    'set.g.setup.4': "Client-ID und Clientschlüssel in die beiden Felder unten kopieren.",
+    'set.g.setup.5': "Auf Anmelden klicken: Der Browser öffnet sich, Zugriff bestätigen; dann den Kalender wählen.",
+    'set.g.setup.link': "Google Cloud Console öffnen",
+    'set.g.client.name': "Client-ID",
+    'set.g.client.desc': "Deines OAuth-Clients vom Typ „Desktop-App“.",
+    'set.g.secret.name': "Clientschlüssel",
+    'set.g.secret.desc': "Desselben OAuth-Clients. Bei Desktop-Apps behandelt Google ihn nicht als vertraulich.",
+    'set.g.account': "Konto",
+    'set.g.signedIn': "Auf diesem Gerät angemeldet.",
+    'set.g.signedOut': "Auf diesem Gerät nicht angemeldet.",
+    'set.g.calendar': "Kalender",
+    'set.g.calendarHint': "Anmelden, um den Kalender zu wählen.",
+    'set.g.loading': "Kalender werden geladen …",
+    'set.g.source.name': "Kennung von Google-Terminen",
+    'set.g.source.desc': "Steht hinter dem Zeitstempel der Verlaufszeile, wenn ein Termin angelegt wurde.",
+    'g.title': "Google-Termin zur Aufgabe",
+    'g.meet': "Google Meet",
+    'g.inviteWarn': "Google verschickt die Einladung sofort an die Teilnehmer.",
+    'g.desktopOnly': "Die Google-Anmeldung funktioniert nur am Desktop.",
+    'g.noClient': "Zuerst die Client-ID deines Google-OAuth-Clients eintragen.",
+    'g.browser': "Bitte den Zugriff im Browser bestätigen.",
+    'g.browserOk': "Fertig. Du kannst dieses Fenster schließen und zu Obsidian zurückkehren.",
+    'g.browserFail': "Die Anmeldung hat nicht geklappt. Bitte in Obsidian noch einmal versuchen.",
+    'g.signedIn': "Bei Google Kalender angemeldet.",
+    'g.signIn': "Zuerst bei Google anmelden (Einstellungen von Tasks Command Center, Google Kalender).",
+    'g.failed': "Google Kalender: {message}",
+    'g.done': "Google-Termin am {when} angelegt.",
+    'set.h.lists': "Microsoft Lists",
+    'set.li.desc': "Eine geteilte Liste je Projekt in SharePoint oder Teams, als Alternative zu Excel: Jede Aufgabe ist ein Eintrag, Änderungen gehen Eintrag für Eintrag in beide Richtungen, neue Einträge des Teams werden Aufgaben. Braucht die Microsoft-Anmeldung (Abschnitt Microsoft To Do) mit den Berechtigungen Sites.ReadWrite.All und, zum Anlegen von Listen, Sites.Manage.All.",
+    'set.li.interval.name': "Listen alle … Minuten abgleichen",
+    'set.li.interval.desc': "Änderungen in den Listen kommen spätestens nach dieser Zeit zurück.",
+    'set.li.source.name': "Kennung von Änderungen aus Lists",
+    'set.li.source.desc': "Steht hinter dem Zeitstempel der Verlaufszeilen für Änderungen aus einer Liste.",
+    'set.li.path.desc': "Adresse der SharePoint-Site und Name der Liste. Leer: keine Liste für dieses Projekt.",
+    'set.li.create': "Liste mit ihren Spalten in dieser Site anlegen",
+    'li.created': "Liste „{list}“ angelegt.",
+    'li.failed': "Microsoft Lists: {message}. Hat die App-Registrierung die Berechtigungen Sites.ReadWrite.All und Sites.Manage.All?",
+    'li.synced': "{list}: {taken} Änderungen übernommen, {sent} Einträge aktualisiert.",
+    'li.last': "Letzter Abgleich {time}: {taken} übernommen, {sent} aktualisiert.",
+    'set.h.exports': "Exporte und Berichte",
+    'set.exp.folder.name': "Ordner für Exporte",
+    'set.exp.folder.desc': "Wo der Zeitexport gespeichert wird. Desktop: ein Ordner auf dem Rechner (Standard Downloads); mobil: ein Ordner im Vault.",
+    'set.exp.reports.name': "Ordner für Statusberichte",
+    'set.exp.reports.desc': "Ordner im Vault für Statusberichte, die als Notiz gespeichert werden.",
+    'li.stateUnreadable': "Microsoft Lists: Die Zustandsdatei ließ sich nicht lesen; abgeglichen wurde nichts, damit nichts doppelt entsteht. Bitte Obsidian neu starten.",
+    'li.notOurs': "die Liste „{list}“ stammt nicht von Tasks Command Center (keine Spalte TccId). Bitte mit dem Knopf in den Einstellungen eine neue Liste anlegen",
+    'li.noPrefix': "{list}: Neue Einträge werden nur in Projekten mit Nummernkürzel zu Aufgaben (Zeile wie „Kürzel für Nummern: `A`“ in der Projektnotiz).",
+    'li.heldBack': "{list}: {n} Einträge von Aufgaben, die das Projekt verlassen haben, wurden nicht gelöscht, weil das mehr als ein Drittel der Liste wäre. Bitte die Liste prüfen.",
+    'li.review': "{project}: In der Liste gibt es Änderungen. Zum Prüfen klicken.",
+    'li.errors': "{n} Einträge ließen sich nicht abgleichen; Details in der Entwicklerkonsole.",
+    'g.expired': "Die Google-Anmeldung ist abgelaufen. Bitte in den Einstellungen neu anmelden.",
+    'te.failed': "Zeitexport: {message}",
   },
 };
 
@@ -1543,6 +1849,7 @@ class NoteModal extends Modal {
     if (opts.task) contentEl.createDiv({ cls: 'tcc-note-task', text: opts.task });
     if (opts.label) contentEl.createDiv({ cls: 'tcc-note-label', text: opts.label });
     const ta = contentEl.createEl('textarea', { cls: 'tcc-note-input', attr: { rows: '3', placeholder: opts.placeholder || '' } });
+    if (opts.value) ta.value = opts.value;
     const finish = (action) => {
       this.choice = { action, text: ta.value.trim() };
       this.close();
@@ -1821,6 +2128,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
           toggle('excelAutoApply', 'excel.autoApply'),
           toggle('excelOutlook', 'excel.outlook'),
           toggle('excelInvite', 'excel.invite'),
+          toggle('excelProtect', 'excel.protect'),
           text('excelSourceLabel', 'excel.source'),
           text('newTaskHeading', 'excel.heading'),
           text('numberMarker', 'excel.number'),
@@ -1919,6 +2227,106 @@ class CommandCenterSettingTab extends PluginSettingTab {
               }));
             },
           },
+        ],
+      },
+      {
+        type: 'group', heading: t('set.h.google'), items: [
+          { name: t('set.h.google'), desc: t('set.g.desc') + (Platform.isDesktop ? '' : ' ' + t('g.desktopOnly')) },
+          {
+            name: t('set.g.setup.name'), searchable: false,
+            render: (setting) => {
+              setting.setName(t('set.g.setup.name')).setDesc(createFragment((f) => {
+                const d = f.createEl('details', { cls: 'tcc-setup' });
+                d.createEl('summary', { text: t('set.g.setup.summary') });
+                const ol = d.createEl('ol');
+                for (const k of ['1', '2', '3', '4', '5']) ol.createEl('li', { text: t('set.g.setup.' + k) });
+                d.createDiv().createEl('a', { href: 'https://console.cloud.google.com/apis/credentials', text: t('set.g.setup.link') });
+              }));
+            },
+          },
+          text('googleClientId', 'g.client'),
+          text('googleClientSecret', 'g.secret'),
+          {
+            name: t('set.g.account'), searchable: false,
+            render: (setting) => {
+              const signed = plugin.google.signedIn();
+              setting.setName(t('set.g.account')).setDesc(signed ? t('set.g.signedIn') : t('set.g.signedOut'));
+              setting.addButton((b) => b.setButtonText(signed ? t('set.todo.signOut') : t('set.todo.signIn')).onClick(async () => {
+                if (signed) plugin.google.signOut();
+                else await plugin.google.signIn();
+                this.update();
+              }));
+            },
+          },
+          {
+            name: t('set.g.calendar'), searchable: false,
+            render: (setting) => {
+              setting.setName(t('set.g.calendar'));
+              const g = plugin.google;
+              if (!g.signedIn()) {
+                setting.setDesc(t('set.g.calendarHint'));
+                return;
+              }
+              if (!g.calendars) {
+                setting.setDesc(t('set.g.loading'));
+                if (!g.loading) {
+                  g.loading = true;
+                  void g.listCalendars().then(() => this.update()).catch((e) => setting.setDesc(String((e && e.message) || e))).finally(() => { g.loading = false; });
+                }
+                return;
+              }
+              setting.addDropdown((d) => {
+                for (const c of g.calendars) d.addOption(c.primary ? 'primary' : c.id, c.name);
+                d.setValue(plugin.settings.googleCalendar || 'primary');
+                d.onChange(async (v) => {
+                  plugin.settings.googleCalendar = v;
+                  await plugin.saveSettings();
+                });
+              });
+            },
+          },
+          text('googleSourceLabel', 'g.source'),
+        ],
+      },
+      {
+        type: 'group', heading: t('set.h.lists'), items: [
+          { name: t('set.h.lists'), desc: t('set.li.desc') },
+          row('li.interval', { type: 'number', key: 'listsInterval', min: 1 }),
+          text('listsSourceLabel', 'li.source'),
+          ...projects.map((p) => ({
+            name: p.name, id: 'lists:' + p.tag, searchable: false,
+            render: (setting) => {
+              const cfg = plugin.settings.lists[p.tag] || {};
+              setting.setName(p.name).setDesc(t('set.li.path.desc'));
+              const put = (patch) => {
+                plugin.settings.lists[p.tag] = { ...(plugin.settings.lists[p.tag] || {}), ...patch };
+                saveSoon();
+              };
+              setting.addText((c) => {
+                c.inputEl.addClass('tcc-path-input');
+                c.setPlaceholder('https://…sharepoint.com/sites/…').setValue(cfg.site || '').onChange((v) => put({ site: v.trim() }));
+              });
+              setting.addText((c) => c.setPlaceholder(p.name).setValue(cfg.list || '').onChange((v) => put({ list: v.trim() })));
+              setting.addExtraButton((b) => b.setIcon('list-plus').setTooltip(t('set.li.create')).onClick(() => void plugin.lists.createList(p.tag)));
+              setting.addExtraButton((b) => b.setIcon('refresh-cw').setTooltip(t('cmd.listsSync')).onClick(() => void plugin.lists.sync(p.tag, { show: true })));
+            },
+          })),
+          {
+            name: t('cmd.listsSync'), searchable: false,
+            render: (setting) => {
+              setting.setName(t('cmd.listsSync')).setDesc(plugin.lists.last || '');
+              setting.addButton((b) => b.setButtonText(t('cmd.listsSync')).onClick(async () => {
+                await plugin.lists.syncAll({ show: true });
+                this.update();
+              }));
+            },
+          },
+        ],
+      },
+      {
+        type: 'group', heading: t('set.h.exports'), items: [
+          row('exp.folder', { type: 'text', key: 'exportFolder', placeholder: '~/Downloads' }),
+          row('exp.reports', { type: 'text', key: 'reportFolder', placeholder: 'Reports' }),
         ],
       },
     ];
@@ -2121,7 +2529,13 @@ const XS = {
   def: 0, title: 1, subtitle: 2, band: 3, kpiLabel: 4, kpiValue: 5, kpiRed: 6, head: 7, wrap: 8, text: 9, date: 10,
   link: 11, input: 12, nr: 13, sheetTitle: 14, legend: 15, section: 16, mLabel: 17, mNum: 18, mDate: 19, info: 20,
   id: 21, kpiAmber: 22, kpiGreen: 23, mHead: 24,
+  uWrap: 25, uText: 26, uDate: 27, uLink: 28, uInput: 29, hours: 30, hoursSum: 31, wkText: 32, wkHours: 33, wkDate: 34,
 };
+// Unlocked twin of a style, for the cells the readers may change.
+const XS_OPEN = { 8: 25, 9: 26, 10: 27, 11: 28, 12: 29 };
+const EXCEL_EDITABLE = ['task', 'owner', 'status', 'prio', 'due', 'deadline', 'link', 'meeting', 'outlook', 'feedback'];
+const XL_PROTECT = 'sheet="1" objects="1" scenarios="1"';
+const XL_PROTECT_TABLE = XL_PROTECT + ' formatColumns="0" formatRows="0" autoFilter="0" sort="0"';
 // Differential styles for conditional formatting (index into dxfs).
 const XD = { closed: 0, overdue: 1, soon: 2, sTodo: 3, sProgress: 4, sDone: 5, sCancelled: 6, pHigh: 7, pMedium: 8 };
 
@@ -2145,9 +2559,14 @@ const XL_STYLES = (() => {
   const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
     '<border><left/><right/><top/>' + side('bottom') + '<diagonal/></border>',
     '<border>' + side('left') + side('right') + side('top') + side('bottom') + '<diagonal/></border>'];
-  const xf = (o) => '<xf numFmtId="' + (o.n || 0) + '" fontId="' + (o.f || 0) + '" fillId="' + (o.fi || 0) + '" borderId="' + (o.b || 0)
-    + '" xfId="0"' + (o.n ? ' applyNumberFormat="1"' : '') + (o.f ? ' applyFont="1"' : '') + (o.fi ? ' applyFill="1"' : '')
-    + (o.b ? ' applyBorder="1"' : '') + (o.a ? ' applyAlignment="1"><alignment ' + o.a + '/></xf>' : '/>');
+  // o.u: an unlocked cell, which the readers may change while the sheet is protected.
+  const xf = (o) => {
+    const head = '<xf numFmtId="' + (o.n || 0) + '" fontId="' + (o.f || 0) + '" fillId="' + (o.fi || 0) + '" borderId="' + (o.b || 0)
+      + '" xfId="0"' + (o.n ? ' applyNumberFormat="1"' : '') + (o.f ? ' applyFont="1"' : '') + (o.fi ? ' applyFill="1"' : '')
+      + (o.b ? ' applyBorder="1"' : '') + (o.a ? ' applyAlignment="1"' : '') + (o.u ? ' applyProtection="1"' : '');
+    const kids = (o.a ? '<alignment ' + o.a + '/>' : '') + (o.u ? '<protection locked="0"/>' : '');
+    return head + (kids ? '>' + kids + '</xf>' : '/>');
+  };
   const top = 'vertical="top"';
   const xfs = [
     xf({}),
@@ -2175,6 +2594,18 @@ const XL_STYLES = (() => {
     xf({ f: 13, fi: 3, b: 2, a: 'horizontal="center" vertical="center"' }),
     xf({ f: 14, fi: 3, b: 2, a: 'horizontal="center" vertical="center"' }),
     xf({ f: 4, b: 1 }),
+    // 25–29: unlocked twins of wrap, text, date, link and input
+    xf({ b: 1, a: top + ' wrapText="1"', u: 1 }),
+    xf({ b: 1, a: top, u: 1 }),
+    xf({ n: 14, b: 1, a: 'horizontal="center" ' + top, u: 1 }),
+    xf({ f: 8, b: 1, a: top + ' wrapText="1"', u: 1 }),
+    xf({ fi: 4, b: 1, a: top + ' wrapText="1"', u: 1 }),
+    // 30–34: hours (0.00), their sum, and weekend rows of the time export
+    xf({ n: 2, b: 1, a: 'horizontal="right"' }),
+    xf({ n: 2, f: 1, b: 1, a: 'horizontal="right"' }),
+    xf({ fi: 3, b: 1 }),
+    xf({ n: 2, fi: 3, b: 1, a: 'horizontal="right"' }),
+    xf({ n: 14, fi: 3, b: 1, a: 'horizontal="center"' }),
   ];
   const dxf = (fontPart, fillRgb) => '<dxf>' + (fontPart ? '<font>' + fontPart + '</font>' : '')
     + (fillRgb ? '<fill><patternFill patternType="solid"><fgColor rgb="FF' + fillRgb + '"/><bgColor rgb="FF' + fillRgb + '"/></patternFill></fill>' : '') + '</dxf>';
@@ -2268,8 +2699,10 @@ class XSheet {
       + '<sheetViews><sheetView workbookViewId="0"' + (o.grid === false ? ' showGridLines="0"' : '') + (o.selected ? ' tabSelected="1"' : '') + (o.zoom ? ' zoomScale="' + o.zoom + '" zoomScaleNormal="' + o.zoom + '"' : '') + '>' + pane + '</sheetView></sheetViews>'
       + '<sheetFormatPr defaultRowHeight="15"/>'
       + (o.cols && o.cols.length ? '<cols>' + o.cols.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w < 0 ? 9 : w) + '"'
+        + (o.colStyles && o.colStyles[i] !== undefined ? ' style="' + o.colStyles[i] + '"' : '')
         + (w < 0 ? ' hidden="1"' : '') + ' customWidth="1"/>').join('') + '</cols>' : '')
       + '<sheetData>' + data + '</sheetData>'
+      + (o.protect ? '<sheetProtection ' + o.protect + '/>' : '')
       + (this.merges.length ? '<mergeCells count="' + this.merges.length + '">' + this.merges.map((m) => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' : '')
       + (o.cf || '') + (o.dv || '')
       + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
@@ -2399,7 +2832,7 @@ const EXCEL_MAX_ROW = 5000;
 
 /*
  * model: {
- *   project, tag, exportedAt (Date), today ('YYYY-MM-DD'), includeLatest, includeOutlook, autoApply, version,
+ *   project, tag, exportedAt (Date), today ('YYYY-MM-DD'), includeLatest, includeOutlook, autoApply, protect, version,
  *   status: { todo, progress, done, cancelled } (display names), prios: [names, highest first], prioNormal,
  *   rows: [{ id, nr, task, owner, owners: [], status, statusType, prio, due, deadline, link: { url, label }, created, closed, source, latest, feedback }],
  *   extraRows: [rows typed in Excel that were not taken over, same shape, without id],
@@ -2430,21 +2863,23 @@ const buildWorkbook = (model) => {
   ts.height(2, 42);
   cols.forEach((c, i) => ts.str(i, 4, L('col.' + c.key), XS.head));
   ts.height(4, 30);
+  const openStyle = (key, style) => (model.protect && EXCEL_EDITABLE.includes(key) ? XS_OPEN[style] ?? style : style);
   rows.forEach((r, k) => {
     const y = 5 + k;
     for (const [i, c] of cols.entries()) {
       const v = r[c.key];
+      const u = (style) => openStyle(c.key, style);
       if (c.key === 'nr') ts.str(i, y, v, XS.nr);
       else if (c.key === 'due' || c.key === 'created' || c.key === 'closed') {
-        if (v) ts.num(i, y, toSerial(v), XS.date);
-        else ts.blank(i, y, XS.date);
+        if (v) ts.num(i, y, toSerial(v), u(XS.date));
+        else ts.blank(i, y, u(XS.date));
       } else if (c.key === 'link') {
-        if (r.link && r.link.url) ts.fx(i, y, 'HYPERLINK(' + xq(r.link.url) + ',' + xq(r.link.label || r.link.url) + ')', r.link.label || r.link.url, XS.link);
-        else ts.blank(i, y, XS.link);
-      } else if (c.key === 'feedback' || c.key === 'meeting' || c.key === 'outlook') ts.str(i, y, v, XS.input);
+        if (r.link && r.link.url) ts.fx(i, y, 'HYPERLINK(' + xq(r.link.url) + ',' + xq(r.link.label || r.link.url) + ')', r.link.label || r.link.url, u(XS.link));
+        else ts.blank(i, y, u(XS.link));
+      } else if (c.key === 'feedback' || c.key === 'meeting' || c.key === 'outlook') ts.str(i, y, v, u(XS.input));
       else if (c.key === 'id') ts.str(i, y, v, XS.id);
-      else if (c.key === 'task' || c.key === 'owner' || c.key === 'deadline' || c.key === 'source' || c.key === 'latest') ts.str(i, y, v, XS.wrap);
-      else ts.str(i, y, v, XS.text);
+      else if (c.key === 'task' || c.key === 'owner' || c.key === 'deadline' || c.key === 'source' || c.key === 'latest') ts.str(i, y, v, u(XS.wrap));
+      else ts.str(i, y, v, u(XS.text));
     }
   });
   const lastRow = Math.max(5, 4 + rows.length);
@@ -2474,8 +2909,11 @@ const buildWorkbook = (model) => {
     + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + stCol + '"><formula1>' + xesc(listRef('H', 4)) + '</formula1></dataValidation>'
     + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + prCol + '"><formula1>' + xesc(listRef('I', model.prios.length)) + '</formula1></dataValidation>'
     + '</dataValidations>';
+  // Empty rows below the table take the style of their column: open where new items may be written.
+  const colOpen = { task: XS.uWrap, owner: XS.uWrap, deadline: XS.uWrap, status: XS.uText, prio: XS.uText, due: XS.uDate, link: XS.uLink, meeting: XS.uInput, outlook: XS.uInput, feedback: XS.uInput };
   const tasksXml = ts.xml({
     tab: XL_COLORS.blue, grid: false, freeze: { row: 4, col: 2 }, cols: cols.map((c) => c.width), cf, dv, table: 'rId1',
+    colStyles: model.protect ? cols.map((c) => colOpen[c.key]) : null, protect: model.protect ? XL_PROTECT_TABLE : '',
   });
   const tableXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="TCC_Tasks" displayName="TCC_Tasks" ref="A4:' + lastCol + lastRow
@@ -2597,7 +3035,7 @@ const buildWorkbook = (model) => {
     ms.fx(9, y, 'COUNTIFS(' + R.cl + ',">="&H' + y + ',' + R.cl + ',"<"&H' + y + '+7,' + R.st + ',' + xq(S.done) + ')', w.done, XS.mNum);
     ms.fx(10, y, 'COUNTIFS(' + R.cr + ',"<"&H' + y + '+7)-COUNTIFS(' + R.cr + ',"<"&H' + y + '+7,' + R.cl + ',"<"&H' + y + '+7)', w.open, XS.mNum);
   }
-  const metricsXml = ms.xml({ tab: XL_COLORS.faint, grid: false, cols: [30, 10, 3, 30, 12, 12, 3, 14, 10, 10, 10] });
+  const metricsXml = ms.xml({ tab: XL_COLORS.faint, grid: false, cols: [30, 10, 3, 30, 12, 12, 3, 14, 10, 10, 10], protect: model.protect ? XL_PROTECT : '' });
 
   /* --- Overview --- */
   const ov = new XSheet();
@@ -2628,7 +3066,7 @@ const buildWorkbook = (model) => {
   ov.height(6, 44);
   ov.str(1, 60, L('footer'), XS.legend);
   ov.merge(1, 60, 12, 60, XS.legend);
-  const overviewXml = ov.xml({ tab: XL_COLORS.navy, grid: false, selected: true, cols: ovCols, drawing: 'rId1' });
+  const overviewXml = ov.xml({ tab: XL_COLORS.navy, grid: false, selected: true, cols: ovCols, drawing: 'rId1', protect: model.protect ? XL_PROTECT : '' });
 
   /* --- Info --- */
   const info = new XSheet();
@@ -2636,6 +3074,7 @@ const buildWorkbook = (model) => {
   info.height(1, 28);
   const lines = L('infoText', { review: L(model.autoApply ? 'info.auto' : 'info.review') }).split('\n');
   if (model.includeOutlook) lines.splice(lines.length - 1, 0, L('info.outlook'));
+  if (model.protect) lines.splice(lines.length - 1, 0, L('info.protect'));
   lines.forEach((line, i) => {
     info.str(0, 3 + i, line, XS.info);
     info.merge(0, 3 + i, 5, 3 + i, XS.info);
@@ -2645,7 +3084,7 @@ const buildWorkbook = (model) => {
   statusNames.forEach((n, i) => info.str(7, 5 + i, n, XS.mLabel));
   info.str(8, 4, L('col.prio'), XS.section);
   model.prios.forEach((n, i) => info.str(8, 5 + i, n, XS.mLabel));
-  const infoXml = info.xml({ tab: XL_COLORS.faint, grid: false, cols: [24, 24, 24, 24, 24, 24, 3, 18, 14] });
+  const infoXml = info.xml({ tab: XL_COLORS.faint, grid: false, cols: [24, 24, 24, 24, 24, 24, 3, 18, 14], protect: model.protect ? XL_PROTECT : '' });
 
   /* --- Meta (very hidden): what was exported, to detect changes made in Excel --- */
   const meta = new XSheet();
@@ -2657,7 +3096,7 @@ const buildWorkbook = (model) => {
   });
   BASELINE_KEYS.forEach((k, i) => meta.str(i, 9, k, XS.def));
   model.rows.forEach((r, n) => BASELINE_KEYS.forEach((k, i) => meta.str(i, 10 + n, k === 'link' ? (r.link && r.link.url) || '' : r[k] || '', XS.def)));
-  const metaXml = meta.xml({});
+  const metaXml = meta.xml({ protect: model.protect ? XL_PROTECT : '' });
 
   /* --- Charts --- */
   const MR = (c, r1, r2) => M + '!$' + c + '$' + r1 + ':$' + c + '$' + r2;
@@ -3477,6 +3916,7 @@ class ExcelSync {
       const model = {
         project: project ? project.name : tag, tag, exportedAt: now, today: isoDay(now), includeLatest: !!this.plugin.settings.excelLatest,
         includeOutlook: !!this.plugin.settings.excelOutlook && this.plugin.todo.signedIn(), autoApply: !!this.plugin.settings.excelAutoApply,
+        protect: this.plugin.settings.excelProtect !== false,
         version: this.plugin.manifest.version, status: statuses,
         prios: ['0', '1', '2', '3', '4', '5'].map((p) => t('prio.' + PRIO[p][0])), rows, extraRows, logo: await this.logo(tag),
       };
@@ -3684,7 +4124,7 @@ class ExcelSync {
     return moment(ms).format(C.dateFmt + ' ' + C.timeFmt);
   }
 
-  async applyUpdate(tag, item, mtime) {
+  async applyUpdate(tag, item, mtime, opts) {
     const p = this.plugin;
     const find = () => p.tasksOf(p.tasksPlugin()).find((x) => blockIdOf(x) === item.id);
     let task = find();
@@ -3734,7 +4174,11 @@ class ExcelSync {
         next = p.withChanges(next, { dueDate: c.to ? moment(c.to, 'YYYY-MM-DD') : null });
       } else {
         let d = next.description;
-        if (c.key === 'owner') d = setOwnersInDescription(d, this.mapOwners(c.to, people).parts);
+        if (c.key === 'owner') {
+          // No name left: the placeholder for an unknown owner, so that the task does not become yours.
+          const parts = this.mapOwners(c.to, people).parts;
+          d = setOwnersInDescription(d, parts.length ? parts : [C.unknown]);
+        }
         else if (c.key === 'deadline') d = setDeadline(d, c.to);
         else if (c.key === 'link') d = setLinkInDescription(d, c.to, c.to ? autoLabel(c.to) : '');
         else if (c.key === 'task') d = setTaskText(d, c.to);
@@ -3744,7 +4188,7 @@ class ExcelSync {
     const newLine = next === cur ? original : next.toFileLineString();
     const text = newLine === original ? '' : await p.describe(cur, parse(newLine));
     const stamp = this.stampAt(mtime);
-    const label = this.plugin.settings.excelSourceLabel || '📊 Excel';
+    const label = (opts && opts.label) || this.plugin.settings.excelSourceLabel || '📊 Excel';
     const notes = [];
     if (text) notes.push(noteText(text, label, stamp));
     if (feedback) notes.push(noteText(t('w.feedback', { text: quote(feedback) }), label, stamp));
@@ -3848,7 +4292,7 @@ class ExcelSync {
     if (type === 'DONE') parts.push('✅ ' + (day(v.closed) || today));
     if (nr) parts.push('^' + nr.toLowerCase());
     const stamp = this.stampAt(mtime);
-    const label = p.settings.excelSourceLabel || '📊 Excel';
+    const label = o.label || p.settings.excelSourceLabel || '📊 Excel';
     const notes = o.notes || [noteText(t('w.fromFile', { file: fileName }), label, stamp)];
     if (v.feedback && !o.notes) notes.push(noteText(t('w.feedback', { text: quote(v.feedback) }), label, stamp));
     const heading = String(p.settings.newTaskHeading || '').trim();
@@ -3929,6 +4373,452 @@ class ExcelSync {
       if (await this.processPending(tag)) await this.exportProject(tag, { auto: true });
       else if (this.plugin.settings.excelAuto && this.hashRows(await this.rows(tag)) !== st.hash) await this.exportProject(tag, { auto: true });
     }
+  }
+}
+
+/* ---------- Microsoft Lists: one shared list per project, synced item by item in both directions ---------- */
+
+const LISTS_SCOPE = 'Sites.ReadWrite.All offline_access';
+const LISTS_MANAGE_SCOPE = 'Sites.Manage.All offline_access';
+// Columns of the list besides Title (= the task): internal name, kind, key of the row.
+const LIST_COLUMNS = [
+  ['TccNr', 'text', 'nr'], ['TccOwner', 'text', 'owner'], ['TccStatus', 'choice', 'status'], ['TccPriority', 'choice', 'prio'],
+  ['TccDue', 'date', 'due'], ['TccDeadline', 'text', 'deadline'], ['TccLink', 'text', 'link'], ['TccFeedback', 'note', 'feedback'],
+  ['TccCreated', 'date', 'created'], ['TccSource', 'text', 'source'], ['TccId', 'text', 'id'],
+];
+// What the team may change in the list.
+const LIST_EDITABLE = ['task', 'owner', 'status', 'prio', 'due', 'deadline', 'link'];
+
+// Dates go to SharePoint as noon UTC, so that the date stays the same in the time zone of any site (UTC−12 to UTC+11).
+// A date-only column comes back as local midnight of the site in UTC: a value from 13:00 UTC on belongs to the next day.
+const listDate = (v) => {
+  if (!v) return '';
+  const m = moment.utc(v);
+  if (!m.isValid()) return '';
+  return (m.hours() >= 13 ? m.add(1, 'day') : m).format('YYYY-MM-DD');
+};
+const listDateValue = (iso) => (iso ? iso + 'T12:00:00Z' : null);
+// Single lines of text hold at most 255 characters.
+const cut = (s) => String(s == null ? '' : s).slice(0, 255);
+
+// Values of a list item in the shape of an Excel row.
+const listValues = (fields) => {
+  const f = fields || {};
+  const s = (k) => norm(f[k] == null ? '' : f[k]);
+  return {
+    id: s('TccId'), nr: s('TccNr'), task: s('Title'), owner: s('TccOwner'), status: s('TccStatus'), prio: s('TccPriority'),
+    due: listDate(f.TccDue), deadline: s('TccDeadline'), link: s('TccLink'), feedback: s('TccFeedback'),
+  };
+};
+
+// Fields for a list item from a vault row.
+const listFields = (row) => ({
+  Title: cut(row.task), TccNr: cut(row.nr), TccOwner: cut(row.owner), TccStatus: cut(row.status), TccPriority: cut(row.prio),
+  TccDue: listDateValue(row.due), TccDeadline: cut(row.deadline), TccLink: cut(row.link ? row.link.url : ''),
+  TccCreated: listDateValue(row.created), TccSource: cut(row.source), TccId: row.id,
+});
+
+class ListsSync {
+  constructor(plugin) {
+    this.plugin = plugin;
+    this.app = plugin.app;
+    this.state = null;
+    this.busy = new Set();
+    this.waiting = new Map();
+    this.notices = new Map();
+    this.last = '';
+  }
+
+  stateFile() {
+    return this.plugin.manifest.dir + '/lists-state.json';
+  }
+
+  // A state file that exists but cannot be read (for example while a sync tool replaces it) is never overwritten.
+  async loadState() {
+    if (this.state) return this.state;
+    const a = this.app.vault.adapter;
+    if (!(await a.exists(this.stateFile()))) {
+      this.state = {};
+      return this.state;
+    }
+    for (let i = 0; i < 4; i++) {
+      try {
+        this.state = JSON.parse(await a.read(this.stateFile()));
+        return this.state;
+      } catch {
+        await pause(400);
+      }
+    }
+    throw new Error(t('li.stateUnreadable'));
+  }
+
+  async saveState() {
+    if (this.state) await this.app.vault.adapter.write(this.stateFile(), JSON.stringify(this.state, null, 1));
+  }
+
+  cfg(tag) {
+    return (this.plugin.settings.lists || {})[tag] || {};
+  }
+
+  configured() {
+    const map = this.plugin.settings.lists || {};
+    return Object.keys(map).filter((tag) => map[tag] && String(map[tag].site || '').trim() && String(map[tag].list || '').trim());
+  }
+
+  graph(method, path, body, scope) {
+    return this.plugin.todo.graph(method, path, body, scope || LISTS_SCOPE);
+  }
+
+  async site(tag, scope) {
+    const u = new URL(String(this.cfg(tag).site).trim());
+    const path = u.pathname.replace(/\/+$/, '');
+    return this.graph('GET', '/sites/' + u.host + ':' + path + '?$select=id,webUrl', null, scope);
+  }
+
+  // Site and list IDs, kept in the state. Another list (new name, list created again) starts with an empty state.
+  async ids(tag) {
+    const state = await this.loadState();
+    const st = state[tag] || {};
+    const key = this.cfg(tag).site + '|' + this.cfg(tag).list;
+    if (st.siteId && st.listId && st.key === key) return st;
+    const site = await this.site(tag);
+    const list = await this.graph('GET', '/sites/' + site.id + '/lists/' + encodeURIComponent(this.cfg(tag).list) + '?$select=id,webUrl');
+    const same = st.key === key && st.listId === list.id;
+    state[tag] = { ...st, siteId: site.id, listId: list.id, webUrl: list.webUrl, key, items: same ? st.items || {} : {}, pending: same ? st.pending || {} : {}, checked: '' };
+    await this.saveState();
+    return state[tag];
+  }
+
+  // Only lists created by Tasks Command Center have the column TccId; never sync into another list.
+  async isOurs(st) {
+    if (st.checked === st.listId) return true;
+    const r = await this.graph('GET', '/sites/' + st.siteId + '/lists/' + st.listId + '/columns?$select=name');
+    const ok = (r.value || []).some((c) => c.name === 'TccId');
+    if (ok) {
+      st.checked = st.listId;
+      await this.saveState();
+    }
+    return ok;
+  }
+
+  // Creates the list with its columns in the SharePoint site of the project.
+  async createList(tag) {
+    const p = this.plugin;
+    const cfg = this.cfg(tag);
+    if (!p.todo.signedIn()) {
+      new Notice(t('cal.signIn'));
+      return false;
+    }
+    try {
+      const statuses = await p.excel.statusNames();
+      const prios = ['0', '1', '2', '3', '4', '5'].map((c) => t('prio.' + PRIO[c][0]));
+      const site = await this.site(tag, LISTS_MANAGE_SCOPE);
+      const columns = LIST_COLUMNS.map(([name, kind, key]) => {
+        const col = { name, displayName: t('x.col.' + key) };
+        if (kind === 'choice') col.choice = { choices: key === 'status' ? [statuses.todo, statuses.progress, statuses.done, statuses.cancelled] : prios, displayAs: 'dropDownMenu' };
+        else if (kind === 'date') col.dateTime = { format: 'dateOnly' };
+        else if (kind === 'note') col.text = { allowMultipleLines: true, linesForEditing: 4 };
+        else col.text = {};
+        if (key === 'id') col.indexed = true;
+        return col;
+      });
+      const list = await this.graph('POST', '/sites/' + site.id + '/lists', { displayName: cfg.list, columns, list: { template: 'genericList' } }, LISTS_MANAGE_SCOPE);
+      new Notice(t('li.created', { list: cfg.list }));
+      if (list && list.webUrl) window.open(list.webUrl);
+      await this.sync(tag, { show: true });
+      return true;
+    } catch (e) {
+      new Notice(t('li.failed', { message: String((e && e.message) || e) }), 12000);
+      return false;
+    }
+  }
+
+  async items(ids) {
+    const out = [];
+    let url = '/sites/' + ids.siteId + '/lists/' + ids.listId + '/items?expand=fields&$top=999';
+    while (url) {
+      const r = await this.graph('GET', url);
+      out.push(...(r.value || []));
+      url = r['@odata.nextLink'] || '';
+    }
+    return out;
+  }
+
+  // Items by task ID. A copied row carries the ID of another item: the item known from earlier syncs wins, copies are left alone.
+  byId(items, st) {
+    const map = new Map();
+    for (const it of items) {
+      const id = listValues(it.fields).id;
+      if (!id) continue;
+      const known = st.items[id];
+      if (map.has(id) && !(known && known.itemId === it.id)) continue;
+      map.set(id, it);
+    }
+    return map;
+  }
+
+  // Changes the team made in the list since the last sync.
+  proposals(items, byId, st, statuses) {
+    const ex = this.plugin.excel;
+    const out = [];
+    for (const [id, item] of byId) {
+      const rec = st.items[id];
+      if (!rec || rec.deleted) continue;
+      const v = listValues(item.fields);
+      const base = rec.base || {};
+      const changes = [];
+      for (const key of LIST_EDITABLE) {
+        if (ex.same(key, v[key], base[key], statuses)) continue;
+        if (key === 'status' && !ex.statusType(v[key], statuses)) continue;
+        if (key === 'prio' && !ex.prioCode(v[key])) continue;
+        if (key === 'deadline' && !C.deadline) continue;
+        if (key === 'link' && !C.link) continue;
+        if (key === 'owner' && !C.marker) continue;
+        changes.push({ key, from: base[key], to: v[key] });
+      }
+      if (v.feedback && v.feedback !== norm(base.feedback)) changes.push({ key: 'feedback', to: v.feedback });
+      if (changes.length) out.push({ kind: 'update', key: id, id, item, values: v, changes });
+    }
+    for (const item of items) {
+      const v = listValues(item.fields);
+      if (!v.id && v.task) out.push({ kind: 'new', key: 'n:' + item.id, item, values: v });
+    }
+    return out;
+  }
+
+  // One project: the changes in the list come into the notes (each with a history line), then the notes go to the list.
+  async sync(tag, opts) {
+    const o = opts || {};
+    const p = this.plugin;
+    const ex = p.excel;
+    if (this.busy.has(tag) || !p.todo.signedIn()) return null;
+    const tp = p.tasksPlugin();
+    const cache = tp && tp.cache;
+    // A cache that is still loading would look like tasks that left the project.
+    if (!cache || (typeof cache.getState === 'function' && cache.getState() !== 'Warm') || !p.tasksOf(tp).length) return null;
+    let state;
+    try {
+      state = await this.loadState();
+    } catch (e) {
+      this.last = String((e && e.message) || e);
+      if (o.show) new Notice(this.last, 12000);
+      return null;
+    }
+    if (!o.show && !o.chosen && state[tag] && state[tag].retryAt && Date.now() < state[tag].retryAt) return null;
+    this.busy.add(tag);
+    const label = p.settings.listsSourceLabel || '📋 Lists';
+    const listName = this.cfg(tag).list;
+    let taken = 0;
+    let sent = 0;
+    let failed = 0;
+    try {
+      const st = await this.ids(tag);
+      st.items = st.items || {};
+      st.pending = st.pending || {};
+      if (!(await this.isOurs(st))) throw new Error(t('li.notOurs', { list: listName }));
+      const project = await ex.project(tag);
+      const prefix = project ? await ex.projectPrefix(project) : '';
+      const statuses = await ex.statusNames();
+      let items = await this.items(st);
+      let byId = this.byId(items, st);
+      const proposals = this.proposals(items, byId, st, statuses);
+      const auto = !!p.settings.excelAutoApply;
+      // Items whose list values stay as the team left them in this run (not taken over yet).
+      const held = new Set();
+      let chosen = proposals;
+      if (o.chosen) chosen = proposals.filter((x) => o.chosen.has(x.key));
+      else if (!auto && proposals.length) {
+        chosen = [];
+        this.waiting.set(tag, proposals);
+        this.notify(tag, project ? project.name : tag);
+      }
+      for (const x of proposals) if (!chosen.includes(x) && !o.chosen) held.add(x.item.id);
+      const now = Date.now();
+      let noPrefix = false;
+      // 1) From the list into the notes.
+      for (const x of chosen) {
+        try {
+          if (x.kind === 'update') {
+            const ok = await ex.applyUpdate(tag, { type: 'update', id: x.id, values: x.values, changes: x.changes }, now, { label });
+            if (!ok) {
+              held.add(x.item.id);
+              continue;
+            }
+            taken++;
+            st.items[x.id].base = { ...st.items[x.id].base, ...x.values };
+            await this.saveState();
+            await ex.settle();
+            continue;
+          }
+          // A new item becomes a numbered task; the number is saved before anything else, so it is never created twice.
+          if (!prefix) {
+            noPrefix = true;
+            held.add(x.item.id);
+            continue;
+          }
+          const pend = st.pending[x.item.id];
+          let nr = pend ? pend.nr : '';
+          if (!pend) {
+            st.pending[x.item.id] = { since: now };
+            await this.saveState();
+            nr = await ex.createTask(tag, x.values, now, listName, { label });
+            if (!nr || nr === true) {
+              held.add(x.item.id);
+              continue;
+            }
+            st.pending[x.item.id] = { nr };
+            await this.saveState();
+            taken++;
+            await ex.settle();
+          } else if (!nr) {
+            held.add(x.item.id);
+            continue;
+          }
+          const id = nr.toLowerCase();
+          await this.graph('PATCH', '/sites/' + st.siteId + '/lists/' + st.listId + '/items/' + x.item.id + '/fields', { TccId: id, TccNr: nr });
+          delete st.pending[x.item.id];
+          st.items[id] = { itemId: x.item.id, base: { ...x.values, id, nr } };
+          await this.saveState();
+        } catch (e) {
+          failed++;
+          held.add(x.item.id);
+          console.error('[Tasks Command Center] Lists item', e);
+        }
+      }
+      if (noPrefix) new Notice(t('li.noPrefix', { list: listName }), 12000);
+      if (taken) {
+        items = await this.items(st);
+        byId = this.byId(items, st);
+      }
+      // 2) From the notes into the list: numbered tasks only, their block ID is the stable key.
+      const rows = (await ex.rows(tag)).filter((r) => r.id && !r.id.startsWith('h:'));
+      const seen = new Set();
+      for (const row of rows) {
+        seen.add(row.id);
+        const rec = st.items[row.id];
+        if (rec && rec.deleted) continue;
+        const item = byId.get(row.id);
+        try {
+          const want = listFields(row);
+          const values = listValues(want);
+          if (!item) {
+            // Known before and gone now: the team deleted it. It is not created again.
+            if (rec && rec.itemId) {
+              rec.deleted = true;
+              continue;
+            }
+            const created = await this.graph('POST', '/sites/' + st.siteId + '/lists/' + st.listId + '/items', { fields: want });
+            st.items[row.id] = { itemId: created.id, base: { ...values, feedback: '' } };
+            sent++;
+            continue;
+          }
+          if (held.has(item.id)) continue;
+          const have = item.fields || {};
+          const patch = {};
+          for (const [k, val] of Object.entries(want)) {
+            const a = k === 'TccDue' || k === 'TccCreated' ? listDate(have[k]) : norm(have[k] == null ? '' : have[k]);
+            const b = k === 'TccDue' || k === 'TccCreated' ? listDate(val) : norm(val == null ? '' : val);
+            if (a !== b) patch[k] = val;
+          }
+          if (Object.keys(patch).length) {
+            await this.graph('PATCH', '/sites/' + st.siteId + '/lists/' + st.listId + '/items/' + item.id + '/fields', patch);
+            sent++;
+          }
+          st.items[row.id] = { itemId: item.id, base: { ...values, feedback: listValues(have).feedback } };
+        } catch (e) {
+          failed++;
+          console.error('[Tasks Command Center] Lists item', e);
+        }
+      }
+      // 3) Items of tasks that left the project. At most a third of the list at once (safety), otherwise ask to check.
+      const gone = Array.from(byId).filter(([id]) => !seen.has(id) && st.items[id] && !st.items[id].deleted).map(([, x]) => x);
+      if (gone.length && (gone.length === 1 || gone.length <= Math.floor(byId.size / 3))) {
+        for (const x of gone) {
+          try {
+            await this.graph('DELETE', '/sites/' + st.siteId + '/lists/' + st.listId + '/items/' + x.id);
+            delete st.items[listValues(x.fields).id];
+          } catch (e) {
+            failed++;
+            console.error('[Tasks Command Center] Lists item', e);
+          }
+        }
+      } else if (gone.length) new Notice(t('li.heldBack', { list: listName, n: gone.length }), 15000);
+      st.lastSync = new Date().toISOString();
+      st.fails = 0;
+      st.retryAt = 0;
+      await this.saveState();
+      this.last = t('li.last', { time: moment().format(C.timeFmt), taken, sent }) + (failed ? ' ' + t('li.errors', { n: failed }) : '');
+      if (o.show || taken || failed) new Notice(t('li.synced', { list: listName, taken, sent }) + (failed ? ' ' + t('li.errors', { n: failed }) : ''), 8000);
+      return { taken, sent, failed };
+    } catch (e) {
+      console.error('[Tasks Command Center] Lists', e);
+      const st = state[tag] || (state[tag] = {});
+      // A list that is gone is looked up again next time; failures wait longer and longer (5 minutes up to 2 hours).
+      if (e && e.status === 404) st.key = '';
+      st.fails = (st.fails || 0) + 1;
+      st.retryAt = Date.now() + Math.min(120, 5 * 2 ** (st.fails - 1)) * 60000;
+      await this.saveState();
+      this.last = t('li.failed', { message: String((e && e.message) || e) });
+      if (o.show) new Notice(this.last, 12000);
+      return null;
+    } finally {
+      this.busy.delete(tag);
+    }
+  }
+
+  // Without automatic takeover: a notice; a click shows the changes, the ticked ones are taken over.
+  notify(tag, project) {
+    if (this.notices.has(tag)) return;
+    const n = new Notice(t('li.review', { project }), 0);
+    this.notices.set(tag, n);
+    n.noticeEl.addClass('tcc-clickable-notice');
+    n.noticeEl.addEventListener('click', () => {
+      n.hide();
+      this.notices.delete(tag);
+      void this.review(tag, project);
+    });
+  }
+
+  async review(tag, project) {
+    const proposals = this.waiting.get(tag) || [];
+    if (!proposals.length) return;
+    const label = (k) => t(k === 'prio' ? 'x.col.prio' : 'x.col.' + k);
+    const items = proposals.map((x) => ({
+      type: x.kind === 'new' ? 'new' : 'update', key: x.key, title: x.kind === 'new' ? x.values.task : (x.values.nr ? x.values.nr + ' ' : '') + x.values.task,
+      lines: x.kind === 'new' ? [] : x.changes.map((c) => ({ text: c.key === 'feedback' ? t('excel.modal.feedback') + ': ' + c.to : label(c.key) + ': ' + (c.from || '–') + ' → ' + (c.to || '–') })),
+      conflict: false,
+    }));
+    const chosen = await new Promise((resolve) => new ExcelImportModal(this.app, {
+      project, file: this.cfg(tag).list, time: moment().format(C.dateFmt + ' ' + C.timeFmt), items, notFound: [], missing: 0,
+    }, resolve).open());
+    if (!chosen) return;
+    this.waiting.delete(tag);
+    await this.sync(tag, { chosen: new Set(chosen.map((x) => x.key)), show: true });
+  }
+
+  async syncAll(opts) {
+    for (const tag of this.configured()) await this.sync(tag, opts);
+  }
+
+  // Every minute: projects whose last sync is older than the interval.
+  async tick() {
+    if (!this.plugin.todo.signedIn() || !this.configured().length) return;
+    let state;
+    try {
+      state = await this.loadState();
+    } catch {
+      return;
+    }
+    const every = Math.max(1, Number(this.plugin.settings.listsInterval) || 5) * 60000;
+    for (const tag of this.configured()) {
+      const last = state[tag] && state[tag].lastSync ? Date.parse(state[tag].lastSync) : 0;
+      if (Date.now() - last >= every) await this.sync(tag);
+    }
+  }
+
+  dispose() {
+    for (const n of this.notices.values()) n.hide();
+    this.notices.clear();
   }
 }
 
@@ -4884,17 +5774,105 @@ class TimelineChild extends MarkdownRenderChild {
   }
 }
 
+/* ---------- Filters of the view: pure functions, shared by the views and the tests ---------- */
+
+const PL_NO_FILTER = { persons: [], keys: [], prios: [], field: 'due', mode: 'day', from: '', to: '', query: '' };
+const TASKS_PRIO = { 0: 'highest', 1: 'high', 2: 'medium', 3: 'none', 4: 'low', 5: 'lowest' };
+// Date modes: one day, a range, or a period relative to today (computed anew every time).
+const DATE_MODES = ['day', 'range', 'overdue', 'today', 'thisweek', 'next7', 'nextweek', 'thismonth'];
+
+// Owners of a task as plain names, without brackets and without the mark for assumed owners.
+// The mark comes off first: "[Maria Lopez] (assumed)" is a bracketed name followed by the mark.
+const ownerNames = (desc) => ownerTokens(desc).map((o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o).trim())
+  .map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')).filter(Boolean);
+
+const taskDate = (x, field) => {
+  if (field === 'scheduled') return isoOfMoment(x.scheduledDate);
+  if (field === 'created') return isoOfMoment(x.createdDate);
+  if (field === 'done') return isoOfMoment(x.doneDate) || isoOfMoment(x.cancelledDate);
+  return isoOfMoment(x.dueDate);
+};
+
+// The dates a filter covers: { from, to } as YYYY-MM-DD, '' for an open end.
+const filterWindow = (f, today) => {
+  const d = moment(today || isoDay(new Date()), 'YYYY-MM-DD');
+  const iso = (m) => m.format('YYYY-MM-DD');
+  switch (f.mode) {
+    case 'overdue': return { from: '', to: iso(d.clone().subtract(1, 'day')) };
+    case 'today': return { from: iso(d), to: iso(d) };
+    case 'thisweek': return { from: iso(d.clone().isoWeekday(1)), to: iso(d.clone().isoWeekday(7)) };
+    case 'next7': return { from: iso(d), to: iso(d.clone().add(7, 'days')) };
+    case 'nextweek': return { from: iso(d.clone().add(1, 'week').isoWeekday(1)), to: iso(d.clone().add(1, 'week').isoWeekday(7)) };
+    case 'thismonth': return { from: iso(d.clone().startOf('month')), to: iso(d.clone().endOf('month')) };
+    case 'range': return { from: f.from || '', to: f.to || '' };
+    default: return { from: f.from || '', to: f.from || '' };
+  }
+};
+
+const filterActive = (f) => !!(f.persons.length || f.keys.length || f.prios.length || f.from || f.to || String(f.query || '').trim()
+  || (f.mode && f.mode !== 'day' && f.mode !== 'range'));
+
+// Whether a task passes the filters people, priority, number and date. The extra Tasks query is applied by Tasks itself.
+const filterMatches = (f, x, today) => {
+  const desc = x.description || '';
+  if (f.persons.length && !f.persons.some((n) => (C.me && n === C.me ? isMine(desc) : ownerNames(desc).includes(n)))) return false;
+  if (f.prios.length && !f.prios.includes(String(x.priority))) return false;
+  if (f.keys.length && !f.keys.includes(numberOf(desc))) return false;
+  const w = filterWindow(f, today);
+  if (w.from || w.to) {
+    const d = taskDate(x, f.field);
+    if (!d || (w.from && d < w.from) || (w.to && d > w.to)) return false;
+    if (f.mode === 'overdue' && !(x.status.type === 'TODO' || x.status.type === 'IN_PROGRESS')) return false;
+  }
+  return true;
+};
+
+// The same filters as lines of a Tasks query (for the list), including the extra query.
+const filterQueryLines = (f, today) => {
+  const lines = [];
+  const any = (parts) => (parts.length === 1 ? parts[0] : parts.map((x) => '(' + x + ')').join(' OR '));
+  if (f.persons.length && C.marker) {
+    const m = escapeRegExp(C.marker);
+    lines.push(any(f.persons.map((n) => {
+      if (C.me && n === C.me) return mineFilter();
+      if (C.everyone.includes(n)) return 'description regex matches /' + m + '[^#]*\\b' + escapeRegExp(n) + '\\b/';
+      // [[Name]], [[Name|…]] or [Name]; Tasks refuses nested quantifiers, so the pattern stays flat.
+      return 'description regex matches /' + m + '[^#]*\\[\\[?' + escapeRegExp(n) + '[\\]|]/';
+    })));
+  }
+  if (f.prios.length) lines.push(any(f.prios.map((p) => 'priority is ' + TASKS_PRIO[p])));
+  if (f.keys.length) lines.push('description regex matches /^\\s*\\*\\*(' + f.keys.map(escapeRegExp).join('|') + ')\\b/');
+  const w = filterWindow(f, today);
+  if (w.from || w.to) {
+    const k = ['scheduled', 'created', 'done'].includes(f.field) ? f.field : 'due';
+    if (w.from && w.to) lines.push(w.from === w.to ? k + ' on ' + w.from : k + ' in ' + w.from + ' ' + w.to);
+    else if (w.from) lines.push(k + ' on or after ' + w.from);
+    else lines.push(k + ' on or before ' + w.to);
+  }
+  for (const l of String(f.query || '').split('\n').map((s) => s.trim()).filter(Boolean)) lines.push(l);
+  return lines;
+};
+
+// A short name for a filter set, used when saving a view: "Acme · Jane · overdue".
+const filterLabel = (f, view, projectName) => {
+  const parts = [];
+  if (projectName) parts.push(projectName);
+  if (view.mine) parts.push(t('tl.mine'));
+  for (const n of f.persons) parts.push(C.me && n === C.me ? t('pl.f.me') : n.split(' ')[0]);
+  if (f.keys.length) parts.push(f.keys.slice(0, 3).join(', ') + (f.keys.length > 3 ? ' …' : ''));
+  if (f.prios.length) parts.push(f.prios.map((p) => PRIO[p][1]).join(''));
+  if (f.mode && !['day', 'range'].includes(f.mode)) parts.push(t('pl.f.mode.' + f.mode));
+  else if (f.from || f.to) parts.push([f.from, f.to].filter(Boolean).join('–'));
+  if (String(f.query || '').trim()) parts.push(t('pl.f.queryShort'));
+  return parts.join(' · ') || t('pl.v.all');
+};
+
 /* ---------- Planner: calendar, agenda, kanban, heatmap (and the timeline) ---------- */
 
 const PL_BLOCK = 'tasks-command-center-planner';
 const PL_VIEWS = ['list', 'timeline', 'calendar', 'agenda', 'kanban', 'heatmap', 'time'];
 
-const PL_NO_FILTER = { persons: [], keys: [], prios: [], field: 'due', range: false, from: '', to: '' };
-const TASKS_PRIO = { 0: 'highest', 1: 'high', 2: 'medium', 3: 'none', 4: 'low', 5: 'lowest' };
-
-// Owners of a task as plain names, without brackets and without the mark for assumed owners.
-const ownerNames = (desc) => ownerTokens(desc).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'))
-  .map((o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o).trim()).filter(Boolean);
+const newFilter = () => ({ ...PL_NO_FILTER, persons: [], keys: [], prios: [] });
 
 const plOptions = (source) => {
   const o = {};
@@ -4925,8 +5903,13 @@ class PlannerChild extends MarkdownRenderChild {
     this.busy = false;
     this.again = false;
     this.dragging = false;
-    this.f = { ...PL_NO_FILTER };
+    this.f = newFilter();
     this.options = { persons: [], keys: [] };
+    this.selecting = false;
+    this.selected = new Map();
+    this.queryError = '';
+    this.baseKeys = null;
+    this.lastItems = [];
     this.listHits = new Set();
     this.pop = null;
     this.soon = null;
@@ -4992,7 +5975,24 @@ class PlannerChild extends MarkdownRenderChild {
     const keys = new Map();
     let mine = 0;
     this.listHits = new Set();
-    for (const x of p.tasksOf(p.tasksPlugin())) {
+    let base = p.tasksOf(p.tasksPlugin());
+    this.queryError = '';
+    this.baseKeys = null;
+    try {
+      const hits = p.queryTasks(this.f.query || '');
+      if (hits) {
+        base = hits;
+        this.baseKeys = new Set(hits.map((x) => x.path + '|' + x.taskLocation.lineNumber));
+      }
+    } catch (e) {
+      this.queryError = String((e && e.message) || e);
+      const hits = p.queryTasks('');
+      if (hits) {
+        base = hits;
+        this.baseKeys = new Set(hits.map((x) => x.path + '|' + x.taskLocation.lineNumber));
+      }
+    }
+    for (const x of base) {
       const type = x.status.type;
       const open = type === 'TODO' || type === 'IN_PROGRESS';
       if (!open && !this.done && this.view !== 'kanban' && !(this.view === 'heatmap' && this.heat === 'done')) continue;
@@ -5024,59 +6024,24 @@ class PlannerChild extends MarkdownRenderChild {
       persons,
       keys: Array.from(keys, ([nr, text]) => ({ nr, text })).sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr))),
     };
+    this.lastItems = out;
     return out;
   }
 
   /* --- filters: persons, date, priority, number --- */
 
   filtersActive() {
-    const f = this.f;
-    return !!(f.persons.length || f.keys.length || f.prios.length || f.from || f.to);
+    return filterActive(this.f);
   }
 
-  dateOf(x, field) {
-    if (field === 'scheduled') return isoOfMoment(x.scheduledDate);
-    if (field === 'created') return isoOfMoment(x.createdDate);
-    if (field === 'done') return isoOfMoment(x.doneDate) || isoOfMoment(x.cancelledDate);
-    return isoOfMoment(x.dueDate);
-  }
-
-  // Whether a task passes the filters (the list uses the same rules as Tasks query lines, see queryLines).
+  // Filters of the row, plus the set of the Tasks API (global query of Tasks, extra query).
   matches(x) {
-    const f = this.f;
-    const desc = x.description || '';
-    if (f.persons.length && !f.persons.some((n) => (C.me && n === C.me ? isMine(desc) : ownerNames(desc).includes(n)))) return false;
-    if (f.prios.length && !f.prios.includes(String(x.priority))) return false;
-    if (f.keys.length && !f.keys.includes(numberOf(desc))) return false;
-    if (f.from || f.to) {
-      const d = this.dateOf(x, f.field);
-      if (!d || (f.from && d < f.from) || (f.to && d > f.to)) return false;
-    }
-    return true;
+    if (this.baseKeys && !this.baseKeys.has(x.path + '|' + x.taskLocation.lineNumber)) return false;
+    return filterMatches(this.f, x);
   }
 
   queryLines() {
-    const f = this.f;
-    const lines = [];
-    const any = (parts) => (parts.length === 1 ? parts[0] : parts.map((x) => '(' + x + ')').join(' OR '));
-    if (f.persons.length && C.marker) {
-      const m = escapeRegExp(C.marker);
-      lines.push(any(f.persons.map((n) => {
-        if (C.me && n === C.me) return mineFilter();
-        if (C.everyone.includes(n)) return 'description regex matches /' + m + '[^#]*\\b' + escapeRegExp(n) + '\\b/';
-        // [[Name]], [[Name|…]] or [Name]; Tasks refuses nested quantifiers, so the pattern stays flat.
-        return 'description regex matches /' + m + '[^#]*\\[\\[?' + escapeRegExp(n) + '[\\]|]/';
-      })));
-    }
-    if (f.prios.length) lines.push(any(f.prios.map((p) => 'priority is ' + TASKS_PRIO[p])));
-    if (f.keys.length) lines.push('description regex matches /^\\s*\\*\\*(' + f.keys.map(escapeRegExp).join('|') + ')\\b/');
-    if (f.from || f.to) {
-      const k = ['scheduled', 'created', 'done'].includes(f.field) ? f.field : 'due';
-      if (f.from && f.to) lines.push(f.from === f.to ? k + ' on ' + f.from : k + ' in ' + f.from + ' ' + f.to);
-      else if (f.from) lines.push(k + ' on or after ' + f.from);
-      else lines.push(k + ' on or before ' + f.to);
-    }
-    return lines;
+    return filterQueryLines(this.queryError ? { ...this.f, query: '' } : this.f);
   }
 
   hasHits(tag, variant) {
@@ -5104,6 +6069,13 @@ class PlannerChild extends MarkdownRenderChild {
         this.refresh();
       });
     };
+    const vw = bar.createEl('button', { cls: 'tcc-pl-views', attr: { 'data-tcc-pop': 'views', 'aria-label': t('pl.v.title') } });
+    setIcon(vw.createSpan({ cls: 'tcc-pl-reset-icon' }), 'bookmark');
+    vw.appendText(t('pl.v.title') + ' ▾');
+    vw.addEventListener('click', () => {
+      if (this.pop && this.pop.key === 'views') this.closePop();
+      else this.openViewsPop(vw);
+    });
     const pw = chip(!!this.project);
     const sel = pw.createEl('select', { cls: 'dropdown' });
     sel.createEl('option', { text: t('pl.allProjects'), value: '' });
@@ -5118,9 +6090,12 @@ class PlannerChild extends MarkdownRenderChild {
       const mw = chip(this.mine);
       this.toggle(mw, t('tl.mine'), this.mine, () => { this.mine = !this.mine; });
       if (this.mine) clearX(mw, () => { this.mine = false; });
-      const dw = chip(this.done);
-      this.toggle(dw, t('tl.done'), this.done, () => { this.done = !this.done; });
-      if (this.done) clearX(dw, () => { this.done = false; });
+      // The list always shows open tasks; "show done" applies to the other views.
+      if (this.view !== 'list') {
+        const dw = chip(this.done);
+        this.toggle(dw, t('tl.done'), this.done, () => { this.done = !this.done; });
+        if (this.done) clearX(dw, () => { this.done = false; });
+      }
       const label = (name, list) => name + (list.length ? ': ' + (list.length <= 2 ? list.join(', ') : list.length) : '') + ' ▾';
       const meName = (n) => (C.me && n === C.me ? t('pl.f.me') : n);
       const ppl = chip(f.persons.length > 0);
@@ -5142,50 +6117,71 @@ class PlannerChild extends MarkdownRenderChild {
       }));
       if (f.prios.length) clearX(prw, () => { f.prios = []; });
       if (this.view === 'list' && f.field === 'done') f.field = 'due';
-      const dt = chip(!!(f.from || f.to));
+      const dateSet = !!(f.from || f.to || !['day', 'range'].includes(f.mode));
+      const dt = chip(dateSet);
       const field = dt.createEl('select', { cls: 'dropdown' });
       for (const k of ['due', 'scheduled', 'created'].concat(this.view === 'list' ? [] : ['done'])) field.createEl('option', { value: k, text: t('pl.f.date.' + k) });
       field.value = f.field;
       field.addEventListener('change', () => {
         f.field = field.value;
-        if (f.from || f.to) this.refresh();
+        if (dateSet) this.refresh();
       });
       const mode = dt.createEl('select', { cls: 'dropdown' });
-      mode.createEl('option', { value: 'day', text: t('pl.f.day') });
-      mode.createEl('option', { value: 'range', text: t('pl.f.range') });
-      mode.value = f.range ? 'range' : 'day';
+      for (const m of DATE_MODES) mode.createEl('option', { value: m, text: t('pl.f.mode.' + m) });
+      mode.value = DATE_MODES.includes(f.mode) ? f.mode : 'day';
       mode.addEventListener('change', () => {
-        f.range = mode.value === 'range';
-        if (!f.range) f.to = f.from;
+        f.mode = mode.value;
+        if (f.mode === 'day') f.to = f.from;
+        if (!['day', 'range'].includes(f.mode)) {
+          f.from = '';
+          f.to = '';
+        }
         this.refresh();
       });
-      const from = dt.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': f.range ? t('pl.f.from') : t('pl.f.day') } });
-      from.value = f.from;
-      from.addEventListener('change', () => {
-        f.from = from.value;
-        if (!f.range) f.to = from.value;
-        this.refresh();
-      });
-      if (f.range) {
-        dt.createSpan({ cls: 'tcc-pl-dash', text: '–' });
-        const to = dt.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': t('pl.f.to') } });
-        to.value = f.to;
-        to.addEventListener('change', () => {
-          f.to = to.value;
+      if (['day', 'range'].includes(f.mode)) {
+        const from = dt.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': f.mode === 'range' ? t('pl.f.from') : t('pl.f.mode.day') } });
+        from.value = f.from;
+        from.addEventListener('change', () => {
+          f.from = from.value;
+          if (f.mode === 'day') f.to = from.value;
           this.refresh();
         });
+        if (f.mode === 'range') {
+          dt.createSpan({ cls: 'tcc-pl-dash', text: '–' });
+          const to = dt.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': t('pl.f.to') } });
+          to.value = f.to;
+          to.addEventListener('change', () => {
+            f.to = to.value;
+            this.refresh();
+          });
+        }
       }
-      if (f.from || f.to) clearX(dt, () => {
+      if (dateSet) clearX(dt, () => {
         f.from = '';
         f.to = '';
+        f.mode = 'day';
       });
+      if (String(f.query || '').trim()) {
+        const qw = chip(true);
+        const qb = qw.createEl('button', { cls: 'is-active' + (this.queryError ? ' tcc-pl-query-error' : ''), text: t('pl.f.queryShort') + ' ▾' });
+        setTooltip(qb, this.queryError || f.query);
+        qb.addEventListener('click', () => void this.editQuery());
+        clearX(qw, () => { f.query = ''; });
+      }
+      if (['list', 'calendar', 'agenda', 'kanban'].includes(this.view)) {
+        const sw = chip(this.selecting);
+        this.toggle(sw, t('bulk.select'), this.selecting, () => {
+          this.selecting = !this.selecting;
+          if (!this.selecting) this.selected.clear();
+        });
+      }
     }
     if (this.anyFilter()) {
       const reset = bar.createEl('button', { cls: 'tcc-pl-reset' });
       setIcon(reset.createSpan({ cls: 'tcc-pl-reset-icon' }), 'filter-x');
       reset.appendText(t('pl.f.reset'));
       reset.addEventListener('click', () => {
-        this.f = { ...PL_NO_FILTER };
+        this.f = newFilter();
         this.project = '';
         this.mine = false;
         this.done = false;
@@ -5193,6 +6189,160 @@ class PlannerChild extends MarkdownRenderChild {
         this.refresh();
       });
     }
+  }
+
+  /* --- saved views, Tasks presets and the extra Tasks query --- */
+
+  currentView() {
+    const f = this.f;
+    return {
+      view: this.view, project: this.project, mine: this.mine, done: this.done,
+      f: { persons: f.persons.slice(), keys: f.keys.slice(), prios: f.prios.slice(), field: f.field, mode: f.mode, from: f.from, to: f.to, query: f.query || '' },
+    };
+  }
+
+  applyView(v) {
+    this.view = PL_VIEWS.includes(v.view) ? v.view : this.view;
+    this.project = v.project || '';
+    this.mine = !!v.mine;
+    this.done = !!v.done;
+    this.f = { ...newFilter(), ...(v.f || {}), persons: ((v.f || {}).persons || []).slice(), keys: ((v.f || {}).keys || []).slice(), prios: ((v.f || {}).prios || []).slice() };
+    this.closePop();
+    this.refresh();
+  }
+
+  async saveView() {
+    const p = this.plugin;
+    const projectName = ((this.projectList || []).find((x) => x.tag === this.project) || {}).name || '';
+    const suggestion = filterLabel(this.f, this, projectName);
+    const r = await p.ask({ title: t('pl.v.saveTitle'), label: t('pl.v.saveLabel'), placeholder: suggestion, ok: t('modal.save'), skip: t('pl.v.useSuggestion'), cancel: t('modal.cancel') });
+    if (r.action === 'cancel') return;
+    const name = (r.action === 'skip' ? suggestion : r.text || suggestion).trim();
+    const list = (p.settings.savedViews || []).filter((x) => x.name !== name);
+    list.push({ name, ...this.currentView() });
+    p.settings.savedViews = list;
+    await p.saveSettings();
+    new Notice(t('pl.v.saved', { name }));
+    this.refresh();
+  }
+
+  async editQuery() {
+    this.closePop();
+    const r = await this.plugin.ask({
+      title: t('pl.f.queryTitle'), label: t('pl.f.queryLabel'), placeholder: 'path includes Meetings', ok: t('modal.save'), skip: t('pl.f.queryClear'), cancel: t('modal.cancel'),
+      value: this.f.query || '',
+    });
+    if (r.action === 'cancel') return;
+    this.f.query = r.action === 'skip' ? '' : r.text;
+    this.refresh();
+  }
+
+  openViewsPop(anchor) {
+    this.closePop();
+    const p = this.plugin;
+    const doc = anchor.ownerDocument;
+    const el = doc.body.createDiv({ cls: 'tcc-pop tcc-views-pop' });
+    const r = anchor.getBoundingClientRect();
+    el.setCssProps({ '--tcc-pop-x': Math.round(Math.max(8, Math.min(r.left, doc.body.clientWidth - 360))) + 'px', '--tcc-pop-y': Math.round(r.bottom + 4) + 'px' });
+    this.pop = { key: 'views', el };
+    const head = el.createDiv({ cls: 'tcc-pop-head' });
+    head.createSpan({ text: t('pl.v.title') });
+    const list = el.createDiv({ cls: 'tcc-pop-list' });
+    const views = p.settings.savedViews || [];
+    if (!views.length) list.createDiv({ cls: 'tcc-pop-empty', text: t('pl.v.none') });
+    for (const v of views) {
+      const row = list.createDiv({ cls: 'tcc-pop-item tcc-view-item' });
+      row.createSpan({ cls: 'tcc-pop-label', text: v.name });
+      row.createSpan({ cls: 'tcc-pop-hint', text: t('pl.view.' + (v.view || 'list')) });
+      row.addEventListener('click', () => this.applyView(v));
+      const del = row.createEl('button', { cls: 'clickable-icon tcc-fchip-x', attr: { 'aria-label': t('pl.v.delete') } });
+      setIcon(del, 'trash-2');
+      del.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        p.settings.savedViews = (p.settings.savedViews || []).filter((x) => x !== v);
+        void p.saveSettings().then(() => this.openViewsPop(anchor));
+      });
+    }
+    const tp = p.tasksPlugin();
+    const presets = Object.keys((tp && tp.settings && tp.settings.presets) || {}).sort();
+    if (presets.length) {
+      el.createDiv({ cls: 'tcc-pop-head tcc-pop-sub', text: t('pl.v.presets') });
+      const pl = el.createDiv({ cls: 'tcc-pop-list' });
+      for (const name of presets) {
+        const row = pl.createDiv({ cls: 'tcc-pop-item' });
+        row.createSpan({ cls: 'tcc-pop-label', text: name });
+        row.createSpan({ cls: 'tcc-pop-hint', text: 'Tasks' });
+        row.addEventListener('click', () => {
+          this.f.query = 'preset ' + name;
+          this.closePop();
+          this.refresh();
+        });
+      }
+    }
+    const tools = el.createDiv({ cls: 'tcc-pop-tools tcc-views-tools' });
+    tools.createEl('button', { cls: 'tcc-pop-link', text: t('pl.v.save') }).addEventListener('click', () => {
+      this.closePop();
+      void this.saveView();
+    });
+    tools.createEl('button', { cls: 'tcc-pop-link', text: t('pl.f.queryTitle') + ' …' }).addEventListener('click', () => void this.editQuery());
+  }
+
+  /* --- selection --- */
+
+  // The tasks currently shown: the list asks the rendered cards, the other views their items.
+  visibleTasks() {
+    if (this.view === 'list') {
+      const out = [];
+      for (const li of Array.from(this.containerEl.querySelectorAll('li.plugin-tasks-list-item'))) {
+        const task = this.plugin.taskOf.get(li);
+        if (task) out.push(task);
+      }
+      return out;
+    }
+    return this.lastItems.map((it) => it.task);
+  }
+
+  toggleSelected(task, el) {
+    const key = selKey(task);
+    if (this.selected.has(key)) this.selected.delete(key);
+    else this.selected.set(key, task.description);
+    if (el) el.toggleClass('tcc-selected', this.selected.has(key));
+    this.updateBulkCount();
+  }
+
+  updateBulkCount() {
+    const old = this.containerEl.querySelector('.tcc-bulk-bar');
+    if (!old) return;
+    const holder = old.parentElement;
+    const next = this.plugin.bulk.bar(createDiv(), this);
+    holder.replaceChild(next, old);
+  }
+
+  // Marks the selected cards of the list (they are rendered later by Tasks) and lets a click select them.
+  watchList(holder) {
+    const mark = () => {
+      for (const li of Array.from(holder.querySelectorAll('li.plugin-tasks-list-item'))) {
+        const task = this.plugin.taskOf.get(li);
+        if (task) li.toggleClass('tcc-selected', this.selected.has(selKey(task)));
+      }
+    };
+    // Registered on the list component, so that they end with it (the list is drawn again after every change).
+    const owner = this.sub || this;
+    const obs = new MutationObserver(() => mark());
+    obs.observe(holder, { childList: true, subtree: true });
+    owner.register(() => obs.disconnect());
+    owner.registerDomEvent(holder, 'click', (ev) => {
+      if (!this.selecting) return;
+      const el = ev.target;
+      if (!el || typeof el.closest !== 'function') return;
+      if (el.closest('a, button, input, .tcc-owner-add, .tcc-prio, .tcc-comment, .task-extras')) return;
+      const li = el.closest('li.plugin-tasks-list-item');
+      const task = li && this.plugin.taskOf.get(li);
+      if (!task) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.toggleSelected(task, li);
+    }, true);
   }
 
   popButton(bar, key, text, active, spec) {
@@ -5282,9 +6432,15 @@ class PlannerChild extends MarkdownRenderChild {
   async draw() {
     const items = ['timeline', 'list', 'time'].includes(this.view) ? [] : await this.collect();
     if (['timeline', 'list', 'time'].includes(this.view)) await this.collect();
+    // The selection keeps only tasks the view still shows.
+    if (this.selected.size) {
+      const keep = new Set(this.lastItems.filter((it) => this.view !== 'list' || it.open).map((it) => selKey(it.task)));
+      for (const k of Array.from(this.selected.keys())) if (!keep.has(k)) this.selected.delete(k);
+    }
     const root = this.containerEl;
     root.empty();
     root.addClass('tcc-planner');
+    root.toggleClass('tcc-selecting', this.selecting);
     if (this.sub) {
       this.removeChild(this.sub);
       this.sub = null;
@@ -5302,6 +6458,8 @@ class PlannerChild extends MarkdownRenderChild {
       });
     }
     this.filterBar(root.createDiv({ cls: 'tcc-tl-toolbar tcc-pl-filters' }));
+    if (this.queryError) root.createDiv({ cls: 'tcc-dashboard-note tcc-pl-query-error', text: t('pl.f.queryError', { message: this.queryError }) });
+    if (this.selecting && ['list', 'calendar', 'agenda', 'kanban'].includes(this.view)) this.plugin.bulk.bar(root, this);
     const body = root.createDiv({ cls: 'tcc-pl-body' });
     const active = this.filtersActive() && this.view !== 'time';
     if (active && ['list', 'calendar', 'agenda', 'kanban', 'heatmap'].includes(this.view) && !this.listHits.size && !items.length) {
@@ -5313,12 +6471,13 @@ class PlannerChild extends MarkdownRenderChild {
       this.sub = this.addChild(new DashboardChild(this.plugin, src, holder, this.sourcePath, {
         project: this.project, mine: this.mine, has: active ? (tag, variant) => this.hasHits(tag, variant) : null,
       }));
+      this.watchList(holder);
     } else if (this.view === 'time') await renderTimeStats(this, body);
     else if (this.view === 'timeline') {
       const holder = body.createDiv();
       const src = ['zoom: month', 'group: project', 'embedded: true', 'mine: ' + this.mine, 'done: ' + this.done, this.project ? 'project: ' + this.project : ''].join('\n');
       const tl = new TimelineChild(this.plugin, src, holder, this.sourcePath);
-      tl.match = active ? (x) => this.matches(x) : null;
+      tl.match = active || this.baseKeys ? (x) => this.matches(x) : null;
       this.sub = this.addChild(tl);
     } else if (this.view === 'calendar') this.calendar(body, items);
     else if (this.view === 'agenda') this.agenda(body, items);
@@ -5364,8 +6523,15 @@ class PlannerChild extends MarkdownRenderChild {
       ev.preventDefault();
       showTaskMenu(this.plugin, ev, it.task);
     });
+    if (this.selecting && this.selected.has(selKey(it.task))) el.addClass('tcc-selected');
     el.addEventListener('click', (ev) => {
       if (this.dragging) return;
+      if (this.selecting) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.toggleSelected(it.task, el);
+        return;
+      }
       if (Keymap.isModEvent(ev)) {
         void this.plugin.openSource(it.task, ev);
         return;
@@ -5670,7 +6836,7 @@ class EventModal extends Modal {
   onOpen() {
     const { contentEl, data } = this;
     this.modalEl.addClass('tcc-event-modal');
-    this.titleEl.setText(t('cal.title'));
+    this.titleEl.setText(data.provider === 'google' ? t('g.title') : t('cal.title'));
     const field = (label, el) => {
       const row = contentEl.createDiv({ cls: 'tcc-event-row' });
       row.createEl('label', { text: label });
@@ -5691,7 +6857,7 @@ class EventModal extends Modal {
     rem.createEl('option', { text: t('cal.noReminder'), value: '' });
     for (const m of [0, 5, 15, 30, 60, 120, 1440]) rem.createEl('option', { text: m === 1440 ? t('cal.oneDay') : t('cal.minutesBefore', { n: m }), value: String(m) });
     rem.value = '15';
-    const teams = field(t('cal.teams'), createEl('input', { attr: { type: 'checkbox' } }));
+    const teams = field(data.provider === 'google' ? t('g.meet') : t('cal.teams'), createEl('input', { attr: { type: 'checkbox' } }));
     allDay.addEventListener('change', () => {
       time.disabled = allDay.checked;
       dur.disabled = allDay.checked;
@@ -5719,7 +6885,7 @@ class EventModal extends Modal {
     const update = () => {
       const n = attendees().length;
       ok.setText(n ? t('cal.createInvite', { n }) : t('cal.create'));
-      warn.setText(n ? t('cal.inviteWarn') : '');
+      warn.setText(n ? t(data.provider === 'google' ? 'g.inviteWarn' : 'cal.inviteWarn') : '');
     };
     for (const [cb] of checks) cb.addEventListener('change', update);
     extra.addEventListener('input', update);
@@ -5876,6 +7042,241 @@ const createOutlookEvent = async (plugin, task) => {
     subject: eventSubject(task), date: due, people: eventPeople(plugin, task), body: want.body,
   }, resolve).open());
   if (r) await postEvent(plugin, task, r);
+};
+
+/* ---------- Google Calendar: events for tasks ---------- */
+
+const GOOGLE_SECRET = 'tasks-command-center-google';
+const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly';
+const GCAL = 'https://www.googleapis.com/calendar/v3';
+
+const b64url = (bytes) => {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return window.btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+class GoogleCalendar {
+  constructor(plugin) {
+    this.plugin = plugin;
+    this.app = plugin.app;
+    this.token = null;
+    this.calendars = null;
+    this.server = null;
+  }
+
+  get s() {
+    return this.plugin.settings;
+  }
+
+  secret() {
+    try {
+      const raw = this.app.secretStorage.getSecret(GOOGLE_SECRET);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  setSecret(v) {
+    this.app.secretStorage.setSecret(GOOGLE_SECRET, v ? JSON.stringify(v) : '');
+  }
+
+  signedIn() {
+    const s = this.secret();
+    return !!(s && s.refresh);
+  }
+
+  signOut() {
+    this.setSecret(null);
+    this.token = null;
+    this.calendars = null;
+  }
+
+  async form(body) {
+    const res = await requestUrl({
+      url: 'https://oauth2.googleapis.com/token', method: 'POST', contentType: 'application/x-www-form-urlencoded',
+      body: new URLSearchParams(body).toString(), throw: false,
+    });
+    let json;
+    try {
+      json = res.json || {};
+    } catch {
+      json = {};
+    }
+    return { status: res.status, json };
+  }
+
+  // Google sends the code of the sign-in to a short-lived server on this computer (loopback address, desktop only).
+  async signIn() {
+    if (!Platform.isDesktop) {
+      new Notice(t('g.desktopOnly'));
+      return false;
+    }
+    const clientId = String(this.s.googleClientId || '').trim();
+    const clientSecret = String(this.s.googleClientSecret || '').trim();
+    if (!clientId) {
+      new Notice(t('g.noClient'));
+      return false;
+    }
+    const http = nodeModule('http');
+    const verifier = b64url(window.crypto.getRandomValues(new Uint8Array(32)));
+    const challenge = b64url(new Uint8Array(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+    const state = b64url(window.crypto.getRandomValues(new Uint8Array(16)));
+    let redirect = '';
+    const got = await new Promise((resolve) => {
+      let timer = 0;
+      const server = http.createServer((req, res) => {
+        const url = new URL(req.url, 'http://127.0.0.1');
+        if (url.pathname !== '/') {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+        const code = url.searchParams.get('state') === state ? url.searchParams.get('code') : null;
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('<!doctype html><meta charset="utf-8"><title>Tasks Command Center</title><p style="font:16px system-ui;margin:40px">'
+          + (code ? t('g.browserOk') : t('g.browserFail')) + '</p>');
+        window.clearTimeout(timer);
+        server.close();
+        this.server = null;
+        resolve(code ? { code } : { error: url.searchParams.get('error') || 'state' });
+      });
+      server.on('error', (e) => {
+        window.clearTimeout(timer);
+        this.server = null;
+        resolve({ error: String((e && e.message) || e) });
+      });
+      this.server = server;
+      server.listen(0, '127.0.0.1', () => {
+        redirect = 'http://127.0.0.1:' + server.address().port;
+        window.open('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+          client_id: clientId, redirect_uri: redirect, response_type: 'code', scope: GOOGLE_SCOPE,
+          code_challenge: challenge, code_challenge_method: 'S256', state, access_type: 'offline', prompt: 'consent',
+        }).toString());
+        new Notice(t('g.browser'), 15000);
+      });
+      timer = window.setTimeout(() => {
+        server.close();
+        this.server = null;
+        resolve({ error: 'timeout' });
+      }, 300000);
+    });
+    if (!got.code) {
+      new Notice(t('g.failed', { message: got.error }), 10000);
+      return false;
+    }
+    const r = await this.form({
+      code: got.code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirect,
+      grant_type: 'authorization_code', code_verifier: verifier,
+    });
+    if (r.status !== 200 || !r.json.refresh_token) {
+      new Notice(t('g.failed', { message: r.json.error_description || r.json.error || String(r.status) }), 12000);
+      return false;
+    }
+    this.setSecret({ refresh: r.json.refresh_token, client: clientId });
+    this.token = { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 };
+    new Notice(t('g.signedIn'));
+    return true;
+  }
+
+  async accessToken() {
+    if (this.token && Date.now() < this.token.until) return this.token.access;
+    const sec = this.secret();
+    if (!sec || !sec.refresh) throw new Error(t('g.signIn'));
+    const r = await this.form({
+      client_id: sec.client || this.s.googleClientId, client_secret: String(this.s.googleClientSecret || '').trim(),
+      refresh_token: sec.refresh, grant_type: 'refresh_token',
+    });
+    if (r.status !== 200) {
+      // Revoked or expired (Google ends sign-ins of apps in testing mode after 7 days): sign in again.
+      if (r.json.error === 'invalid_grant') this.signOut();
+      throw new Error(r.json.error === 'invalid_grant' ? t('g.expired') : r.json.error_description || r.json.error || 'token ' + r.status);
+    }
+    this.token = { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 };
+    return this.token.access;
+  }
+
+  async api(method, path, body) {
+    const token = await this.accessToken();
+    const res = await requestUrl({
+      url: path.startsWith('http') ? path : GCAL + path, method, throw: false,
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 204) return {};
+    let json;
+    try {
+      json = res.json || {};
+    } catch {
+      json = {};
+    }
+    if (res.status >= 400) {
+      const e = new Error(((json.error && json.error.message) || 'Google Calendar') + ' (' + res.status + ')');
+      e.status = res.status;
+      throw e;
+    }
+    return json;
+  }
+
+  dispose() {
+    if (this.server) this.server.close();
+    this.server = null;
+  }
+
+  async listCalendars() {
+    const r = await this.api('GET', '/users/me/calendarList?minAccessRole=writer');
+    this.calendars = (r.items || []).map((x) => ({ id: x.id, name: x.summaryOverride || x.summary || x.id, primary: !!x.primary }));
+    return this.calendars;
+  }
+
+  // The event for a dialog result (same fields as for Outlook; "teams" means a Google Meet link here).
+  async createEvent(task, r) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const body = { summary: r.subject, description: r.body };
+    if (r.allDay) {
+      body.start = { date: r.date };
+      body.end = { date: addDays(r.date, 1) };
+      body.transparency = 'transparent';
+    } else {
+      const start = moment(r.date + ' ' + r.time, 'YYYY-MM-DD HH:mm');
+      body.start = { dateTime: start.format('YYYY-MM-DDTHH:mm:ss'), timeZone: zone };
+      body.end = { dateTime: start.clone().add(r.duration, 'minutes').format('YYYY-MM-DDTHH:mm:ss'), timeZone: zone };
+    }
+    body.reminders = r.reminder === null ? { useDefault: false, overrides: [] } : { useDefault: false, overrides: [{ method: 'popup', minutes: r.reminder }] };
+    if (r.attendees.length) body.attendees = r.attendees.map((a) => ({ email: a.email, displayName: a.name }));
+    if (r.teams) body.conferenceData = { createRequest: { requestId: b64url(window.crypto.getRandomValues(new Uint8Array(12))), conferenceSolutionKey: { type: 'hangoutsMeet' } } };
+    const cal = encodeURIComponent(String(this.s.googleCalendar || 'primary'));
+    const query = '?sendUpdates=' + (r.attendees.length ? 'all' : 'none') + (r.teams ? '&conferenceDataVersion=1' : '');
+    let created;
+    try {
+      created = await this.api('POST', '/calendars/' + cal + '/events' + query, body);
+    } catch (e) {
+      new Notice(t('g.failed', { message: String((e && e.message) || e) }), 12000);
+      return null;
+    }
+    const when = eventWhen(r);
+    const who = r.attendees.map((a) => a.name).join(', ');
+    await this.plugin.addNoteToFile(task, t('cal.history', { when }) + (who ? ', ' + t('cal.invited', { who }) : ''), this.s.googleSourceLabel || '📆 Google');
+    new Notice(t('g.done', { when }));
+    return created;
+  }
+}
+
+// Opens the event dialog for a task and creates the event in Google Calendar.
+const createGoogleEvent = async (plugin, task) => {
+  if (!plugin.google.signedIn()) {
+    new Notice(t('g.signIn'));
+    return;
+  }
+  const history = await plugin.todo.history(task);
+  const project = ((await plugin.projectEntries()).find((p) => (task.tags || []).includes(p.tag)) || {}).name || '';
+  const want = await plugin.todo.desired(task, history, project);
+  const due = isoOfMoment(task.dueDate) || isoOfMoment(task.scheduledDate) || isoDay(new Date());
+  const r = await new Promise((resolve) => new EventModal(plugin.app, {
+    subject: eventSubject(task), date: due, people: eventPeople(plugin, task), body: want.body, provider: 'google',
+  }, resolve).open());
+  if (r) await plugin.google.createEvent(task, r);
 };
 
 /* ---------- Time tracking and Pomodoro ---------- */
@@ -6074,6 +7475,8 @@ class TimeTracker {
         const i = findTaskLine(lines, task);
         if (i < 0) continue;
         for (const l of childLines(lines, i)) {
+          // From a subtask on, the lines belong to it and are counted there.
+          if (TASK_LINE.test(l)) break;
           const m = TIME_LINE.exec(l);
           if (!m) continue;
           const when = moment(m[1], C.dateFmt + ' ' + C.timeFmt, true);
@@ -6097,6 +7500,10 @@ const renderTimeStats = async (planner, body) => {
   const ranges = { week: t('time.r.week'), month: t('time.r.month'), d30: t('time.r.d30'), all: t('time.r.all') };
   planner.timeRange = planner.timeRange || 'week';
   for (const [k, label] of Object.entries(ranges)) planner.button(bar, label, () => { planner.timeRange = k; }, planner.timeRange === k);
+  const exp = bar.createEl('button', { cls: 'tcc-pl-reset' });
+  setIcon(exp.createSpan({ cls: 'tcc-pl-reset-icon' }), 'sheet');
+  exp.appendText(t('te.button'));
+  exp.addEventListener('click', () => new TimeExportModal(plugin, planner.project).open());
   const today = moment().startOf('day');
   const from = { week: today.clone().startOf('isoWeek'), month: today.clone().startOf('month'), d30: today.clone().subtract(29, 'days'), all: moment('2000-01-01') }[planner.timeRange];
   const fromIso = from.format('YYYY-MM-DD');
@@ -6165,6 +7572,221 @@ const renderTimeStats = async (planner, body) => {
   table(t('time.byTask'), sum((e) => e.task.path + '|' + e.task.description).slice(0, 15)
     .map(([, v]) => [(v.e.nr ? v.e.nr + ' ' : '') + v.e.text, v.minutes, (ev) => void plugin.openSource(v.e.task, ev)]));
 };
+
+/* ---------- Time export: hours per day and project of a month, as Excel ---------- */
+
+// A plain workbook from sheets [[name, xml]] (no charts), for exports.
+const packWorkbook = (sheets, title, when) => {
+  const iso = when.toISOString().replace(/\.\d+Z$/, 'Z');
+  const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')
+    + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+    + '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'
+    + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+    + '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>';
+  const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + '<workbookPr defaultThemeVersion="164011"/><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="16000" activeTab="0"/></bookViews><sheets>'
+    + sheets.map((s, i) => '<sheet name="' + xesc(s[0]) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('')
+    + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+  const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+    + '<dc:title>' + xesc(title) + '</dc:title><dc:creator>Tasks Command Center</dc:creator>'
+    + '<dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:modified></cp:coreProperties>';
+  const app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Tasks Command Center</Application></Properties>';
+  const files = [
+    { name: '[Content_Types].xml', data: ct },
+    { name: '_rels/.rels', data: xlRels([[XR.doc, 'xl/workbook.xml'], [XR.core, 'docProps/core.xml'], [XR.app, 'docProps/app.xml']]) },
+    { name: 'docProps/core.xml', data: core }, { name: 'docProps/app.xml', data: app },
+    { name: 'xl/workbook.xml', data: workbook },
+    { name: 'xl/_rels/workbook.xml.rels', data: xlRels([...sheets.map((s, i) => [XR.sheet, 'worksheets/sheet' + (i + 1) + '.xml']), [XR.styles, 'styles.xml'], [XR.theme, 'theme/theme1.xml']]) },
+    { name: 'xl/styles.xml', data: XL_STYLES }, { name: 'xl/theme/theme1.xml', data: XL_THEME },
+  ];
+  sheets.forEach((s, i) => files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: s[1] }));
+  return files;
+};
+
+// entries: [{ day: 'YYYY-MM-DD', minutes, pomodoro, project, nr, text }] of one month (opts.month 'YYYY-MM').
+const buildTimeWorkbook = (entries, opts) => {
+  const L = (k, v) => t('te.' + k, v);
+  const month = moment(opts.month + '-01', 'YYYY-MM-DD');
+  const days = month.daysInMonth();
+  const h = (min) => Math.round((min / 60) * 100) / 100;
+  const projects = Array.from(new Set(entries.map((e) => e.project))).sort((a, b) => a.localeCompare(b));
+  const total = entries.reduce((n, e) => n + e.minutes, 0);
+  // Sheet 1: one row per day, one column per project.
+  const s1 = new XSheet();
+  s1.str(0, 1, L('title', { month: month.format('MMMM YYYY') + (opts.project ? ' · ' + opts.project : '') }), XS.sheetTitle);
+  s1.height(1, 28);
+  s1.str(0, 2, L('sub', { hours: h(total).toFixed(2), n: entries.length }), XS.legend);
+  const heads = [L('date'), L('day')].concat(projects, [L('sum')]);
+  heads.forEach((x, i) => s1.str(i, 4, x, XS.head));
+  s1.height(4, 30);
+  const last = 4 + days;
+  for (let d = 0; d < days; d++) {
+    const m = month.clone().add(d, 'days');
+    const iso = m.format('YYYY-MM-DD');
+    const y = 5 + d;
+    const weekend = m.isoWeekday() > 5;
+    s1.num(0, y, toSerial(iso), weekend ? XS.wkDate : XS.date);
+    s1.str(1, y, m.format('dd'), weekend ? XS.wkText : XS.text);
+    let sum = 0;
+    projects.forEach((pr, i) => {
+      const min = entries.filter((e) => e.day === iso && e.project === pr).reduce((n, e) => n + e.minutes, 0);
+      sum += min;
+      if (min) s1.num(2 + i, y, h(min), weekend ? XS.wkHours : XS.hours);
+      else s1.blank(2 + i, y, weekend ? XS.wkHours : XS.hours);
+    });
+    const c = 2 + projects.length;
+    s1.fx(c, y, 'SUM(' + colName(2) + y + ':' + colName(c - 1) + y + ')', h(sum), XS.hoursSum);
+  }
+  const sumRow = last + 1;
+  s1.str(0, sumRow, L('sum'), XS.hoursSum);
+  s1.blank(1, sumRow, XS.hoursSum);
+  for (let i = 0; i <= projects.length; i++) {
+    const c = 2 + i;
+    const min = i < projects.length ? entries.filter((e) => e.project === projects[i]).reduce((n, e) => n + e.minutes, 0) : total;
+    s1.fx(c, sumRow, 'SUM(' + colName(c) + '5:' + colName(c) + last + ')', h(min), XS.hoursSum);
+  }
+  const sheet1 = s1.xml({ tab: XL_COLORS.blue, grid: false, freeze: { row: 4, col: 2 }, cols: [12, 6].concat(projects.map(() => 16), [12]) });
+  // Sheet 2: every time entry.
+  const s2 = new XSheet();
+  s2.str(0, 1, L('entries'), XS.sheetTitle);
+  s2.height(1, 28);
+  [L('date'), L('project'), L('nr'), L('task'), L('minutes'), L('hours'), 'Pomodoro'].forEach((x, i) => s2.str(i, 3, x, XS.head));
+  entries.slice().sort((a, b) => a.day.localeCompare(b.day) || a.project.localeCompare(b.project)).forEach((e, k) => {
+    const y = 4 + k;
+    s2.num(0, y, toSerial(e.day), XS.date);
+    s2.str(1, y, e.project, XS.text);
+    s2.str(2, y, e.nr || '', XS.nr);
+    s2.str(3, y, e.text, XS.wrap);
+    s2.num(4, y, e.minutes, XS.text);
+    s2.num(5, y, h(e.minutes), XS.hours);
+    s2.str(6, y, e.pomodoro ? '🍅' : '', XS.text);
+  });
+  const sheet2 = s2.xml({ tab: XL_COLORS.faint, grid: false, freeze: { row: 3 }, cols: [12, 24, 9, 60, 10, 10, 10] });
+  // Sheet 3: per task.
+  const s3 = new XSheet();
+  s3.str(0, 1, L('perTask'), XS.sheetTitle);
+  s3.height(1, 28);
+  [L('project'), L('nr'), L('task'), L('hours')].forEach((x, i) => s3.str(i, 3, x, XS.head));
+  const per = new Map();
+  for (const e of entries) {
+    const k = e.project + '\u0000' + (e.nr || '') + '\u0000' + e.text;
+    per.set(k, (per.get(k) || 0) + e.minutes);
+  }
+  Array.from(per).sort((a, b) => b[1] - a[1]).forEach(([k, min], i) => {
+    const [pr, nr, text] = k.split('\u0000');
+    const y = 4 + i;
+    s3.str(0, y, pr, XS.text);
+    s3.str(1, y, nr, XS.nr);
+    s3.str(2, y, text, XS.wrap);
+    s3.num(3, y, h(min), XS.hours);
+  });
+  const sheet3 = s3.xml({ tab: XL_COLORS.faint, grid: false, freeze: { row: 3 }, cols: [24, 9, 60, 10] });
+  return packWorkbook([[L('sheet.hours'), sheet1], [L('sheet.entries'), sheet2], [L('sheet.tasks'), sheet3]], L('title', { month: month.format('MMMM YYYY') }), opts.now || new Date());
+};
+
+class TimeExportModal extends Modal {
+  constructor(plugin, tag) {
+    super(plugin.app);
+    this.plugin = plugin;
+    this.tag = tag || '';
+  }
+
+  onOpen() {
+    const { contentEl } = this;
+    const p = this.plugin;
+    this.titleEl.setText(t('te.dialog'));
+    const row = (label, el) => {
+      const r = contentEl.createDiv({ cls: 'tcc-event-row' });
+      r.createEl('label', { text: label });
+      r.append(el);
+      return el;
+    };
+    const month = row(t('te.month'), createEl('select', { cls: 'dropdown' }));
+    const m0 = moment().startOf('month');
+    for (let i = 0; i < 13; i++) {
+      const m = m0.clone().subtract(i, 'months');
+      month.createEl('option', { text: m.format('MMMM YYYY'), value: m.format('YYYY-MM') });
+    }
+    const project = row(t('label.project'), createEl('select', { cls: 'dropdown' }));
+    project.createEl('option', { text: t('pl.allProjects'), value: '' });
+    void p.projectEntries().then((list) => {
+      for (const pr of list) project.createEl('option', { text: pr.name, value: pr.tag });
+      project.value = this.tag;
+    });
+    contentEl.createDiv({ cls: 'tcc-event-warn', text: t('te.where', { folder: this.target() }) });
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    bar.createEl('button', { cls: 'mod-cta', text: t('te.export') }).addEventListener('click', () => {
+      void this.run(month.value, project.value).then((ok) => {
+        if (ok) this.close();
+      });
+    });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+  }
+
+  // Desktop: a folder on the computer (default Downloads); mobile: a folder in the vault.
+  target() {
+    const s = String(this.plugin.settings.exportFolder || '').trim();
+    if (Platform.isDesktop) {
+      const os = nodeModule('os');
+      if (!s) return os.homedir() + '/Downloads';
+      const abs = s.replace(/^~(?=[\\/]|$)/, os.homedir());
+      // A relative folder lies in the home folder.
+      return /^([\\/]|[A-Za-z]:)/.test(abs) ? abs : os.homedir() + '/' + abs;
+    }
+    return s && !s.startsWith('/') && !s.startsWith('~') ? s : 'Tasks Command Center';
+  }
+
+  async run(month, tag) {
+    try {
+      return await this.write(month, tag);
+    } catch (e) {
+      new Notice(t('te.failed', { message: String((e && e.message) || e) }), 10000);
+      return false;
+    }
+  }
+
+  async write(month, tag) {
+    const p = this.plugin;
+    const all = await p.time.entries();
+    const names = new Map((await p.projectEntries()).map((x) => [x.tag, x.name]));
+    const entries = all.filter((e) => e.day.startsWith(month) && (!tag || e.tag === tag));
+    if (!entries.length) {
+      new Notice(t('te.empty'));
+      return false;
+    }
+    const bytes = await zipFiles(buildTimeWorkbook(entries, { month, project: names.get(tag) || '' }));
+    const stem = t('te.file', { month }) + (tag ? ' ' + (names.get(tag) || '').replace(/[\\/:*?"<>|]/g, '-') : '');
+    const dir = this.target();
+    let path;
+    if (Platform.isDesktop) {
+      const fs = nodeModule('fs');
+      fs.mkdirSync(dir, { recursive: true });
+      path = dir.replace(/\/+$/, '') + '/' + stem + '.xlsx';
+      // An earlier export stays: the new one gets a number.
+      for (let i = 2; fs.existsSync(path); i++) path = dir.replace(/\/+$/, '') + '/' + stem + ' (' + i + ').xlsx';
+      fs.writeFileSync(path, bytes);
+    } else {
+      if (!this.app.vault.getAbstractFileByPath(dir)) await this.app.vault.createFolder(dir);
+      path = dir + '/' + stem + '.xlsx';
+      for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = dir + '/' + stem + ' (' + i + ').xlsx';
+      await this.app.vault.createBinary(path, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    }
+    const hours = (entries.reduce((n, e) => n + e.minutes, 0) / 60).toFixed(2);
+    new Notice(t('te.done', { path, hours }), 10000);
+    return true;
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
+}
 
 /* ---------- Quick menu and quick capture ---------- */
 
@@ -6392,10 +8014,439 @@ const showTaskMenu = (plugin, ev, task) => {
   if (plugin.todo.signedIn()) {
     item(t('menu.outlook'), 'calendar-plus', () => createOutlookEvent(plugin, task));
   }
+  if (plugin.google.signedIn()) item(t('menu.google'), 'calendar-plus', () => createGoogleEvent(plugin, task));
   m.addSeparator();
   item(t('time.openTask'), 'file-text', () => plugin.openSource(task, ev));
   m.showAtMouseEvent(ev);
 };
+
+/* ---------- Multiple selection: change many tasks at once ---------- */
+
+// A key that survives history lines being added above the task: the block ID, otherwise the line.
+const selKey = (task) => task.path + '|' + ((task.blockLink || '').trim() || (task.taskLocation ? task.taskLocation.lineNumber : ''));
+
+class DateModal extends Modal {
+  constructor(app, title, done) {
+    super(app);
+    this.title = title;
+    this.done = done;
+    this.value = null;
+  }
+  onOpen() {
+    this.titleEl.setText(this.title);
+    const input = this.contentEl.createEl('input', { attr: { type: 'date' } });
+    input.value = isoDay(new Date());
+    const bar = this.contentEl.createDiv({ cls: 'modal-button-container' });
+    bar.createEl('button', { cls: 'mod-cta', text: t('modal.save') }).addEventListener('click', () => {
+      this.value = input.value || null;
+      this.close();
+    });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+    window.setTimeout(() => input.focus(), 0);
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.done(this.value);
+  }
+}
+
+class Bulk {
+  constructor(plugin) {
+    this.plugin = plugin;
+  }
+
+  // The current task objects for the selected keys. A key made of a line number must still show the same task text,
+  // otherwise the line now holds another task and the key is skipped.
+  tasks(keys) {
+    const p = this.plugin;
+    const map = new Map(p.tasksOf(p.tasksPlugin()).map((x) => [selKey(x), x]));
+    const expect = this.expect || new Map();
+    return keys.map((k) => {
+      const x = map.get(k);
+      if (!x) return null;
+      const d = expect.get(k);
+      if (!/\|\^/.test(k) && typeof d === 'string' && d !== x.description) return null;
+      return x;
+    }).filter(Boolean);
+  }
+
+  async run(keys, fn) {
+    const p = this.plugin;
+    let n = 0;
+    // All tasks are taken before the first change: a line number would point to another line once history lines are added.
+    // change() and addNoteToFile() find each task again by its text.
+    const tasks = this.tasks(keys);
+    p.actionAt = 0;
+    p.bulkRunning = true;
+    for (const task of tasks) {
+      try {
+        if (await fn(task)) {
+          n++;
+          await p.excel.settle();
+        }
+      } catch (e) {
+        console.error('[Tasks Command Center] bulk', e);
+      }
+    }
+    // No result window for changes made in bulk.
+    p.actionAt = 0;
+    window.setTimeout(() => { p.bulkRunning = false; }, 3000);
+    new Notice(t('bulk.done', { n }));
+    return n;
+  }
+
+  line(task, makeDescription, changes) {
+    const p = this.plugin;
+    return p.change(null, task, (cur) => {
+      const ch = { ...(changes ? changes(cur) : {}) };
+      if (makeDescription) {
+        const d = makeDescription(cur.description);
+        if (d == null || d === cur.description) {
+          if (!changes) return null;
+        } else ch.description = d;
+      }
+      const next = p.withChanges(cur, ch).toFileLineString();
+      return next === cur.originalMarkdown ? null : next;
+    });
+  }
+
+  async status(keys, type) {
+    const p = this.plugin;
+    const statuses = await p.excel.statusNames();
+    const sym = (statuses.list.find((s) => s.type === type) || {}).symbol;
+    const status = (p.tasksOf(p.tasksPlugin()).find((x) => x.status.symbol === sym) || {}).status;
+    if (!status) return 0;
+    const today = moment().startOf('day');
+    return this.run(keys, (task) => (task.status.type === type ? null : this.line(task, null, (cur) => ({
+      status, doneDate: type === 'DONE' ? (cur.doneDate || today) : null, cancelledDate: type === 'CANCELLED' ? (cur.cancelledDate || today) : null,
+    }))));
+  }
+
+  due(keys, iso) {
+    return this.run(keys, (task) => this.line(task, null, () => ({ dueDate: iso ? moment(iso, 'YYYY-MM-DD') : null })));
+  }
+
+  priority(keys, code) {
+    return this.run(keys, (task) => (task.priority === code ? null : this.line(task, null, () => ({ priority: code }))));
+  }
+
+  addPerson(keys, name) {
+    return this.run(keys, (task) => this.line(task, (d) => addOwner(d, name)));
+  }
+
+  removePerson(keys, name) {
+    return this.run(keys, (task) => this.line(task, (d) => removeOwner(d, name)));
+  }
+
+  project(keys, tag) {
+    return this.run(keys, (task) => this.line(task, (d) => setTagInDescription(d, tag)));
+  }
+
+  comment(keys, text) {
+    return this.run(keys, (task) => this.plugin.addNoteToFile(task, text, ''));
+  }
+
+  // The bar above the view while tasks are selected.
+  bar(container, planner) {
+    const p = this.plugin;
+    const keys = Array.from(planner.selected.keys());
+    this.expect = planner.selected;
+    const bar = container.createDiv({ cls: 'tcc-bulk-bar' });
+    bar.createSpan({ cls: 'tcc-bulk-count', text: t('bulk.count', { n: keys.length }) });
+    const btn = (text, icon, run, enabled) => {
+      const b = bar.createEl('button', { cls: 'tcc-bulk-btn' });
+      if (icon) setIcon(b.createSpan({ cls: 'tcc-bulk-icon' }), icon);
+      b.appendText(text);
+      if (enabled === false || (!keys.length && enabled !== true)) b.disabled = true;
+      b.addEventListener('click', (ev) => void run(ev));
+      return b;
+    };
+    // Keys made of a line number may point to another task after the change: they are dropped.
+    const after = () => {
+      for (const k of Array.from(planner.selected.keys())) if (!/\|\^/.test(k)) planner.selected.delete(k);
+      planner.refresh();
+    };
+    const menu = (ev, items) => {
+      const m = new Menu();
+      for (const [title, icon, run] of items) m.addItem((i) => i.setTitle(title).setIcon(icon).onClick(() => void Promise.resolve(run()).then(after)));
+      m.showAtMouseEvent(ev);
+    };
+    btn(t('bulk.all'), 'check-check', () => {
+      for (const task of planner.visibleTasks()) planner.selected.set(selKey(task), task.description);
+      after();
+    }, true);
+    btn(t('bulk.none'), 'x', () => {
+      planner.selected.clear();
+      after();
+    });
+    btn(t('qm.status'), 'circle-dot', (ev) => menu(ev, [['TODO', 'circle'], ['IN_PROGRESS', 'circle-dot'], ['DONE', 'check-circle'], ['CANCELLED', 'x-circle']]
+      .map(([type, icon]) => [t('qm.s.' + type), icon, () => this.status(keys, type)])));
+    const today = moment().startOf('day');
+    const day = (m) => m.format('YYYY-MM-DD');
+    btn(t('qm.due'), 'calendar', (ev) => menu(ev, [
+      [t('tl.today'), 'calendar', () => this.due(keys, day(today))],
+      [t('pl.tomorrow'), 'calendar', () => this.due(keys, day(today.clone().add(1, 'day')))],
+      [t('qm.nextMonday'), 'calendar', () => this.due(keys, day(today.clone().add(1, 'week').isoWeekday(1)))],
+      [t('qm.inWeek'), 'calendar', () => this.due(keys, day(today.clone().add(7, 'days')))],
+      [t('bulk.pickDate'), 'calendar-search', () => new Promise((resolve) => new DateModal(p.app, t('qm.due'), (iso) => {
+        resolve(iso ? this.due(keys, iso) : 0);
+      }).open())],
+      [t('qm.noDue'), 'calendar-x', () => this.due(keys, null)],
+    ]));
+    btn(t('qm.priority'), 'flag', (ev) => menu(ev, ['0', '1', '2', '3', '4', '5']
+      .map((code) => [PRIO[code][1] + ' ' + t('prio.' + PRIO[code][0]), 'flag', () => this.priority(keys, code)])));
+    if (C.marker) {
+      btn(t('bulk.addPerson'), 'user-plus', async () => {
+        const tasks = this.tasks(keys);
+        const tags = new Set(tasks.map((x) => (x.tags || []).find((g) => g.startsWith(C.prefix)) || ''));
+        const tag = tags.size === 1 ? Array.from(tags)[0] : '';
+        const project = tag ? ((await p.projects()).find((x) => x.tag === tag) || {}).name : null;
+        const people = await p.people(tag, project);
+        new PersonModal(p.app, people, project, (name) => void this.addPerson(keys, name).then(after)).open();
+      });
+      btn(t('bulk.removePerson'), 'user-minus', (ev) => {
+        const names = new Set();
+        for (const x of this.tasks(keys)) for (const n of ownersOf(x.description)) names.add(n);
+        menu(ev, Array.from(names).sort().map((n) => [n, 'user-minus', () => this.removePerson(keys, n)]));
+      });
+    }
+    btn(t('qm.project'), 'tag', async () => {
+      const items = await p.projects();
+      new ProjectModal(p.app, items, '', (pr) => void this.project(keys, pr.tag).then(after)).open();
+    });
+    btn(t('qm.comment'), 'message-square', async () => {
+      const r = await p.ask({ title: t('bulk.commentTitle', { n: keys.length }), label: t('comment.label'), placeholder: t('comment.placeholder'), ok: t('modal.save'), cancel: t('modal.cancel') });
+      if (r.action === 'ok') {
+        await this.comment(keys, r.text);
+        after();
+      }
+    });
+    return bar;
+  }
+}
+
+/* ---------- Open a task by its number ---------- */
+
+class NumberModal extends SuggestModal {
+  constructor(plugin, items) {
+    super(plugin.app);
+    this.plugin = plugin;
+    this.items = items;
+    this.setPlaceholder(t('jump.placeholder'));
+  }
+
+  static async open(plugin) {
+    const names = new Map((await plugin.projectEntries()).map((x) => [x.tag, x.name]));
+    const items = [];
+    for (const task of plugin.queryTasks('') || plugin.tasksOf(plugin.tasksPlugin())) {
+      const nr = numberOf(task.description);
+      if (!nr) continue;
+      const tag = (task.tags || []).find((g) => g.startsWith(C.prefix)) || '';
+      items.push({
+        nr, task, project: names.get(tag) || '', type: task.status.type,
+        text: plainLinks(plainTitle(coreText(task.description)).replace(/^[A-Z]{1,4}\d+\s+/, '')),
+      });
+    }
+    items.sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr)));
+    new NumberModal(plugin, items).open();
+  }
+
+  getSuggestions(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return this.items.filter((x) => x.type === 'TODO' || x.type === 'IN_PROGRESS').slice(0, 50);
+    const exact = [];
+    const starts = [];
+    const text = [];
+    for (const x of this.items) {
+      const nr = x.nr.toLowerCase();
+      if (nr === q) exact.push(x);
+      else if (nr.startsWith(q)) starts.push(x);
+      else if (x.text.toLowerCase().includes(q) || x.project.toLowerCase().includes(q)) text.push(x);
+    }
+    return exact.concat(starts, text).slice(0, 50);
+  }
+
+  renderSuggestion(x, el) {
+    el.addClass('tcc-jump-item');
+    const head = el.createDiv({ cls: 'tcc-jump-title' });
+    head.createSpan({ cls: 'tcc-jump-nr', text: x.nr });
+    head.appendText(' ' + x.text);
+    const done = x.type === 'DONE' || x.type === 'CANCELLED';
+    el.createDiv({ cls: 'tcc-jump-sub', text: [x.project, done ? t('qm.s.' + x.type) : ''].filter(Boolean).join(' · ') });
+  }
+
+  onChooseSuggestion(x, ev) {
+    void this.plugin.openSource(x.task, ev);
+  }
+}
+
+/* ---------- Status report per project and week ---------- */
+
+const MAIL_SCOPE = 'Mail.ReadWrite offline_access';
+
+// The report for one project (or all) and one week. tasks: Tasks objects; week: the Monday as YYYY-MM-DD.
+const buildReport = (tasks, opts) => {
+  const mon = moment(opts.week, 'YYYY-MM-DD');
+  const iso = (m) => m.format('YYYY-MM-DD');
+  const from = iso(mon);
+  const to = iso(mon.clone().add(6, 'days'));
+  const nextFrom = iso(mon.clone().add(7, 'days'));
+  const nextTo = iso(mon.clone().add(13, 'days'));
+  const today = opts.today || isoDay(new Date());
+  const fmt = (d) => (d ? moment(d, 'YYYY-MM-DD').format(C.dateFmt) : '');
+  const inWeek = (d) => !!d && d >= from && d <= to;
+  const rows = tasks.map((x) => ({
+    x, nr: numberOf(x.description), type: x.status.type,
+    text: plainLinks(plainTitle(coreText(x.description)).replace(/^[A-Z]{1,4}\d+\s+/, '')),
+    owners: ownerNames(x.description), due: isoOfMoment(x.dueDate), created: isoOfMoment(x.createdDate),
+    done: isoOfMoment(x.doneDate), cancelled: isoOfMoment(x.cancelledDate),
+  }));
+  const open = (r) => r.type === 'TODO' || r.type === 'IN_PROGRESS';
+  const sort = (list) => list.sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr)) || a.text.localeCompare(b.text));
+  const sections = [
+    { key: 'done', items: sort(rows.filter((r) => r.type === 'DONE' && inWeek(r.done))), date: (r) => '✅ ' + fmt(r.done) },
+    { key: 'new', items: sort(rows.filter((r) => inWeek(r.created))), date: (r) => '➕ ' + fmt(r.created) },
+    { key: 'overdue', items: sort(rows.filter((r) => open(r) && r.due && r.due < today)), date: (r) => '📅 ' + fmt(r.due) },
+    { key: 'progress', items: sort(rows.filter((r) => r.type === 'IN_PROGRESS')), date: (r) => (r.due ? '📅 ' + fmt(r.due) : '') },
+    { key: 'next', items: sort(rows.filter((r) => open(r) && r.due && r.due >= nextFrom && r.due <= nextTo)), date: (r) => '📅 ' + fmt(r.due) },
+    { key: 'cancelled', items: sort(rows.filter((r) => r.type === 'CANCELLED' && inWeek(r.cancelled))), date: (r) => '❌ ' + fmt(r.cancelled) },
+  ];
+  const week = mon.isoWeek();
+  const title = t('rep.title', { project: opts.project || t('pl.allProjects'), week, year: mon.isoWeekYear() });
+  const sub = t('rep.sub', { from: fmt(from), to: fmt(to), today: fmt(today) });
+  const summary = sections.filter((s) => s.items.length || s.key !== 'cancelled').map((s) => t('rep.' + s.key) + ' ' + s.items.length).join(' · ');
+  const line = (s, r) => [(r.nr ? '**' + r.nr + '** ' : '') + r.text, [r.owners.join(', '), s.date(r)].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
+  const md = ['# ' + title, '', '*' + sub + '*', '', '**' + summary + '**', ''];
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const html = ['<h2>' + esc(title) + '</h2>', '<p><i>' + esc(sub) + '</i></p>', '<p><b>' + esc(summary) + '</b></p>'];
+  for (const s of sections) {
+    if (!s.items.length && s.key === 'cancelled') continue;
+    md.push('## ' + t('rep.' + s.key) + ' (' + s.items.length + ')', '');
+    html.push('<h3>' + esc(t('rep.' + s.key)) + ' (' + s.items.length + ')</h3>');
+    if (!s.items.length) {
+      md.push('- ' + t('rep.nothing'), '');
+      html.push('<p>' + esc(t('rep.nothing')) + '</p>');
+      continue;
+    }
+    for (const r of s.items) md.push('- ' + line(s, r));
+    md.push('');
+    html.push('<ul>' + s.items.map((r) => '<li>' + (r.nr ? '<b>' + esc(r.nr) + '</b> ' : '') + esc(r.text)
+      + esc([' — ' + r.owners.join(', '), s.date(r)].filter((v) => v && v !== ' — ').join(' · ')) + '</li>').join('') + '</ul>');
+  }
+  // "<" followed by "%" would start a Templater command in the note; keep the two characters apart.
+  return { title, markdown: md.join('\n').trim().replace(/<\x25/g, '< %') + '\n', html: html.join(''), sections };
+};
+
+class ReportModal extends Modal {
+  constructor(plugin, projects, tag) {
+    super(plugin.app);
+    this.plugin = plugin;
+    this.projects = projects;
+    this.tag = tag || '';
+  }
+
+  onOpen() {
+    const { contentEl } = this;
+    const p = this.plugin;
+    this.modalEl.addClass('tcc-report-modal');
+    this.titleEl.setText(t('rep.dialog'));
+    const row = (label, el) => {
+      const r = contentEl.createDiv({ cls: 'tcc-event-row' });
+      r.createEl('label', { text: label });
+      r.append(el);
+      return el;
+    };
+    const project = row(t('label.project'), createEl('select', { cls: 'dropdown' }));
+    project.createEl('option', { text: t('pl.allProjects'), value: '' });
+    for (const pr of this.projects) project.createEl('option', { text: pr.name, value: pr.tag });
+    project.value = this.tag;
+    const week = row(t('rep.week'), createEl('select', { cls: 'dropdown' }));
+    const mon = moment().startOf('isoWeek');
+    for (let i = 0; i < 8; i++) {
+      const m = mon.clone().subtract(i, 'weeks');
+      const label = (i === 0 ? t('rep.thisWeek') : i === 1 ? t('rep.lastWeek') : t('rep.weekN', { week: m.isoWeek() }))
+        + ' (' + m.format(C.dateFmt) + ' – ' + m.clone().add(6, 'days').format(C.dateFmt) + ')';
+      week.createEl('option', { text: label, value: m.format('YYYY-MM-DD') });
+    }
+    const out = row(t('rep.output'), createEl('select', { cls: 'dropdown' }));
+    out.createEl('option', { text: t('rep.out.clipboard'), value: 'clipboard' });
+    out.createEl('option', { text: t('rep.out.note'), value: 'note' });
+    if (p.todo.signedIn()) out.createEl('option', { text: t('rep.out.mail'), value: 'mail' });
+    out.value = p.settings.lastReportOutput && Array.from(out.options).some((o) => o.value === p.settings.lastReportOutput) ? p.settings.lastReportOutput : 'clipboard';
+    const preview = contentEl.createDiv({ cls: 'tcc-report-preview markdown-rendered' });
+    const comp = new Component();
+    comp.load();
+    this.comp = comp;
+    let report = null;
+    const update = async () => {
+      const tag = project.value;
+      const names = new Map(this.projects.map((x) => [x.tag, x.name]));
+      const all = p.queryTasks('') || p.tasksOf(p.tasksPlugin());
+      const tasks = all.filter((x) => !tag || (x.tags || []).includes(tag));
+      report = buildReport(tasks, { project: names.get(tag) || '', week: week.value });
+      preview.empty();
+      await MarkdownRenderer.render(p.app, report.markdown, preview, '', comp);
+    };
+    project.addEventListener('change', () => void update());
+    week.addEventListener('change', () => void update());
+    void update();
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    bar.createEl('button', { cls: 'mod-cta', text: t('rep.create') }).addEventListener('click', () => {
+      if (!report) return;
+      p.settings.lastReportOutput = out.value;
+      void p.saveSettings();
+      void this.deliver(report, out.value, project.value).then((ok) => {
+        if (ok) this.close();
+      });
+    });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+  }
+
+  async deliver(report, how, tag) {
+    const p = this.plugin;
+    if (how === 'clipboard') {
+      try {
+        const Item = window.ClipboardItem;
+        if (Item) {
+          await navigator.clipboard.write([new Item({
+            'text/html': new Blob([report.html], { type: 'text/html' }), 'text/plain': new Blob([report.markdown], { type: 'text/plain' }),
+          })]);
+        } else await navigator.clipboard.writeText(report.markdown);
+        new Notice(t('rep.copied'));
+        return true;
+      } catch (e) {
+        new Notice(t('rep.failed', { message: String((e && e.message) || e) }));
+        return false;
+      }
+    }
+    if (how === 'mail') {
+      try {
+        const msg = await p.todo.graph('POST', '/me/messages', { subject: report.title, body: { contentType: 'HTML', content: report.html } }, MAIL_SCOPE);
+        new Notice(t('rep.drafted'), 8000);
+        if (msg && msg.webLink) window.open(msg.webLink);
+        return true;
+      } catch (e) {
+        new Notice(t('rep.mailFailed', { message: String((e && e.message) || e) }), 12000);
+        return false;
+      }
+    }
+    // A note in the folder for reports; without one next to the project note.
+    const projectPath = ((this.projects.find((x) => x.tag === tag) || {}).path || '');
+    const folder = (String(p.settings.reportFolder || '').trim() || projectPath.split('/').slice(0, -1).join('/')).replace(/\/+$/, '');
+    const base = report.title.replace(/[\\/:*?"<>|#^[\]]/g, '-');
+    let path = (folder ? folder + '/' : '') + base + '.md';
+    for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = (folder ? folder + '/' : '') + base + ' ' + i + '.md';
+    if (folder && !this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
+    const file = await this.app.vault.create(path, report.markdown);
+    await this.app.workspace.getLeaf(true).openFile(file);
+    return true;
+  }
+
+  onClose() {
+    if (this.comp) this.comp.unload();
+    this.contentEl.empty();
+  }
+}
 
 /* ---------- The view "Tasks Command Center": list, planner views and time in one place ---------- */
 
@@ -6429,6 +8480,8 @@ class CommandCenterView extends ItemView {
       b.addEventListener('click', run);
     };
     action('plus-circle', t('cap.title'), () => new CaptureModal(this.plugin).open());
+    action('hash', t('cmd.openNumber'), () => void NumberModal.open(this.plugin));
+    action('file-bar-chart', t('cmd.report'), () => void this.plugin.openReport());
     if (this.plugin.todo.signedIn()) action('refresh-cw', t('cmd.todoSync'), () => void this.plugin.todo.sync({ show: true }));
     action('settings', t('view.settings'), () => {
       this.app.setting.open();
@@ -6460,6 +8513,13 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.excel = new ExcelSync(this);
     this.todo = new TodoSync(this);
     this.time = new TimeTracker(this);
+    this.bulk = new Bulk(this);
+    this.google = new GoogleCalendar(this);
+    this.lists = new ListsSync(this);
+    this.register(() => {
+      this.google.dispose();
+      this.lists.dispose();
+    });
     this.helpers = {
       setTagInLine, setTagInDescription, splitOwners, ownersOf, removeOwner, addOwner, notePosition,
       findTaskLine, noteText, plainTitle, deadlineOf, coreText, ownerTokens, ownerChanges, mineFilter, othersFilter,
@@ -6599,6 +8659,16 @@ class TasksCommandCenter extends obsidian.Plugin {
               if (task) void createOutlookEvent(this, task);
             }));
         }
+        if (this.google.signedIn()) {
+          menu.addItem((item) => item
+            .setTitle(t('menu.google'))
+            .setIcon('calendar-plus')
+            .onClick(() => {
+              const path = info && info.file ? info.file.path : (this.app.workspace.getActiveFile() || {}).path;
+              const task = this.taskAt(path, lines[0]);
+              if (task) void createGoogleEvent(this, task);
+            }));
+        }
         if (C.link) {
           menu.addItem((item) => item
             .setTitle(t('menu.setLink'))
@@ -6711,6 +8781,31 @@ class TasksCommandCenter extends obsidian.Plugin {
       name: t('cmd.checkTasks'),
       callback: () => void this.compatCheck(this.tasksPlugin(), { show: true }),
     });
+    this.addCommand({ id: 'open-number', name: t('cmd.openNumber'), callback: () => void NumberModal.open(this) });
+    this.addCommand({ id: 'status-report', name: t('cmd.report'), callback: () => void this.openReport() });
+    this.addCommand({ id: 'time-export', name: t('cmd.timeExport'), callback: () => new TimeExportModal(this, '').open() });
+    this.addCommand({
+      id: 'lists-sync',
+      name: t('cmd.listsSync'),
+      checkCallback: (checking) => {
+        if (checking) return this.todo.signedIn() && this.lists.configured().length > 0;
+        void this.lists.syncAll({ show: true });
+        return true;
+      },
+    });
+    this.addCommand({
+      id: 'google-event',
+      name: t('cmd.google'),
+      editorCheckCallback: (checking, editor, ctx) => {
+        const line = editor.getCursor().line;
+        if (checking) return this.google.signedIn() && TASK_LINE.test(editor.getLine(line));
+        const path = ctx && ctx.file ? ctx.file.path : (this.app.workspace.getActiveFile() || {}).path;
+        const task = this.taskAt(path, line);
+        if (task) void createGoogleEvent(this, task);
+        return true;
+      },
+    });
+    this.registerInterval(window.setInterval(() => void this.lists.tick(), 60000));
     this.addCommand({
       id: 'insert-timeline',
       name: t('cmd.insertTimeline'),
@@ -6762,6 +8857,8 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
     this.settings.excel = { ...(this.settings.excel || {}) };
     this.settings.todoLists = { ...(this.settings.todoLists || {}) };
+    this.settings.lists = { ...(this.settings.lists || {}) };
+    this.settings.savedViews = Array.isArray(this.settings.savedViews) ? this.settings.savedViews.slice() : [];
     compile(this.settings);
   }
 
@@ -6827,6 +8924,21 @@ class TasksCommandCenter extends obsidian.Plugin {
 
   tasksOf(tp) {
     return tp && tp.cache ? tp.cache.getTasks() : [];
+  }
+
+  // Tasks of a query through the public API of Tasks (8.7 and later); the global query of Tasks applies as well.
+  // Returns the task objects of the cache, null without the API; a wrong query throws the message of Tasks.
+  queryTasks(source) {
+    const tp = this.tasksPlugin();
+    const api = tp && tp.apiV1;
+    if (!api || typeof api.queryTasks !== 'function') return null;
+    const hits = api.queryTasks(String(source || ''));
+    const keys = new Set(hits.map((x) => x.path + '|' + x.lineNumber));
+    return this.tasksOf(tp).filter((x) => x.taskLocation && keys.has(x.path + '|' + x.taskLocation.lineNumber));
+  }
+
+  async openReport(tag) {
+    new ReportModal(this, await this.projects(), tag || '').open();
   }
 
   compatFile() {
@@ -7430,7 +9542,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.checkPending();
     const prev = this.statusSnap;
     this.statusSnap = this.snapshot();
-    if (!this.settings.askResultOnDone) return;
+    if (!this.settings.askResultOnDone || this.bulkRunning) return;
     if (!prev || !this.actionAt || Date.now() - this.actionAt > 10000) return;
     const done = [];
     for (const x of this.tasksOf(this.tasksPlugin())) {
@@ -7967,7 +10079,8 @@ class TasksCommandCenter extends obsidian.Plugin {
 TasksCommandCenter.internals = {
   compile, buildWorkbook, zipFiles, unzipFiles, readWorkbook, linkOf, autoLabel, setLinkInDescription, setOwnersInDescription,
   setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C, showTaskMenu, parseCapture,
-  parseWhen, formatWhen,
+  parseWhen, formatWhen, filterWindow, filterMatches, filterQueryLines, filterActive, filterLabel, buildReport, buildTimeWorkbook,
+  listValues, listFields, selKey, XS, EXCEL_EDITABLE, PL_NO_FILTER, DEFAULT_SETTINGS,
 };
 
 module.exports = TasksCommandCenter;

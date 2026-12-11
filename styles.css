@@ -1338,3 +1338,96 @@ input.tcc-path-input {
   align-items: center;
   margin: var(--size-4-2) 0 var(--size-4-3);
 }
+
+/* ---------- Saved views, selection, number jump, status report ---------- */
+.tcc-tl-toolbar button.tcc-pl-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tcc-views-pop .tcc-view-item {
+  justify-content: space-between;
+}
+.tcc-pop .tcc-pop-sub {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+}
+.tcc-pop .tcc-views-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border-top: 1px solid var(--background-modifier-border);
+  padding-top: 6px;
+}
+.tcc-pl-query-error,
+.tcc-tl-toolbar button.tcc-pl-query-error {
+  color: var(--text-error);
+}
+.tcc-bulk-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: var(--size-4-2);
+  background: var(--background-secondary);
+  border: 1px solid var(--interactive-accent);
+  border-radius: var(--radius-m);
+}
+.tcc-bulk-count {
+  font-weight: var(--font-semibold);
+  margin-right: 6px;
+}
+.tcc-bulk-bar button.tcc-bulk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-ui-small);
+  height: auto;
+  padding: var(--size-2-1) var(--size-4-2);
+}
+.tcc-bulk-icon {
+  display: inline-flex;
+}
+.tcc-bulk-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.tcc-selecting li.plugin-tasks-list-item,
+.tcc-selecting .tcc-pl-chip,
+.tcc-selecting .tcc-pl-card,
+.tcc-selecting .tcc-pl-entry {
+  cursor: pointer;
+}
+.tcc-planner .tcc-selected {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+}
+.tcc-jump-nr {
+  font-weight: var(--font-bold);
+  color: var(--text-accent);
+}
+.tcc-jump-sub {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.modal.tcc-report-modal {
+  width: min(760px, 92vw);
+}
+.tcc-report-preview {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: var(--size-4-2) 0;
+  padding: 0 var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  font-size: var(--font-ui-small);
+}
