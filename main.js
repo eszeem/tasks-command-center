@@ -3208,6 +3208,7 @@ class ExcelSync {
       if (!st || !this.fs.existsSync(path)) continue;
       const mtime = this.fs.statSync(path).mtimeMs;
       if (Math.abs(mtime - st.mtime) > 1) {
+        if (this.notified.get(tag) === mtime) continue;
         const file = await this.readFile(path);
         if (file && file.parsed) {
           const prop = await this.proposals(tag, file);
