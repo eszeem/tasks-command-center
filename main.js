@@ -24,6 +24,8 @@ const {
 
 const TASKS_ID = 'obsidian-tasks-plugin';
 const TESTED_TASKS_MAJOR = 8;
+// The newest Tasks version this release was checked with (read by the daily maintenance check as well).
+const TESTED_TASKS_VERSION = '8.7.0';
 const BLOCK = 'tasks-command-center';
 const FIELD = / (?=(?:🆔|⛔|🔺|⏫|🔼|🔽|⏬|🔁|🏁|➕|🛫|⏳|📅|❌|✅)|\^[\w-]+\s*$)/u;
 const TASK_LINE = /^\s*(?:[-*+]|\d+[.)]) \[.\] /;
@@ -626,6 +628,19 @@ const I18N = {
     'pl.noMatch': "No tasks match the filters.",
     'notice.settingsUnreadable': "Tasks Command Center: the settings file could not be read. Changed settings are not saved until you restart Obsidian, so that your file is not overwritten.",
     'pl.f.remove': "Remove this filter",
+    'compat.render': "buttons in rendered tasks",
+    'compat.cache': "task cache",
+    'compat.line': "reading and writing task lines",
+    'compat.api': "Tasks edit dialog (API)",
+    'compat.dialog': "fields Project and Link in the edit dialog",
+    'notice.compatOk': "Tasks was updated from {from} to {version}. Tasks Command Center checked the connection: everything works.",
+    'notice.compatOkNow': "Connection to Tasks {version} checked: everything works.",
+    'notice.compatFail': "Tasks {version}: these parts of Tasks Command Center do not work: {list}. Please look for an update of Tasks Command Center or report it on GitHub.",
+    'set.status.selftest': "Self-test {time}: everything works.",
+    'set.status.selftestFail': "Self-test {time}: not working: {list}.",
+    'set.status.tested': "This version was checked with Tasks {tested}.",
+    'set.status.check': "Check now",
+    'cmd.checkTasks': "Check connection to Tasks",
   },
   de: {
     'cmd.changeProject': 'Projekt der Aufgabe wechseln',
@@ -1151,6 +1166,19 @@ const I18N = {
     'pl.noMatch': "Keine Aufgaben passen zu den Filtern.",
     'notice.settingsUnreadable': "Tasks Command Center: Die Einstellungsdatei ließ sich nicht lesen. Geänderte Einstellungen werden bis zum nächsten Start von Obsidian nicht gespeichert, damit deine Datei nicht überschrieben wird.",
     'pl.f.remove': "Diesen Filter entfernen",
+    'compat.render': "Knöpfe in angezeigten Aufgaben",
+    'compat.cache': "Aufgabenbestand",
+    'compat.line': "Lesen und Schreiben von Aufgabenzeilen",
+    'compat.api': "Bearbeiten-Dialog von Tasks (API)",
+    'compat.dialog': "Felder Projekt und Link im Bearbeiten-Dialog",
+    'notice.compatOk': "Tasks wurde von {from} auf {version} aktualisiert. Tasks Command Center hat die Anbindung geprüft: alles funktioniert.",
+    'notice.compatOkNow': "Anbindung an Tasks {version} geprüft: alles funktioniert.",
+    'notice.compatFail': "Tasks {version}: Diese Teile von Tasks Command Center funktionieren nicht: {list}. Bitte nach einem Update von Tasks Command Center schauen oder es auf GitHub melden.",
+    'set.status.selftest': "Selbsttest {time}: alles funktioniert.",
+    'set.status.selftestFail': "Selbsttest {time}: nicht funktionsfähig: {list}.",
+    'set.status.tested': "Diese Version ist mit Tasks {tested} geprüft.",
+    'set.status.check': "Jetzt prüfen",
+    'cmd.checkTasks': "Anbindung an Tasks prüfen",
   },
 };
 
@@ -1712,6 +1740,10 @@ class CommandCenterSettingTab extends PluginSettingTab {
         searchable: false,
         render: (setting) => {
           setting.setName(t('set.status.name')).setDesc(this.plugin.statusText());
+          setting.addButton((b) => b.setButtonText(t('set.status.check')).onClick(async () => {
+            await this.plugin.compatCheck(this.plugin.tasksPlugin(), { show: true });
+            this.update();
+          }));
         },
       },
       row('language', {
@@ -6675,6 +6707,11 @@ class TasksCommandCenter extends obsidian.Plugin {
       },
     });
     this.addCommand({
+      id: 'check-tasks',
+      name: t('cmd.checkTasks'),
+      callback: () => void this.compatCheck(this.tasksPlugin(), { show: true }),
+    });
+    this.addCommand({
       id: 'insert-timeline',
       name: t('cmd.insertTimeline'),
       editorCallback: (editor) => {
@@ -6770,7 +6807,12 @@ class TasksCommandCenter extends obsidian.Plugin {
     if (!tp) return t('set.status.missing');
     const version = (tp.manifest && tp.manifest.version) || '?';
     if (this.patchedFor === tp) {
-      return this.patchError ? t('set.status.failed', { version, error: this.patchError }) : t('set.status.ok', { version });
+      const base = this.patchError ? t('set.status.failed', { version, error: this.patchError }) : t('set.status.ok', { version });
+      const c = this.compat;
+      if (!c || c.version !== version) return base;
+      const time = moment(c.checkedAt).format(C.dateFmt + ' ' + C.timeFmt);
+      const tested = t('set.status.tested', { tested: TESTED_TASKS_VERSION });
+      return base + ' ' + (c.problems.length ? t('set.status.selftestFail', { time, list: c.problems.join(', ') }) : t('set.status.selftest', { time })) + ' ' + tested;
     }
     return t('set.status.waiting', { version });
   }
@@ -6785,6 +6827,55 @@ class TasksCommandCenter extends obsidian.Plugin {
 
   tasksOf(tp) {
     return tp && tp.cache ? tp.cache.getTasks() : [];
+  }
+
+  compatFile() {
+    return this.manifest.dir + '/compat.json';
+  }
+
+  // Tests the parts of Tasks this plugin relies on. Says so when Tasks was updated or when something stopped working.
+  async compatCheck(tp, opts) {
+    const o = opts || {};
+    if (!tp) return null;
+    const version = (tp.manifest && tp.manifest.version) || '';
+    const problems = [];
+    if (this.patchError) problems.push(t('compat.render'));
+    const tasks = this.tasksOf(tp);
+    const sample = tasks.find((x) => x && typeof x.toFileLineString === 'function');
+    const T = sample && sample.constructor;
+    if (!sample || !sample.status || typeof sample.status.type !== 'string') problems.push(t('compat.cache'));
+    if (!T || typeof T.fromLine !== 'function') problems.push(t('compat.line'));
+    else {
+      try {
+        const owners = C.marker ? C.marker + ' [[Tcc Test]] ' : '';
+        const line = '- [ ] **TCC1 Test** ' + owners + '#tcc/test ⏫ ➕ 2026-01-02 📅 2026-01-09 ^tcc1';
+        const parsed = T.fromLine({ line, taskLocation: sample.taskLocation, fallbackDate: null });
+        if (parsed) {
+          const next = this.withChanges(parsed, { priority: '2' });
+          if (parsed.priority !== '1' || !parsed.dueDate || parsed.toFileLineString() !== line || !next || !/🔼/.test(next.toFileLineString())) problems.push(t('compat.line'));
+        }
+      } catch (e) {
+        problems.push(t('compat.line') + ' (' + String((e && e.message) || e) + ')');
+      }
+    }
+    if (!tp.apiV1 || typeof tp.apiV1.editTaskLineModal !== 'function') problems.push(t('compat.api'));
+    if (this.dialogBroken) problems.push(t('compat.dialog'));
+    let before;
+    try {
+      before = JSON.parse(await this.app.vault.adapter.read(this.compatFile()));
+    } catch {
+      before = {};
+    }
+    this.compat = { version, problems, checkedAt: new Date().toISOString() };
+    await this.app.vault.adapter.write(this.compatFile(), JSON.stringify(this.compat, null, 1));
+    const changed = !!before.version && before.version !== version;
+    const newProblems = problems.length && JSON.stringify(problems) !== JSON.stringify(before.problems || []);
+    if (o.show || changed || newProblems) {
+      if (problems.length) new Notice(t('notice.compatFail', { version, list: problems.join(', ') }), 0);
+      else if (changed) new Notice(t('notice.compatOk', { from: before.version, version }), 15000);
+      else new Notice(t('notice.compatOkNow', { version }), 6000);
+    }
+    return this.compat;
   }
 
   async ensurePatched() {
@@ -6823,11 +6914,13 @@ class TasksCommandCenter extends obsidian.Plugin {
       this.patchError = null;
       this.statusSnap = this.snapshot();
       if (typeof tp.cache.notifySubscribers === 'function') tp.cache.notifySubscribers();
+      void this.compatCheck(tp);
     } catch (e) {
       this.patchedFor = tp;
       this.patchError = String((e && e.message) || e);
       console.warn('[Tasks Command Center] connection to Tasks failed', e);
       new Notice(t('notice.connectFailed'), 10000);
+      void this.compatCheck(tp);
     } finally {
       this.patching = false;
     }
@@ -7823,7 +7916,14 @@ class TasksCommandCenter extends obsidian.Plugin {
     form.dataset.tcc = '1';
     const ta = form.querySelector('textarea#description');
     const descSection = form.querySelector('.tasks-modal-description-section');
-    if (!ta || !descSection) return;
+    if (!ta || !descSection) {
+      // Tasks changed its dialog: the fields Project and Link cannot be added.
+      if (!this.dialogBroken) {
+        this.dialogBroken = true;
+        void this.compatCheck(this.tasksPlugin());
+      }
+      return;
+    }
     const section = createEl('section', { cls: 'tasks-modal-tcc-project' });
     section.createEl('label', { text: t('label.project'), attr: { for: 'tcc-project' } });
     const sel = section.createEl('select', { cls: 'dropdown', attr: { id: 'tcc-project' } });
