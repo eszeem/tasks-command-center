@@ -479,3 +479,18 @@ test('title of a task: only the title changes', () => {
   assert.equal(I.setTitle('', 'New task'), 'New task');
 });
 
+
+test('granted Microsoft permissions and the parts of a card', () => {
+  const g = I.parseScopes('https://graph.microsoft.com/Tasks.ReadWrite https://graph.microsoft.com/User.Read Calendars.ReadWrite  openid profile');
+  assert.ok(g.has('tasks.readwrite'), 'address of Graph removed, lower case');
+  assert.ok(g.has('calendars.readwrite'), 'permission without address');
+  assert.ok(g.has('user.read'));
+  assert.ok(!g.has('mail.readwrite'), 'not granted');
+  assert.equal(I.parseScopes('').size, 0, 'empty answer');
+  assert.equal(I.parseScopes(undefined).size, 0, 'no answer');
+  const keys = I.CARD_PARTS.map(([k]) => k);
+  assert.equal(new Set(keys).size, keys.length, 'each part once');
+  for (const k of ['deadline', 'owners', 'helpers', 'prio', 'due', 'source', 'history']) assert.ok(keys.includes(k), k);
+  assert.deepEqual(I.DEFAULT_SETTINGS.partHidden, {}, 'all parts shown by default');
+  assert.deepEqual(I.DEFAULT_SETTINGS.partColors, {}, 'colors of the theme by default');
+});

@@ -135,6 +135,8 @@ const DEFAULT_SETTINGS = {
   lastCalZoom: 'day',
   historyAuthor: true,
   authorName: '',
+  partHidden: {},
+  partColors: {},
 };
 
 // Fields of a card that show an icon (default) or a text label in front of them.
@@ -641,6 +643,60 @@ const I18N = {
     'todo.mass.title': "Complete in To Do?",
     'todo.mass.text': "{n} tasks no longer belong to you or are missing in the vault, for example after a changed setting: {names}. Complete them in Microsoft To Do? Cancel leaves them open in To Do and stops syncing them; once they belong to you again they are linked again.",
     'todo.mass.ok': "Complete",
+    'todo.device.auto': "The code is already copied and the Microsoft page is open: paste it there and confirm.",
+    'setup.copied': "{what} copied",
+    'setup.copyName': "Copy the name",
+    'setup.what.name': "Name",
+    'setup.what.perms': "Permissions",
+    'setup.ms.name': "Set up step by step",
+    'setup.ms.lead': "Once, about 5 minutes. The buttons open the right page in Microsoft Entra and copy what you need.",
+    'setup.ms.1': "Register an app in Microsoft Entra: name “Tasks Command Center”, accounts in this organizational directory only, no redirect address.",
+    'setup.ms.newApp': "New registration",
+    'setup.ms.openApp': "Open the app",
+    'setup.ms.2': "Copy the application (client) ID and the directory (tenant) ID of the overview into the two fields below. From then on the buttons open your app directly.",
+    'setup.ms.openAuth': "Open authentication",
+    'setup.ms.3': "Authentication: turn on “Allow public client flows” and save.",
+    'setup.ms.4': "API permissions, Microsoft Graph, delegated: add the permissions (To Do: Tasks.ReadWrite; calendar: Calendars.ReadWrite; mails and drafts: Mail.ReadWrite; Lists: Sites.ReadWrite.All and Sites.Manage.All), then click “Grant admin consent”.",
+    'setup.ms.openPerms': "Open API permissions",
+    'setup.ms.copyPerms': "Copy the permissions",
+    'setup.ms.5': "Sign in: the code is copied and the Microsoft page opens; paste the code and confirm. After adding permissions, sign in again.",
+    'setup.ms.signInAgain': "Sign in again",
+    'setup.ms.6': "Check which features are ready.",
+    'setup.ms.check': "Check permissions",
+    'setup.ms.notSigned': "Not signed in yet.",
+    'setup.ms.checking': "Checking …",
+    'setup.ms.checkFailed': "Check failed: {message}",
+    'setup.feature.todo': "Microsoft To Do",
+    'setup.feature.calendar': "Outlook calendar and time blocks",
+    'setup.feature.mail': "Mails to tasks, drafts for reports and follow-ups",
+    'setup.feature.lists': "Microsoft Lists",
+    'setup.g.name': "Set up step by step",
+    'setup.g.lead': "Once, about 5 minutes, in the Google Cloud console. The buttons open each page.",
+    'setup.g.1': "Create a project, for example “Tasks Command Center”.",
+    'setup.g.openProject': "Create project",
+    'setup.g.2': "Enable the Google Calendar API in this project.",
+    'setup.g.openApi': "Open Calendar API",
+    'setup.g.3': "OAuth consent screen: type External (Internal with Google Workspace), app name, your mail; publish it (“In production”), otherwise the sign-in ends after seven days. At the sign-in Google then warns about an unverified app: continue via “Advanced”.",
+    'setup.g.openConsent': "Open consent screen",
+    'setup.g.4': "Create an OAuth client of the type “Desktop app” and copy client ID and client secret.",
+    'setup.g.openClient': "Create OAuth client",
+    'setup.g.5': "Paste both into the fields below, click Sign in, confirm in the browser and choose the calendar. Google Meet then works without more setup.",
+    'setup.order.name': "Set up in this order",
+    'setup.order.1': "Microsoft To Do and Outlook: app, permissions, sign-in. This opens To Do, the Outlook calendar, mails and drafts.",
+    'setup.order.2': "Excel: one file per project; set the path, start the first export by hand.",
+    'setup.order.3': "Microsoft Lists: needs the Lists permissions of step 1; a list per project with one click.",
+    'setup.order.4': "Google Calendar and Meet: an OAuth client of your own in the Google Cloud console.",
+    'setup.order.5': "Jira, Azure DevOps, GitHub: nothing to set up; put a link into a task.",
+    'set.parts.part': "Part",
+    'set.parts.show': "Show",
+    'set.parts.label': "Icon or word",
+    'set.parts.color': "Color",
+    'set.parts.reset': "Color of the theme",
+    'set.labels.link': "Link",
+    'set.labels.reminder': "Reminder",
+    'set.labels.owners': "Owner",
+    'set.labels.helpers': "Contributors",
+    'set.labels.checklist': "Checklist",
     'title.label': "Title",
     'title.placeholder': "What needs to be done?",
     'title.raw': "Edit the whole line",
@@ -651,7 +707,7 @@ const I18N = {
     'set.p.people': "People and projects",
     'set.p.people.desc': "Owner marker, your name, contributors, people folder, project notes and tags.",
     'set.p.view': "View and cards",
-    'set.p.view.desc': "Blocks of the dashboard, order, sorting, layout of the cards, icons or words.",
+    'set.p.view.desc': "Blocks of the dashboard, order, sorting, layout of the cards, which parts a card shows, icons or words, colors.",
     'set.p.history.desc': "History lines, names, a result when a task is done, date formats.",
     'set.p.plan.desc': "Calendar hours, capacity, matrix, review, templates, mails, reminders, briefing.",
     'set.p.time': "Time, capture and exports",
@@ -902,8 +958,8 @@ const I18N = {
     'set.sort.desc': "How tasks are sorted in the view and in dashboard blocks without a sort line of their own. The number is always the second criterion.",
     'set.sortReverse.name': "Descending",
     'set.sortReverse.desc': "Reverses the order, for example the latest due date first. Tasks without a date stay at the end.",
-    'set.labels.name': "Icons or text",
-    'set.labels.desc': "What stands on the left of each part of a task card: an icon or a word.",
+    'set.labels.name': "Parts of a card",
+    'set.labels.desc': "What a card shows, whether an icon or a word stands before each part, and its color. ✕ goes back to the color of the theme.",
     'set.labels.icon': "Icon",
     'set.labels.text': "Text",
     'set.labels.prio': "Priority",
@@ -1723,6 +1779,60 @@ const I18N = {
     'todo.mass.title': "In To Do abschließen?",
     'todo.mass.text': "{n} Aufgaben gehören nicht mehr zu dir oder fehlen im Vault, etwa nach einer geänderten Einstellung: {names}. In Microsoft To Do abschließen? „Abbrechen“ lässt sie in To Do offen und gleicht sie nicht mehr ab; gehören sie wieder zu dir, werden sie wieder verknüpft.",
     'todo.mass.ok': "Abschließen",
+    'todo.device.auto': "Der Code ist schon kopiert und die Microsoft-Seite geöffnet: dort einfügen und bestätigen.",
+    'setup.copied': "{what} kopiert",
+    'setup.copyName': "Name kopieren",
+    'setup.what.name': "Name",
+    'setup.what.perms': "Rechte",
+    'setup.ms.name': "Schritt für Schritt einrichten",
+    'setup.ms.lead': "Einmalig, etwa 5 Minuten. Die Knöpfe öffnen die richtige Seite in Microsoft Entra und kopieren, was du brauchst.",
+    'setup.ms.1': "App in Microsoft Entra registrieren: Name „Tasks Command Center“, nur Konten in diesem Organisationsverzeichnis, keine Umleitungsadresse.",
+    'setup.ms.newApp': "Neue Registrierung",
+    'setup.ms.openApp': "App öffnen",
+    'setup.ms.2': "Anwendungs-ID (Client) und Verzeichnis-ID (Mandant) aus der Übersicht in die beiden Felder unten eintragen. Ab dann öffnen die Knöpfe direkt deine App.",
+    'setup.ms.openAuth': "Authentifizierung öffnen",
+    'setup.ms.3': "Authentifizierung: „Öffentliche Clientflows zulassen“ einschalten und speichern.",
+    'setup.ms.4': "API-Berechtigungen, Microsoft Graph, delegiert: die Rechte hinzufügen (To Do: Tasks.ReadWrite; Kalender: Calendars.ReadWrite; Mails und Entwürfe: Mail.ReadWrite; Lists: Sites.ReadWrite.All und Sites.Manage.All), dann „Administratorzustimmung erteilen“ klicken.",
+    'setup.ms.openPerms': "API-Berechtigungen öffnen",
+    'setup.ms.copyPerms': "Rechte kopieren",
+    'setup.ms.5': "Anmelden: Der Code wird kopiert und die Microsoft-Seite geöffnet; Code einfügen und bestätigen. Nach neuen Rechten erneut anmelden.",
+    'setup.ms.signInAgain': "Neu anmelden",
+    'setup.ms.6': "Prüfen, welche Funktionen bereit sind.",
+    'setup.ms.check': "Rechte prüfen",
+    'setup.ms.notSigned': "Noch nicht angemeldet.",
+    'setup.ms.checking': "Prüfe …",
+    'setup.ms.checkFailed': "Prüfung fehlgeschlagen: {message}",
+    'setup.feature.todo': "Microsoft To Do",
+    'setup.feature.calendar': "Outlook-Kalender und Zeitblöcke",
+    'setup.feature.mail': "Mails zu Aufgaben, Entwürfe für Bericht und Nachfassen",
+    'setup.feature.lists': "Microsoft Lists",
+    'setup.g.name': "Schritt für Schritt einrichten",
+    'setup.g.lead': "Einmalig, etwa 5 Minuten, in der Google Cloud Console. Die Knöpfe öffnen jede Seite.",
+    'setup.g.1': "Ein Projekt anlegen, zum Beispiel „Tasks Command Center“.",
+    'setup.g.openProject': "Projekt anlegen",
+    'setup.g.2': "Im Projekt die Google Calendar API aktivieren.",
+    'setup.g.openApi': "Calendar API öffnen",
+    'setup.g.3': "OAuth-Zustimmungsbildschirm: Typ Extern (mit Google Workspace Intern), App-Name, deine Mail; veröffentlichen („In Produktion“), sonst endet die Anmeldung nach sieben Tagen. Bei der Anmeldung warnt Google dann vor einer nicht überprüften App: über „Erweitert“ fortfahren.",
+    'setup.g.openConsent': "Zustimmungsbildschirm öffnen",
+    'setup.g.4': "Einen OAuth-Client vom Typ „Desktop-App“ anlegen und Client-ID und Clientschlüssel kopieren.",
+    'setup.g.openClient': "OAuth-Client anlegen",
+    'setup.g.5': "Beides unten eintragen, auf Anmelden klicken, im Browser bestätigen und den Kalender wählen. Google Meet geht danach ohne weitere Einrichtung.",
+    'setup.order.name': "In dieser Reihenfolge einrichten",
+    'setup.order.1': "Microsoft To Do und Outlook: App, Rechte, Anmeldung. Damit gehen To Do, der Outlook-Kalender, Mails und Entwürfe.",
+    'setup.order.2': "Excel: eine Datei je Projekt; Pfad eintragen, den ersten Export von Hand starten.",
+    'setup.order.3': "Microsoft Lists: braucht die Lists-Rechte aus Schritt 1; eine Liste je Projekt mit einem Klick.",
+    'setup.order.4': "Google Kalender und Meet: ein eigener OAuth-Client in der Google Cloud Console.",
+    'setup.order.5': "Jira, Azure DevOps, GitHub: nichts einzurichten; einen Link in eine Aufgabe setzen.",
+    'set.parts.part': "Teil",
+    'set.parts.show': "Anzeigen",
+    'set.parts.label': "Icon oder Wort",
+    'set.parts.color': "Farbe",
+    'set.parts.reset': "Farbe des Designs",
+    'set.labels.link': "Link",
+    'set.labels.reminder': "Erinnerung",
+    'set.labels.owners': "Verantwortlich",
+    'set.labels.helpers': "Zuarbeit",
+    'set.labels.checklist': "Checkliste",
     'title.label': "Titel",
     'title.placeholder': "Was ist zu tun?",
     'title.raw': "Ganze Zeile bearbeiten",
@@ -1733,7 +1843,7 @@ const I18N = {
     'set.p.people': "Personen und Projekte",
     'set.p.people.desc': "Personenzeichen, dein Name, Zuarbeit, Personenordner, Projektnotizen und Tags.",
     'set.p.view': "Ansicht und Karten",
-    'set.p.view.desc': "Blöcke des Dashboards, Reihenfolge, Sortierung, Kartenlayout, Icons oder Wörter.",
+    'set.p.view.desc': "Blöcke des Dashboards, Reihenfolge, Sortierung, Kartenlayout, welche Teile eine Karte zeigt, Icons oder Wörter, Farben.",
     'set.p.history.desc': "Verlaufszeilen, Namen, Ergebnis beim Erledigen, Datumsformate.",
     'set.p.plan.desc': "Kalenderzeiten, Kapazität, Matrix, Rückblick, Vorlagen, Mails, Erinnerungen, Briefing.",
     'set.p.time': "Zeit, Erfassung und Exporte",
@@ -1984,8 +2094,8 @@ const I18N = {
     'set.sort.desc': "Wie Aufgaben in der Ansicht und in Dashboard-Blöcken ohne eigene Sortierzeile sortiert werden. Die Nummer ist immer das zweite Kriterium.",
     'set.sortReverse.name': "Absteigend",
     'set.sortReverse.desc': "Dreht die Reihenfolge um, z. B. die späteste Fälligkeit zuerst. Aufgaben ohne Datum bleiben am Ende.",
-    'set.labels.name': "Icons oder Text",
-    'set.labels.desc': "Was links vor jedem Teil einer Aufgabenkarte steht: ein Icon oder ein Wort.",
+    'set.labels.name': "Teile der Karte",
+    'set.labels.desc': "Was eine Karte zeigt, ob vor jedem Teil ein Icon oder ein Wort steht, und in welcher Farbe. ✕ nimmt wieder die Farbe des Designs.",
     'set.labels.icon': "Icon",
     'set.labels.text': "Text",
     'set.labels.prio': "Priorität",
@@ -2887,7 +2997,9 @@ class CommandCenterSettingTab extends PluginSettingTab {
     const rest = Array.from(groups.entries()).filter(([h]) => !used.has(h)).map(([, g]) => g);
     return top.concat(
       { type: 'group', id: 'tcc-areas', heading: t('set.h.areas'), items: areas.filter((x) => x.items.length) },
-      { type: 'group', id: 'tcc-integrations', heading: t('set.h.integrations'), items: integrations.filter((x) => x.items.length) },
+      { type: 'group', id: 'tcc-integrations', heading: t('set.h.integrations'), items: [
+        { name: t('setup.order.name'), searchable: false, render: (setting) => renderSetupOrder(setting) },
+      ].concat(integrations.filter((x) => x.items.length)) },
       rest,
     );
   }
@@ -2984,24 +3096,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
           toggle('localizedCounts', 'counts'),
           {
             name: t('set.labels.name'), searchable: false,
-            render: (setting) => {
-              setting.setName(t('set.labels.name')).setDesc(createFragment((f) => {
-                f.createDiv({ text: t('set.labels.desc') });
-                const grid = f.createDiv({ cls: 'tcc-label-grid' });
-                for (const key of LABEL_FIELDS) {
-                  const cell = grid.createDiv({ cls: 'tcc-label-cell' });
-                  cell.createSpan({ text: t('set.labels.' + key) });
-                  const sel = cell.createEl('select', { cls: 'dropdown' });
-                  sel.createEl('option', { value: 'icon', text: t('set.labels.icon') });
-                  sel.createEl('option', { value: 'text', text: t('set.labels.text') });
-                  sel.value = plugin.settings.labels[key] === 'text' ? 'text' : 'icon';
-                  sel.addEventListener('change', () => {
-                    plugin.settings.labels = { ...plugin.settings.labels, [key]: sel.value };
-                    void plugin.saveSettings();
-                  });
-                }
-              }));
-            },
+            render: (setting) => renderCardParts(plugin, setting),
           },
         ],
       },
@@ -3079,16 +3174,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
           { name: t('set.h.todo'), desc: t('set.todo.desc') },
           {
             name: t('set.todo.setup.name'), searchable: false,
-            render: (setting) => {
-              setting.setName(t('set.todo.setup.name')).setDesc(createFragment((f) => {
-                const d = f.createEl('details', { cls: 'tcc-setup' });
-                d.createEl('summary', { text: t('set.todo.setup.summary') });
-                const ol = d.createEl('ol');
-                for (const k of ['1', '2', '3', '4', '5', '6']) ol.createEl('li', { text: t('set.todo.setup.' + k) });
-                const links = d.createDiv();
-                links.createEl('a', { href: 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade', text: t('set.todo.setup.link') });
-              }));
-            },
+            render: (setting) => renderMsSetup(plugin, setting, () => this.update()),
           },
           text('todoClientId', 'todo.client'),
           text('todoTenant', 'todo.tenant'),
@@ -3150,15 +3236,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
           { name: t('set.h.google'), desc: t('set.g.desc') + (Platform.isDesktop ? '' : ' ' + t('g.desktopOnly')) },
           {
             name: t('set.g.setup.name'), searchable: false,
-            render: (setting) => {
-              setting.setName(t('set.g.setup.name')).setDesc(createFragment((f) => {
-                const d = f.createEl('details', { cls: 'tcc-setup' });
-                d.createEl('summary', { text: t('set.g.setup.summary') });
-                const ol = d.createEl('ol');
-                for (const k of ['1', '2', '3', '4', '5']) ol.createEl('li', { text: t('set.g.setup.' + k) });
-                d.createDiv().createEl('a', { href: 'https://console.cloud.google.com/apis/credentials', text: t('set.g.setup.link') });
-              }));
-            },
+            render: (setting) => renderGoogleSetup(plugin, setting),
           },
           text('googleClientId', 'g.client'),
           text('googleClientSecret', 'g.secret'),
@@ -5832,6 +5910,10 @@ class DeviceCodeModal extends Modal {
     contentEl.createDiv({ cls: 'tcc-note-label', text: t('todo.device.text') });
     contentEl.createDiv({ cls: 'tcc-device-code', text: info.user_code });
     contentEl.createDiv({ cls: 'tcc-device-url', text: info.verification_uri });
+    // The code is in the clipboard and the page of Microsoft open at once: paste, confirm, done.
+    void navigator.clipboard.writeText(info.user_code);
+    window.open(info.verification_uri);
+    contentEl.createDiv({ cls: 'tcc-note-label', text: t('todo.device.auto') });
     const bar = contentEl.createDiv({ cls: 'modal-button-container' });
     bar.createEl('button', { cls: 'mod-cta', text: t('todo.device.copy') }).addEventListener('click', () => {
       void navigator.clipboard.writeText(info.user_code);
@@ -5995,6 +6077,17 @@ class TodoSync {
     this.tokens.set(sc, { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 });
     if (r.json.refresh_token && r.json.refresh_token !== s.refresh) this.setSecret({ ...s, refresh: r.json.refresh_token });
     return this.tokens.get(sc).access;
+  }
+
+  // The permissions this sign-in can use: a token for ".default" names every permission granted to the app.
+  async grantedScopes() {
+    const s = this.secret();
+    if (!s || !s.refresh) return null;
+    const url = 'https://login.microsoftonline.com/' + encodeURIComponent(s.tenant || this.tenant()) + '/oauth2/v2.0/token';
+    const r = await this.form(url, { grant_type: 'refresh_token', client_id: s.client || this.s.todoClientId, refresh_token: s.refresh, scope: 'https://graph.microsoft.com/.default offline_access' });
+    if (r.status !== 200) throw new Error(r.json.error_description || r.json.error || 'token ' + r.status);
+    if (r.json.refresh_token && r.json.refresh_token !== s.refresh) this.setSecret({ ...s, refresh: r.json.refresh_token });
+    return parseScopes(r.json.scope);
   }
 
   async graph(method, path, body, scope) {
@@ -7400,7 +7493,7 @@ const normalizeOwners = (desc) => {
   return setHelpersInDescription(d, helpers);
 };
 
-// Label of a history line with the person who made the change: "✏️ Vault (Dominik)"; a comment has no label: "Dominik".
+// Label of a history line with the person who made the change: "✏️ Vault (Sam)"; a comment has no label: "Sam".
 const withWho = (label, who) => {
   const w = C.historyAuthor ? String(who || '').trim() : '';
   if (!w) return label || '';
@@ -12462,6 +12555,183 @@ const renderIntro = (plugin, setting) => {
   }));
 };
 
+/* ---------- Setup assistant in the settings and the parts of a card (show, icon or word, color) ---------- */
+
+// Permissions of the app registration in Microsoft Entra, with the feature each one opens.
+const MS_FEATURES = [
+  ['todo', ['Tasks.ReadWrite']], ['calendar', ['Calendars.ReadWrite']], ['mail', ['Mail.ReadWrite']],
+  ['lists', ['Sites.ReadWrite.All', 'Sites.Manage.All']],
+];
+const MS_PERMISSIONS = ['Tasks.ReadWrite', 'Calendars.ReadWrite', 'Mail.ReadWrite', 'Sites.ReadWrite.All', 'Sites.Manage.All', 'User.Read'];
+const ENTRA_APPS = 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/';
+
+// The granted permissions in the "scope" of a token answer, without the address of Graph, in lower case.
+const parseScopes = (scope) => new Set(String(scope || '').split(/\s+/)
+  .map((x) => x.replace(/^https:\/\/graph\.microsoft\.com\//i, '').trim().toLowerCase()).filter(Boolean));
+
+const copyText = (text, what) => {
+  void navigator.clipboard.writeText(text).then(() => new Notice(t('setup.copied', { what })));
+};
+
+// One step: text and buttons [label, icon, run].
+const setupStep = (ol, text, buttons) => {
+  const li = ol.createEl('li', { cls: 'tcc-setup-step' });
+  li.createDiv({ cls: 'tcc-setup-text', text });
+  if (buttons && buttons.length) {
+    const bar = li.createDiv({ cls: 'tcc-setup-buttons' });
+    for (const [label, icon, run] of buttons) {
+      const b = bar.createEl('button', { cls: 'tcc-setup-btn' });
+      setIcon(b.createSpan({ cls: 'tcc-setup-btn-icon' }), icon);
+      b.appendText(label);
+      b.addEventListener('click', () => void Promise.resolve(run()));
+    }
+  }
+  return li;
+};
+
+// Which features the Microsoft sign-in can use: ✓ or ✗ per feature.
+const showGranted = async (plugin, el) => {
+  el.empty();
+  if (!plugin.todo.signedIn()) {
+    el.setText(t('setup.ms.notSigned'));
+    return;
+  }
+  el.setText(t('setup.ms.checking'));
+  let granted;
+  try {
+    granted = await plugin.todo.grantedScopes();
+  } catch (e) {
+    el.setText(t('setup.ms.checkFailed', { message: String((e && e.message) || e) }));
+    return;
+  }
+  if (!granted) {
+    el.setText(t('setup.ms.notSigned'));
+    return;
+  }
+  el.empty();
+  for (const [key, need] of MS_FEATURES) {
+    const ok = need.every((x) => granted.has(x.toLowerCase()));
+    const row = el.createDiv({ cls: 'tcc-setup-scope' + (ok ? ' is-ok' : '') });
+    row.createSpan({ cls: 'tcc-setup-mark', text: ok ? '✓' : '✗' });
+    row.createSpan({ cls: 'tcc-setup-feature', text: t('setup.feature.' + key) });
+    row.createSpan({ cls: 'tcc-setup-need', text: need.join(', ') });
+  }
+};
+
+const renderMsSetup = (plugin, setting, refresh) => {
+  // The address is built at the click, so the buttons also work right after the IDs were typed in.
+  const app = (blade) => () => {
+    const client = String(plugin.settings.todoClientId || '').trim();
+    window.open(client ? ENTRA_APPS + 'ApplicationMenuBlade/~/' + blade + '/appId/' + encodeURIComponent(client) : ENTRA_APPS + 'ApplicationsListBlade');
+  };
+  setting.setName(t('setup.ms.name')).setDesc(createFragment((f) => {
+    f.createDiv({ cls: 'tcc-setup-lead', text: t('setup.ms.lead') });
+    const ol = f.createEl('ol', { cls: 'tcc-setup-steps' });
+    setupStep(ol, t('setup.ms.1'), [
+      [t('setup.ms.newApp'), 'external-link', () => window.open(ENTRA_APPS + 'CreateApplicationBlade')],
+      [t('setup.copyName'), 'copy', () => copyText('Tasks Command Center', t('setup.what.name'))],
+    ]);
+    setupStep(ol, t('setup.ms.2'), [[t('setup.ms.openApp'), 'external-link', app('Overview')]]);
+    setupStep(ol, t('setup.ms.3'), [[t('setup.ms.openAuth'), 'external-link', app('Authentication')]]);
+    setupStep(ol, t('setup.ms.4'), [
+      [t('setup.ms.openPerms'), 'external-link', app('CallAnAPI')],
+      [t('setup.ms.copyPerms'), 'copy', () => copyText(MS_PERMISSIONS.join(', '), t('setup.what.perms'))],
+    ]);
+    setupStep(ol, t('setup.ms.5'), [[plugin.todo.signedIn() ? t('setup.ms.signInAgain') : t('set.todo.signIn'), 'log-in', async () => {
+      if (plugin.todo.signedIn()) plugin.todo.signOut();
+      await plugin.todo.signIn();
+      refresh();
+    }]]);
+    let out = null;
+    const check = setupStep(ol, t('setup.ms.6'), [[t('setup.ms.check'), 'list-checks', () => showGranted(plugin, out)]]);
+    out = check.createDiv({ cls: 'tcc-setup-status' });
+    if (plugin.todo.signedIn()) void showGranted(plugin, out);
+  }));
+};
+
+const renderGoogleSetup = (plugin, setting) => {
+  const go = (url) => () => window.open(url);
+  setting.setName(t('setup.g.name')).setDesc(createFragment((f) => {
+    f.createDiv({ cls: 'tcc-setup-lead', text: t('setup.g.lead') });
+    const ol = f.createEl('ol', { cls: 'tcc-setup-steps' });
+    setupStep(ol, t('setup.g.1'), [[t('setup.g.openProject'), 'external-link', go('https://console.cloud.google.com/projectcreate')],
+      [t('setup.copyName'), 'copy', () => copyText('Tasks Command Center', t('setup.what.name'))]]);
+    setupStep(ol, t('setup.g.2'), [[t('setup.g.openApi'), 'external-link', go('https://console.cloud.google.com/apis/library/calendar-json.googleapis.com')]]);
+    setupStep(ol, t('setup.g.3'), [[t('setup.g.openConsent'), 'external-link', go('https://console.cloud.google.com/apis/credentials/consent')]]);
+    setupStep(ol, t('setup.g.4'), [[t('setup.g.openClient'), 'external-link', go('https://console.cloud.google.com/apis/credentials/oauthclient')]]);
+    setupStep(ol, t('setup.g.5'), []);
+  }));
+};
+
+// The order in which the integrations are set up, above their pages.
+const renderSetupOrder = (setting) => {
+  setting.setName(t('setup.order.name')).setDesc(createFragment((f) => {
+    const ol = f.createEl('ol', { cls: 'tcc-setup-order' });
+    for (const k of ['1', '2', '3', '4', '5']) ol.createEl('li', { text: t('setup.order.' + k) });
+  }));
+};
+
+/* --- the parts of a card: [key, has an icon or word] --- */
+const CARD_PARTS = [
+  ['deadline', true], ['link', false], ['reminder', false], ['owners', false], ['helpers', false], ['checklist', false],
+  ['prio', true], ['due', true], ['scheduled', true], ['start', true], ['created', true], ['done', true], ['cancelled', true],
+  ['recurring', true], ['source', true], ['history', true],
+];
+
+const renderCardParts = (plugin, setting) => {
+  const apply = () => {
+    for (const doc of plugin.windowDocs) plugin.applyBodyClasses(doc);
+  };
+  setting.setName(t('set.labels.name')).setDesc(createFragment((f) => {
+    f.createDiv({ text: t('set.labels.desc') });
+    const table = f.createDiv({ cls: 'tcc-parts' });
+    const head = table.createDiv({ cls: 'tcc-parts-row is-head' });
+    for (const k of ['part', 'show', 'label', 'color']) head.createDiv({ text: t('set.parts.' + k) });
+    for (const [key, labelled] of CARD_PARTS) {
+      const row = table.createDiv({ cls: 'tcc-parts-row' });
+      row.createDiv({ cls: 'tcc-parts-name', text: t('set.labels.' + key) });
+      const show = row.createDiv().createEl('input', { attr: { type: 'checkbox', 'aria-label': t('set.parts.show') + ': ' + t('set.labels.' + key) } });
+      show.checked = !(plugin.settings.partHidden || {})[key];
+      show.addEventListener('change', () => {
+        plugin.settings.partHidden = { ...(plugin.settings.partHidden || {}), [key]: !show.checked };
+        void plugin.saveSettings();
+      });
+      const lc = row.createDiv();
+      if (labelled) {
+        const sel = lc.createEl('select', { cls: 'dropdown' });
+        sel.createEl('option', { value: 'icon', text: t('set.labels.icon') });
+        sel.createEl('option', { value: 'text', text: t('set.labels.text') });
+        sel.value = (plugin.settings.labels || {})[key] === 'text' ? 'text' : 'icon';
+        sel.addEventListener('change', () => {
+          plugin.settings.labels = { ...plugin.settings.labels, [key]: sel.value };
+          void plugin.saveSettings();
+        });
+      } else lc.createSpan({ cls: 'tcc-parts-none', text: '–' });
+      const cc = row.createDiv({ cls: 'tcc-parts-color' });
+      const cur = (plugin.settings.partColors || {})[key] || '';
+      const color = cc.createEl('input', { attr: { type: 'color', 'aria-label': t('set.parts.color') + ': ' + t('set.labels.' + key) } });
+      color.value = cur || '#888888';
+      cc.toggleClass('is-unset', !cur);
+      color.addEventListener('input', () => {
+        plugin.settings.partColors = { ...(plugin.settings.partColors || {}), [key]: color.value };
+        cc.removeClass('is-unset');
+        apply();
+      });
+      color.addEventListener('change', () => void plugin.saveSettings());
+      const reset = cc.createEl('button', { cls: 'clickable-icon tcc-parts-reset', attr: { 'aria-label': t('set.parts.reset') } });
+      setIcon(reset, 'x');
+      reset.addEventListener('click', () => {
+        const c = { ...(plugin.settings.partColors || {}) };
+        delete c[key];
+        plugin.settings.partColors = c;
+        cc.addClass('is-unset');
+        color.value = '#888888';
+        void plugin.saveSettings();
+      });
+    }
+  }));
+};
+
 /* ---------- Plugin ---------- */
 
 class TasksCommandCenter extends obsidian.Plugin {
@@ -12670,7 +12940,10 @@ class TasksCommandCenter extends obsidian.Plugin {
 
     this.forEachWindow((doc) => this.applyBodyClasses(doc));
     this.register(() => {
-      for (const doc of this.windowDocs) doc.body.removeClasses(BODY_CLASSES.concat(LABEL_FIELDS.map((f) => 'tcc-lbl-' + f)));
+      for (const doc of this.windowDocs) {
+        doc.body.removeClasses(BODY_CLASSES.concat(LABEL_FIELDS.map((f) => 'tcc-lbl-' + f),
+          CARD_PARTS.map(([k]) => 'tcc-hide-' + k), CARD_PARTS.map(([k]) => 'tcc-color-' + k)));
+      }
     });
 
     this.app.workspace.onLayoutReady(() => {
@@ -12887,6 +13160,8 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.settings.todoLists = { ...(this.settings.todoLists || {}) };
     this.settings.lists = { ...(this.settings.lists || {}) };
     this.settings.labels = { ...(this.settings.labels || {}) };
+    this.settings.partHidden = { ...(this.settings.partHidden || {}) };
+    this.settings.partColors = { ...(this.settings.partColors || {}) };
     this.settings.savedViews = Array.isArray(this.settings.savedViews) ? this.settings.savedViews.slice() : [];
     compile(this.settings);
   }
@@ -12934,6 +13209,15 @@ class TasksCommandCenter extends obsidian.Plugin {
     body.toggleClass('tcc-lang-en', C.lang !== 'de');
     // A class per field that shows a text label instead of its icon.
     for (const f of LABEL_FIELDS) body.toggleClass('tcc-lbl-' + f, (s.labels || {})[f] === 'text');
+    // Parts of a card: hidden, or in a color of their own.
+    const vars = {};
+    for (const [key] of CARD_PARTS) {
+      body.toggleClass('tcc-hide-' + key, !!(s.partHidden || {})[key]);
+      const color = (s.partColors || {})[key] || '';
+      body.toggleClass('tcc-color-' + key, !!color);
+      vars['--tcc-part-' + key] = color;
+    }
+    body.setCssProps(vars);
   }
 
   statusText() {
@@ -13145,6 +13429,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     if (C.single && C.helper) this.splitOwnerLine(task, text);
     if (C.link) this.decorateLink(text);
     if (C.reminder) this.decorateReminder(text);
+    if (C.marker) this.wrapOwnerLine(text);
     this.decorateExtras(li, task, text);
     this.decorateTitle(li, task, text);
     if (!li.querySelector(':scope > .tcc-comment')) {
@@ -13272,6 +13557,7 @@ class TasksCommandCenter extends obsidian.Plugin {
       [t('set.h.appearance'), 'palette'], [t('set.h.time'), 'timer'], [t('set.h.exports'), 'download'],
       [t('set.h.todo'), 'list-checks'], [t('set.h.excel'), 'sheet'], [t('set.h.lists'), 'list'],
       [t('set.status.name'), 'activity'], [t('set.language.name'), 'languages'],
+      [t('setup.order.name'), 'list-ordered'], [t('setup.ms.name'), 'wand-sparkles'], [t('set.labels.name'), 'palette'],
     ]);
     const run = () => {
       const tab = setting.activeTab;
@@ -13393,6 +13679,33 @@ class TasksCommandCenter extends obsidian.Plugin {
       }
     }
     line.append(createSpan({ cls: 'tcc-helper-add', text: '＋', attr: { 'aria-label': t('own.addHelper') } }));
+  }
+
+  // The owner (👤 with the names, up to the contributors or the tag) in an element of its own,
+  // so that the settings can hide it or give it a color.
+  wrapOwnerLine(text) {
+    const descEl = text.querySelector(':scope > .task-description');
+    if (!descEl) return;
+    const holder = descEl.querySelector(':scope > span') || descEl;
+    if (holder.querySelector(':scope > .tcc-owners-line, :scope > .tcc-owner-line')) return;
+    let marker = null;
+    for (const n of Array.from(holder.childNodes)) {
+      if (n.nodeType === Node.TEXT_NODE && n.nodeValue.includes(C.marker)) {
+        marker = n;
+        break;
+      }
+    }
+    if (!marker) return;
+    const at = marker.nodeValue.indexOf(C.marker);
+    const start = at > 0 ? marker.splitText(at) : marker;
+    const line = createSpan({ cls: 'tcc-owners-line' });
+    start.before(line);
+    const stop = 'a.tag, .tcc-helper-line, .tcc-link-line, .tcc-reminder-line, .tcc-progress-line';
+    for (let cur = start; cur && !(cur instanceof HTMLElement && cur.matches(stop));) {
+      const next = cur.nextSibling;
+      line.append(cur);
+      cur = next;
+    }
   }
 
   // One owner: names after 👤 beyond the first (lines written before the setting) stand with the contributors,
@@ -14673,7 +14986,7 @@ TasksCommandCenter.internals = {
   todoReminder, todoReminderPatch, DEP_MODES, addDependency, removeDependency, timeBlock, followUpDraft, allItems, makeItem,
   ReviewModal, BriefingModal, helperParts, helperTokens, helpersOf, setHelpersInDescription, setResponsible, helperChanges,
   mineFilter, othersFilter, ownerTokens, isOpenTask, eventsOn, CAL_ZOOMS, PL_VIEWS, responsibleOf, contributorsOf, normalizeOwners,
-  noteText, withWho, titleParts, setTitle,
+  noteText, withWho, titleParts, setTitle, parseScopes, CARD_PARTS,
 };
 
 module.exports = TasksCommandCenter;

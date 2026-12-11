@@ -2165,3 +2165,84 @@ svg.tcc-tl-deps marker path { fill: var(--text-muted); }
 .tcc-set-icon { display: inline-flex; margin-right: 8px; vertical-align: -3px; color: var(--interactive-accent); }
 .tcc-set-icon svg { width: 16px; height: 16px; }
 .setting-item-heading .tcc-set-icon svg { width: 17px; height: 17px; }
+
+/* ---------- 1.4.1: parts of a card hidden or in a color of their own (settings: Parts of a card) ---------- */
+body.tcc-hide-deadline .plugin-tasks-list-item .task-description strong:first-child + em { display: none !important; }
+body.tcc-hide-link .plugin-tasks-list-item .tcc-link-line { display: none !important; }
+body.tcc-hide-reminder .plugin-tasks-list-item .tcc-reminder-line { display: none !important; }
+body.tcc-hide-owners .plugin-tasks-list-item :is(.tcc-owner-line, .tcc-owners-line) { display: none !important; }
+body.tcc-hide-helpers .plugin-tasks-list-item .tcc-helper-line { display: none !important; }
+body.tcc-hide-checklist .plugin-tasks-list-item .tcc-progress-line { display: none !important; }
+body.tcc-hide-prio .plugin-tasks-list-item span.task-priority { display: none !important; }
+body.tcc-hide-due .plugin-tasks-list-item span.task-due { display: none !important; }
+body.tcc-hide-scheduled .plugin-tasks-list-item span.task-scheduled { display: none !important; }
+body.tcc-hide-start .plugin-tasks-list-item span.task-start { display: none !important; }
+body.tcc-hide-created .plugin-tasks-list-item span.task-created { display: none !important; }
+body.tcc-hide-done .plugin-tasks-list-item span.task-done { display: none !important; }
+body.tcc-hide-cancelled .plugin-tasks-list-item span.task-cancelled { display: none !important; }
+body.tcc-hide-recurring .plugin-tasks-list-item span.task-recurring { display: none !important; }
+body.tcc-hide-source .plugin-tasks-list-item .task-extras .tasks-backlink { display: none !important; }
+body.tcc-hide-history .plugin-tasks-list-item ul.tcc-history { display: none !important; }
+body.tcc-color-deadline .plugin-tasks-list-item .task-description strong:first-child + em,
+body.tcc-color-deadline .plugin-tasks-list-item .task-description strong:first-child + em a { color: var(--tcc-part-deadline); }
+body.tcc-color-link .plugin-tasks-list-item .tcc-link-line,
+body.tcc-color-link .plugin-tasks-list-item .tcc-link-line a { color: var(--tcc-part-link); }
+body.tcc-color-reminder .plugin-tasks-list-item .tcc-reminder-line,
+body.tcc-color-reminder .plugin-tasks-list-item .tcc-reminder-line a { color: var(--tcc-part-reminder); }
+body.tcc-color-owners .plugin-tasks-list-item :is(.tcc-owner-line, .tcc-owners-line),
+body.tcc-color-owners .plugin-tasks-list-item :is(.tcc-owner-line, .tcc-owners-line) a { color: var(--tcc-part-owners); }
+body.tcc-color-helpers .plugin-tasks-list-item .tcc-helper-line,
+body.tcc-color-helpers .plugin-tasks-list-item .tcc-helper-line a { color: var(--tcc-part-helpers); }
+body.tcc-color-checklist .plugin-tasks-list-item .tcc-progress-line,
+body.tcc-color-checklist .plugin-tasks-list-item .tcc-progress-line a { color: var(--tcc-part-checklist); }
+body.tcc-color-prio .plugin-tasks-list-item span.task-priority,
+body.tcc-color-prio .plugin-tasks-list-item span.task-priority a { color: var(--tcc-part-prio); }
+body.tcc-color-due .plugin-tasks-list-item span.task-due,
+body.tcc-color-due .plugin-tasks-list-item span.task-due a { color: var(--tcc-part-due); }
+body.tcc-color-scheduled .plugin-tasks-list-item span.task-scheduled,
+body.tcc-color-scheduled .plugin-tasks-list-item span.task-scheduled a { color: var(--tcc-part-scheduled); }
+body.tcc-color-start .plugin-tasks-list-item span.task-start,
+body.tcc-color-start .plugin-tasks-list-item span.task-start a { color: var(--tcc-part-start); }
+body.tcc-color-created .plugin-tasks-list-item span.task-created,
+body.tcc-color-created .plugin-tasks-list-item span.task-created a { color: var(--tcc-part-created); }
+body.tcc-color-done .plugin-tasks-list-item span.task-done,
+body.tcc-color-done .plugin-tasks-list-item span.task-done a { color: var(--tcc-part-done); }
+body.tcc-color-cancelled .plugin-tasks-list-item span.task-cancelled,
+body.tcc-color-cancelled .plugin-tasks-list-item span.task-cancelled a { color: var(--tcc-part-cancelled); }
+body.tcc-color-recurring .plugin-tasks-list-item span.task-recurring,
+body.tcc-color-recurring .plugin-tasks-list-item span.task-recurring a { color: var(--tcc-part-recurring); }
+body.tcc-color-source .plugin-tasks-list-item .task-extras .tasks-backlink,
+body.tcc-color-source .plugin-tasks-list-item .task-extras .tasks-backlink a { color: var(--tcc-part-source); }
+body.tcc-color-history .plugin-tasks-list-item ul.tcc-history,
+body.tcc-color-history .plugin-tasks-list-item ul.tcc-history a { color: var(--tcc-part-history); }
+
+/* Settings: the parts of a card as a table */
+.tcc-parts { display: grid; gap: 2px; margin-top: 8px; }
+.tcc-parts-row { display: grid; grid-template-columns: minmax(140px, 1.4fr) 80px minmax(110px, 1fr) 110px; align-items: center; gap: 8px; min-height: 36px; padding: 2px 6px; border-radius: var(--radius-s); }
+.tcc-parts-row:not(.is-head):hover { background-color: var(--background-modifier-hover); }
+.tcc-parts-row.is-head { color: var(--text-muted); font-size: var(--font-ui-smaller); font-weight: var(--font-semibold); }
+.tcc-parts-name { color: var(--text-normal); }
+.tcc-parts-none { color: var(--text-faint); }
+.tcc-parts-color { display: flex; align-items: center; gap: 4px; }
+.tcc-parts-color input[type="color"] { width: 34px; height: 24px; padding: 0; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-s); background: none; cursor: pointer; }
+.tcc-parts-color.is-unset input[type="color"] { opacity: 0.35; }
+.tcc-parts-color.is-unset .tcc-parts-reset { visibility: hidden; }
+
+/* Settings: setup assistant */
+.tcc-setup-lead { margin-bottom: 6px; color: var(--text-muted); }
+.tcc-setup-steps { margin: 0; padding-inline-start: 1.4em; }
+.tcc-setup-step { margin: 0 0 10px; }
+.tcc-setup-text { color: var(--text-normal); }
+.tcc-setup-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.tcc-setup-btn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-ui-small); }
+.tcc-setup-btn-icon { display: inline-flex; color: var(--interactive-accent); }
+.tcc-setup-btn-icon svg { width: 14px; height: 14px; }
+.tcc-setup-status { margin-top: 6px; display: grid; gap: 2px; }
+.tcc-setup-scope { display: grid; grid-template-columns: 18px minmax(180px, 1fr) auto; gap: 6px; align-items: baseline; color: var(--text-muted); }
+.tcc-setup-scope .tcc-setup-mark { color: var(--color-red); font-weight: var(--font-bold); }
+.tcc-setup-scope.is-ok .tcc-setup-mark { color: var(--color-green); }
+.tcc-setup-scope.is-ok .tcc-setup-feature { color: var(--text-normal); }
+.tcc-setup-need { color: var(--text-faint); font-size: var(--font-ui-smaller); font-family: var(--font-monospace); }
+.tcc-setup-order { margin: 0; padding-inline-start: 1.4em; }
+.tcc-setup-order li { margin-bottom: 3px; }
+

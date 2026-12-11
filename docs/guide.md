@@ -76,6 +76,7 @@ All markers and words can be changed in the [settings](#23-settings). The parts 
    - **How a project note names its tag**: a property (default `tasks_tag: project/acme`) or a line in the note, for example ``Tag for tasks: `#project/acme` ``, if you set the *Tag line marker* to `Tag for tasks`.
 3. Decide whether a task has **one owner and contributors** or **several owners** (setting *Owners*, see [owner and contributors](#6-owner-and-contributors)).
 4. Open the view with its ribbon icon or the command **Open Tasks Command Center**.
+5. Connect your tools when you need them, in the order shown under **Settings → Integrations → Set up in this order**: Microsoft (To Do, Outlook calendar, mails) first, then Excel, Microsoft Lists and Google Calendar. Each page has a step-by-step assistant whose buttons open the right page and copy what you need (see [Microsoft To Do](#20-microsoft-to-do) and [Google Calendar](#google-calendar)). Jira, Azure DevOps and GitHub need no setup: put a [link](#16-links-to-other-tools) into a task.
 
 ### The start page of the settings
 
@@ -255,7 +256,9 @@ The time you tracked: this week, this month, the last 30 days or all; per day, p
 
 ![A task card with owner, contributors and history](images/card.jpg)
 
-Every task shown by a query, a dashboard or the view is a card: the checkbox and the bold title in the first line, then one line each for the deadline text, the link, the reminder, the owner, the contributors, the checklist, the dependencies, priority, dates, the source and the history. Left of each part stands an icon or a word (setting *Icons or text*, per part); overdue dates are red.
+Every task shown by a query, a dashboard or the view is a card: the checkbox and the bold title in the first line, then one line each for the deadline text, the link, the reminder, the owner, the contributors, the checklist, the dependencies, priority, dates, the source and the history. Left of each part stands an icon or a word; overdue dates are red. Under **Settings → View and cards → Parts of a card** you decide per part whether the card shows it, whether an icon or a word stands before it, and which color it has (✕ goes back to the color of your theme).
+
+![Parts of a card: show, icon or word, color](images/settings-parts.jpg)
 
 | On the card | Click it to … |
 | --- | --- |
@@ -578,15 +581,18 @@ Your own open tasks appear in Microsoft To Do, one list per project. Completed, 
 
 ### Set up the Microsoft sign-in
 
-![To Do settings with the setup guide](images/settings-todo.jpg)
+![The setup assistant for Microsoft](images/settings-todo.jpg)
 
-Microsoft requires an app registration in your organization, once, about five minutes. The settings tab walks you through it:
+Microsoft requires an app registration in your organization, once, about five minutes. The page **Settings → Microsoft To Do and Outlook** starts with an assistant; its buttons open the right page in Microsoft Entra and copy what you need:
 
-1. [Entra admin center](https://entra.microsoft.com) → *App registrations* → *New registration*. Name: Tasks Command Center; account type: your organization only (work account) or personal Microsoft accounts; no redirect URI.
-2. *Authentication* → turn on **Allow public client flows** and save.
-3. *API permissions* → *Add a permission* → *Microsoft Graph* → *Delegated*: **Tasks.ReadWrite** (User.Read is already there). Optional: **Calendars.ReadWrite** (calendar and Outlook events), **Mail.ReadWrite** (mail to task, follow-up and report drafts), **Sites.ReadWrite.All** and **Sites.Manage.All** (Microsoft Lists). Grant admin consent if your organization requires it.
-4. Copy the **Application (client) ID** and the **Directory (tenant) ID** into the two fields in the settings.
-5. Click **Sign in**, enter the code on the Microsoft page, then choose a To Do list for each project.
+1. **New registration** opens the registration in the [Entra admin center](https://entra.microsoft.com); **Copy the name** copies *Tasks Command Center*. Account type: your organization only (work account) or personal Microsoft accounts; no redirect URI.
+2. Copy the **Application (client) ID** and the **Directory (tenant) ID** of the overview into the two fields below the assistant. From then on **Open the app** and the other buttons open your app directly.
+3. **Open authentication** → turn on **Allow public client flows** and save.
+4. **Open API permissions** → *Add a permission* → *Microsoft Graph* → *Delegated*. **Copy the permissions** copies all of them: **Tasks.ReadWrite** (To Do), **Calendars.ReadWrite** (calendar and Outlook events), **Mail.ReadWrite** (mail to task, follow-up and report drafts), **Sites.ReadWrite.All** and **Sites.Manage.All** (Microsoft Lists). Add the ones you need, then *Grant admin consent* if your organization requires it.
+5. **Sign in**: the plugin copies the code and opens the Microsoft page; paste the code and confirm. After adding permissions later, use **Sign in again**.
+6. **Check permissions** shows per feature whether it is ready (✓) or which permission is missing (✗).
+
+Then choose a To Do list for each project.
 
 ### How the sync works
 
@@ -609,13 +615,15 @@ Right-click a task → **Create Outlook event …**: subject, date, all day or t
 
 Right-click a task → **Create Google Calendar event …**: the same dialog, with Google Meet instead of a Teams meeting. History line `📆 Google: …`. Once signed in, your Google events appear in the calendar too, and time blocks go to Google when Outlook is not connected.
 
-**Setup (once, about five minutes, desktop)**:
+**Setup (once, about five minutes, desktop)**: the page **Settings → Google Calendar** starts with an assistant whose buttons open each page of the Google Cloud console.
 
-1. [Google Cloud console](https://console.cloud.google.com/apis/credentials): create or pick a project, enable the **Google Calendar API**.
-2. OAuth consent screen: user type *Internal* (Google Workspace) or *External*; for External add yourself as test user.
-3. Credentials → OAuth client ID → application type **Desktop app**.
-4. Copy client ID and client secret into *Settings → Google Calendar*.
-5. Click **Sign in**: your browser opens, you confirm, and Google sends the answer to a short-lived address on your own computer. Then choose the calendar.
+![The setup assistant for Google](images/settings-google.jpg)
+
+1. **Create project**, for example *Tasks Command Center* (**Copy the name**).
+2. **Open Calendar API** and enable the **Google Calendar API** in this project.
+3. **Open consent screen**: user type *Internal* (Google Workspace) or *External*, app name, your mail. Publish the app (*In production*); while it is in *Testing*, Google ends the sign-in after seven days. At the sign-in Google then warns about an unverified app: continue via *Advanced*.
+4. **Create OAuth client** of the type **Desktop app** and copy client ID and client secret.
+5. Paste both into the fields below the assistant and click **Sign in**: your browser opens, you confirm, and Google sends the answer to a short-lived address on your own computer. Then choose the calendar. Google Meet works without more setup.
 
 The sign-in is kept in Obsidian’s secret storage on your device.
 
@@ -633,7 +641,7 @@ The **Report** button in the view or the command *Status report*: choose a proje
 
 ![The settings as pages](images/settings-pages.jpg)
 
-Below the start page the settings are grouped into pages. **People and projects** holds the groups People and owners and Projects. **View and cards** holds Dashboard and Appearance. **History** and **Planning, reminders and review** are pages of their own. **Time, capture and exports** holds Time tracking and quick capture and Exports and reports. Under **Integrations** each tool has a page with its state: **Microsoft To Do and Outlook**, **Excel**, **Microsoft Lists** and **Google Calendar**. The search of the Obsidian settings still finds every setting inside the pages.
+Below the start page the settings are grouped into pages. **People and projects** holds the groups People and owners and Projects. **View and cards** holds Dashboard and Appearance. **History** and **Planning, reminders and review** are pages of their own. **Time, capture and exports** holds Time tracking and quick capture and Exports and reports. Under **Integrations** the list **Set up in this order** says what to connect first and what each step opens; then each tool has a page with its state: **Microsoft To Do and Outlook**, **Excel**, **Microsoft Lists** and **Google Calendar**. Microsoft and Google start with a step-by-step assistant with buttons. The search of the Obsidian settings still finds every setting inside the pages.
 
 Your settings live in `data.json` in the folder of the plugin. At every save the plugin keeps a copy, `data.backup.json`. If `data.json` is ever empty or broken, for example after a cloud sync, the plugin takes the copy at the next start and tells you so.
 
@@ -672,7 +680,7 @@ Your settings live in `data.json` in the folder of the plugin. At every save the
 | | Date format, short date format, time format | Moment.js formats for the history. |
 | | Word for informal deadlines | For example *by* in `*(by end of May)*`. |
 | Appearance | Card layout | Every part of a task on its own line, buttons at the top right. |
-| | Icons or text | Per part of the card: an icon or a word on the left. |
+| | Parts of a card | Per part of the card: show or hide it, an icon or a word on the left, and a color of its own (✕: the color of the theme). |
 | | Status styles | In progress as a half-filled box, cancelled grey and struck through. |
 | | Hide project tags | In rendered tasks. |
 | | Task count as badge | The number of tasks at the top right of a block. |
@@ -704,7 +712,8 @@ Your settings live in `data.json` in the folder of the plugin. At every save the
 | | Number prefix marker, number counter file | See *Numbers* above. |
 | | Protect what the team should not change | Sheet protection without password; on by default. |
 | | One row per project | Path, logo, write now, take over now. |
-| Microsoft To Do | Setup | The steps above. |
+| Integrations | Set up in this order | Which tool to connect first and what each one brings. |
+| Microsoft To Do | Set up step by step | The assistant above: buttons to Entra, permissions to copy, sign-in, check of the permissions. |
 | | Application (client) ID, tenant | From your app registration. |
 | | Account | Sign in or out on this device. |
 | | Dry run | Show the plan only. |
@@ -712,7 +721,7 @@ Your settings live in `data.json` in the folder of the plugin. At every save the
 | | Check To Do every … minutes | Default 5. |
 | | Label of changes from To Do | Default `☑️ To Do`. |
 | | One row per project | The To Do list of the project. |
-| Google Calendar | Setup, client ID, client secret | From your Google OAuth client (Desktop app). |
+| Google Calendar | Set up step by step, client ID, client secret | The assistant with buttons to the Google Cloud console; client ID and secret of your OAuth client (Desktop app). |
 | | Account, calendar | Sign in or out; the calendar for new events. |
 | | Label of Google events | Default `📆 Google`. |
 | Microsoft Lists | Check the lists every … minutes | Default 5. |

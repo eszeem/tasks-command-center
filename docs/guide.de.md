@@ -76,6 +76,7 @@ Alle Zeichen und Wörter lassen sich in den [Einstellungen](#23-einstellungen) �
    - **Wie eine Projektnotiz ihr Tag nennt**: über eine Eigenschaft (Standard `tasks_tag: project/acme`) oder eine Zeile in der Notiz, zum Beispiel ``Tag für Aufgaben: `#project/acme` ``, wenn du das *Kennzeichen der Tag-Zeile* auf `Tag für Aufgaben` setzt.
 3. Entscheiden, ob eine Aufgabe **eine verantwortliche Person mit Zuarbeit** oder **mehrere Verantwortliche** hat (Einstellung *Verantwortliche*, siehe [Verantwortlich und Zuarbeit](#6-verantwortlich-und-zuarbeit)).
 4. Die Ansicht über ihr Symbol in der Seitenleiste oder den Befehl **Tasks Command Center öffnen** öffnen.
+5. Deine Werkzeuge verbinden, wenn du sie brauchst, in der Reihenfolge unter **Einstellungen → Integrationen → In dieser Reihenfolge einrichten**: zuerst Microsoft (To Do, Outlook-Kalender, Mails), dann Excel, Microsoft Lists und Google Kalender. Jede Seite hat einen Assistenten Schritt für Schritt, dessen Knöpfe die richtige Seite öffnen und kopieren, was du brauchst (siehe [Microsoft To Do](#20-microsoft-to-do) und [Google Kalender](#google-kalender)). Jira, Azure DevOps und GitHub brauchen keine Einrichtung: einen [Link](#16-links-zu-anderen-tools) in die Aufgabe setzen.
 
 ### Die Startseite der Einstellungen
 
@@ -255,7 +256,9 @@ Die erfasste Zeit: diese Woche, dieser Monat, die letzten 30 Tage oder alles; je
 
 ![Eine Aufgabenkarte mit Verantwortlich, Zuarbeit und Verlauf](images/card.jpg)
 
-Jede Aufgabe, die eine Abfrage, ein Dashboard oder die Ansicht zeigt, ist eine Karte: Checkbox und fetter Titel in der ersten Zeile, dann je eine Zeile für die Frist als Text, den Link, die Erinnerung, die verantwortliche Person, die Zuarbeit, die Checkliste, die Abhängigkeiten, Priorität, Daten, die Quelle und den Verlauf. Links vor jedem Teil steht ein Icon oder ein Wort (Einstellung *Icons oder Text*, je Teil); überfällige Daten sind rot.
+Jede Aufgabe, die eine Abfrage, ein Dashboard oder die Ansicht zeigt, ist eine Karte: Checkbox und fetter Titel in der ersten Zeile, dann je eine Zeile für die Frist als Text, den Link, die Erinnerung, die verantwortliche Person, die Zuarbeit, die Checkliste, die Abhängigkeiten, Priorität, Daten, die Quelle und den Verlauf. Links vor jedem Teil steht ein Icon oder ein Wort; überfällige Daten sind rot. Unter **Einstellungen → Ansicht und Karten → Teile der Karte** legst du je Teil fest, ob die Karte ihn zeigt, ob ein Icon oder ein Wort davor steht und welche Farbe er hat (✕ nimmt wieder die Farbe deines Designs).
+
+![Teile der Karte: anzeigen, Icon oder Wort, Farbe](images/settings-parts.jpg)
 
 | Auf der Karte | Ein Klick … |
 | --- | --- |
@@ -578,15 +581,18 @@ Deine eigenen offenen Aufgaben erscheinen in Microsoft To Do, eine Liste je Proj
 
 ### Die Anmeldung bei Microsoft einrichten
 
-![To-Do-Einstellungen mit der Einrichtungsanleitung](images/settings-todo.jpg)
+![Der Einrichtungsassistent für Microsoft](images/settings-todo.jpg)
 
-Microsoft verlangt einmalig eine App-Registrierung in deiner Organisation, etwa fünf Minuten. Die Einstellungen führen dich hindurch:
+Microsoft verlangt einmalig eine App-Registrierung in deiner Organisation, etwa fünf Minuten. Die Seite **Einstellungen → Microsoft To Do und Outlook** beginnt mit einem Assistenten; seine Knöpfe öffnen die richtige Seite in Microsoft Entra und kopieren, was du brauchst:
 
-1. [Entra Admin Center](https://entra.microsoft.com) → *App-Registrierungen* → *Neue Registrierung*. Name: Tasks Command Center; Kontotyp: nur deine Organisation (Arbeitskonto) oder persönliche Microsoft-Konten; keine Umleitungs-URI.
-2. *Authentifizierung* → **Öffentliche Clientflows zulassen** einschalten und speichern.
-3. *API-Berechtigungen* → *Berechtigung hinzufügen* → *Microsoft Graph* → *Delegiert*: **Tasks.ReadWrite** (User.Read ist schon da). Optional: **Calendars.ReadWrite** (Kalender und Outlook-Termine), **Mail.ReadWrite** (Mail zur Aufgabe, Nachfassen und Berichtsentwürfe), **Sites.ReadWrite.All** und **Sites.Manage.All** (Microsoft Lists). Administratorzustimmung erteilen, wenn deine Organisation sie verlangt.
-4. Die **Anwendungs-ID (Client-ID)** und die **Verzeichnis-ID (Mandant)** in die beiden Felder der Einstellungen kopieren.
-5. **Anmelden** klicken, den Code auf der Seite von Microsoft eingeben, dann für jedes Projekt eine To-Do-Liste wählen.
+1. **Neue Registrierung** öffnet die Registrierung im [Entra Admin Center](https://entra.microsoft.com); **Name kopieren** kopiert *Tasks Command Center*. Kontotyp: nur deine Organisation (Arbeitskonto) oder persönliche Microsoft-Konten; keine Umleitungs-URI.
+2. Die **Anwendungs-ID (Client)** und die **Verzeichnis-ID (Mandant)** aus der Übersicht in die beiden Felder unter dem Assistenten kopieren. Ab dann öffnen **App öffnen** und die anderen Knöpfe direkt deine App.
+3. **Authentifizierung öffnen** → **Öffentliche Clientflows zulassen** einschalten und speichern.
+4. **API-Berechtigungen öffnen** → *Berechtigung hinzufügen* → *Microsoft Graph* → *Delegiert*. **Rechte kopieren** kopiert alle: **Tasks.ReadWrite** (To Do), **Calendars.ReadWrite** (Kalender und Outlook-Termine), **Mail.ReadWrite** (Mail zur Aufgabe, Nachfassen und Berichtsentwürfe), **Sites.ReadWrite.All** und **Sites.Manage.All** (Microsoft Lists). Die nötigen hinzufügen, dann *Administratorzustimmung erteilen*, wenn deine Organisation sie verlangt.
+5. **Anmelden**: Das Plugin kopiert den Code und öffnet die Seite von Microsoft; Code einfügen und bestätigen. Kommen später Rechte dazu, **Neu anmelden**.
+6. **Rechte prüfen** zeigt je Funktion, ob sie bereit ist (✓) oder welches Recht fehlt (✗).
+
+Danach für jedes Projekt eine To-Do-Liste wählen.
 
 ### So funktioniert der Abgleich
 
@@ -609,13 +615,15 @@ Rechtsklick auf eine Aufgabe → **Als Outlook-Termin anlegen …**: Betreff, Da
 
 Rechtsklick auf eine Aufgabe → **Als Google-Termin anlegen …**: derselbe Dialog, mit Google Meet statt einer Teams-Besprechung. Verlaufszeile `📆 Google: …`. Bist du angemeldet, stehen auch deine Google-Termine im Kalender, und Zeitblöcke gehen zu Google, wenn Outlook nicht verbunden ist.
 
-**Einrichten (einmalig, etwa fünf Minuten, Desktop)**:
+**Einrichten (einmalig, etwa fünf Minuten, Desktop)**: Die Seite **Einstellungen → Google Kalender** beginnt mit einem Assistenten, dessen Knöpfe jede Seite der Google Cloud Console öffnen.
 
-1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials): ein Projekt anlegen oder wählen, die **Google Calendar API** aktivieren.
-2. OAuth-Zustimmungsbildschirm: Nutzertyp *Intern* (Google Workspace) oder *Extern*; bei Extern dich selbst als Testnutzer eintragen.
-3. Anmeldedaten → OAuth-Client-ID → Anwendungstyp **Desktop-App**.
-4. Client-ID und Clientschlüssel in *Einstellungen → Google Kalender* kopieren.
-5. **Anmelden** klicken: Dein Browser öffnet sich, du bestätigst, und Google schickt die Antwort an eine kurzlebige Adresse auf deinem eigenen Rechner. Dann den Kalender wählen.
+![Der Einrichtungsassistent für Google](images/settings-google.jpg)
+
+1. **Projekt anlegen**, zum Beispiel *Tasks Command Center* (**Name kopieren**).
+2. **Calendar API öffnen** und in diesem Projekt die **Google Calendar API** aktivieren.
+3. **Zustimmungsbildschirm öffnen**: Nutzertyp *Intern* (Google Workspace) oder *Extern*, App-Name, deine Mail. Die App veröffentlichen (*In Produktion*); solange sie im *Test* steht, beendet Google die Anmeldung nach sieben Tagen. Bei der Anmeldung warnt Google dann vor einer nicht überprüften App: über *Erweitert* fortfahren.
+4. **OAuth-Client anlegen** vom Typ **Desktop-App** und Client-ID und Clientschlüssel kopieren.
+5. Beides in die Felder unter dem Assistenten eintragen und **Anmelden** klicken: Dein Browser öffnet sich, du bestätigst, und Google schickt die Antwort an eine kurzlebige Adresse auf deinem eigenen Rechner. Dann den Kalender wählen. Google Meet geht ohne weitere Einrichtung.
 
 Die Anmeldung liegt im geschützten Speicher von Obsidian auf deinem Gerät.
 
@@ -633,7 +641,7 @@ Der Knopf **Bericht** in der Ansicht oder der Befehl *Statusbericht*: ein Projek
 
 ![Die Einstellungen als Seiten](images/settings-pages.jpg)
 
-Unter der Startseite sind die Einstellungen in Seiten gegliedert. **Personen und Projekte** enthält die Gruppen Personen und Verantwortliche sowie Projekte. **Ansicht und Karten** enthält Dashboard und Darstellung. **Verlauf** und **Planen, Erinnern und Rückblick** sind eigene Seiten. **Zeit, Erfassung und Exporte** enthält Zeiterfassung und Schnellerfassung sowie Exporte und Berichte. Unter **Integrationen** hat jedes Werkzeug eine Seite mit seinem Status: **Microsoft To Do und Outlook**, **Excel**, **Microsoft Lists** und **Google Kalender**. Die Suche der Obsidian-Einstellungen findet weiterhin jede Einstellung in den Seiten.
+Unter der Startseite sind die Einstellungen in Seiten gegliedert. **Personen und Projekte** enthält die Gruppen Personen und Verantwortliche sowie Projekte. **Ansicht und Karten** enthält Dashboard und Darstellung. **Verlauf** und **Planen, Erinnern und Rückblick** sind eigene Seiten. **Zeit, Erfassung und Exporte** enthält Zeiterfassung und Schnellerfassung sowie Exporte und Berichte. Unter **Integrationen** sagt die Liste **In dieser Reihenfolge einrichten**, was du zuerst verbindest und was jeder Schritt bringt; danach hat jedes Werkzeug eine Seite mit seinem Status: **Microsoft To Do und Outlook**, **Excel**, **Microsoft Lists** und **Google Kalender**. Microsoft und Google beginnen mit einem Assistenten Schritt für Schritt mit Knöpfen. Die Suche der Obsidian-Einstellungen findet weiterhin jede Einstellung in den Seiten.
 
 Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speichern legt das Plugin eine Kopie an, `data.backup.json`. Ist `data.json` einmal leer oder beschädigt, etwa nach einem Cloud-Abgleich, nimmt das Plugin beim nächsten Start die Kopie und sagt dir Bescheid.
 
@@ -672,7 +680,7 @@ Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speic
 | | Datumsformat, kurzes Datumsformat, Uhrzeitformat | Moment.js-Formate für den Verlauf. |
 | | Wort für ungefähre Fristen | Zum Beispiel *bis* in `*(bis Ende Mai)*`. |
 | Darstellung | Kartenansicht | Jeder Teil einer Aufgabe auf eigener Zeile, Knöpfe oben rechts. |
-| | Icons oder Text | Je Teil der Karte: links ein Icon oder ein Wort. |
+| | Teile der Karte | Je Teil der Karte: anzeigen oder ausblenden, links ein Icon oder ein Wort, eine eigene Farbe (✕: die Farbe des Designs). |
 | | Status-Darstellung | In Bearbeitung als halb gefülltes Kästchen, Verworfen grau und durchgestrichen. |
 | | Projekt-Tags ausblenden | In angezeigten Aufgaben. |
 | | Anzahl als Plakette | Die Zahl der Aufgaben oben rechts an einem Block. |
@@ -704,7 +712,8 @@ Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speic
 | | Kennzeichen des Nummernkürzels, Datei mit dem Nummernzähler | Siehe *Nummern* oben. |
 | | Schützen, was das Team nicht ändern soll | Blattschutz ohne Passwort; standardmäßig an. |
 | | Eine Zeile je Projekt | Pfad, Logo, jetzt schreiben, jetzt übernehmen. |
-| Microsoft To Do | Einrichtung | Die Schritte oben. |
+| Integrationen | In dieser Reihenfolge einrichten | Welches Werkzeug du zuerst verbindest und was jedes bringt. |
+| Microsoft To Do | Schritt für Schritt einrichten | Der Assistent oben: Knöpfe zu Entra, Rechte zum Kopieren, Anmeldung, Prüfung der Rechte. |
 | | Anwendungs-ID (Client-ID), Mandant | Aus deiner App-Registrierung. |
 | | Konto | An- oder Abmelden auf diesem Gerät. |
 | | Trockenlauf | Nur den Plan zeigen. |
@@ -712,7 +721,7 @@ Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speic
 | | To Do prüfen alle … Minuten | Standard 5. |
 | | Kennung von Änderungen aus To Do | Standard `☑️ To Do`. |
 | | Eine Zeile je Projekt | Die To-Do-Liste des Projekts. |
-| Google Kalender | Einrichtung, Client-ID, Clientschlüssel | Aus deinem Google-OAuth-Client (Desktop-App). |
+| Google Kalender | Schritt für Schritt einrichten, Client-ID, Clientschlüssel | Der Assistent mit Knöpfen zur Google Cloud Console; Client-ID und Schlüssel deines OAuth-Clients (Desktop-App). |
 | | Konto, Kalender | An- oder Abmelden; der Kalender für neue Termine. |
 | | Kennung von Google-Terminen | Standard `📆 Google`. |
 | Microsoft Lists | Listen alle … Minuten abgleichen | Standard 5. |

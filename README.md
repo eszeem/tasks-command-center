@@ -144,7 +144,7 @@ Desktop and mobile, English and German.
 1. Install [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) (8.7 or later) and Tasks Command Center, and enable both.
 2. Open **Settings → Tasks Command Center** and fill in the few settings that depend on your vault: your person note, the people folder, the project tag prefix and how project notes are found.
 3. Open the view with the ribbon icon or the command **Open Tasks Command Center**.
-4. Optional: sign in to Microsoft (To Do, Outlook, mails, Lists) or Google, and give a project an Excel file. The [guide](https://github.com/eszeem/tasks-command-center/blob/main/docs/guide.md) walks you through each of them.
+4. Optional: connect Microsoft (To Do, Outlook, mails, Lists), Google or an Excel file per project. The settings show the order, and an assistant with buttons opens the right page and copies what you need. The [guide](https://github.com/eszeem/tasks-command-center/blob/main/docs/guide.md) explains each step.
 
 ## 📦 Installation
 
