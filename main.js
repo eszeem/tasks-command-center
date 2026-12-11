@@ -641,6 +641,7 @@ const I18N = {
     'todo.mass.title': "Complete in To Do?",
     'todo.mass.text': "{n} tasks no longer belong to you or are missing in the vault, for example after a changed setting: {names}. Complete them in Microsoft To Do? Cancel leaves them open in To Do and stops syncing them; once they belong to you again they are linked again.",
     'todo.mass.ok': "Complete",
+    'notice.settingsRestored': "Tasks Command Center: the settings file was empty or broken. Your settings were restored from the copy of the last save.",
     'pl.f.text': "Search text …",
     'pl.f.textTip': "Tasks whose text contains this: number, words or names, in every tab. Enter applies at once, Esc clears.",
     'todo.sent': "Task is now synced with To Do.",
@@ -1675,6 +1676,7 @@ const I18N = {
     'todo.mass.title': "In To Do abschließen?",
     'todo.mass.text': "{n} Aufgaben gehören nicht mehr zu dir oder fehlen im Vault, etwa nach einer geänderten Einstellung: {names}. In Microsoft To Do abschließen? „Abbrechen“ lässt sie in To Do offen und gleicht sie nicht mehr ab; gehören sie wieder zu dir, werden sie wieder verknüpft.",
     'todo.mass.ok': "Abschließen",
+    'notice.settingsRestored': "Tasks Command Center: Die Einstellungsdatei war leer oder beschädigt. Deine Einstellungen wurden aus der Sicherung vom letzten Speichern wiederhergestellt.",
     'pl.f.text': "Text suchen …",
     'pl.f.textTip': "Aufgaben, deren Text das enthält: Nummer, Wörter oder Namen, in jedem Reiter. Enter wendet sofort an, Esc leert das Feld.",
     'todo.sent': "Die Aufgabe wird jetzt mit To Do abgeglichen.",
@@ -12595,26 +12597,41 @@ class TasksCommandCenter extends obsidian.Plugin {
 
   async loadSettings() {
     let data = await this.loadData();
-    // A settings file that exists but cannot be read (for example while OneDrive or iCloud replaces it) must not be
-    // overwritten with the defaults: read it again a few times; if that fails, nothing is saved until the next start.
+    // A settings file that exists but cannot be read (for example while OneDrive or iCloud replaces it, or emptied by a
+    // crash while writing) must not be overwritten with the defaults: read it again a few times, then take the copy
+    // kept at the last save; without a copy nothing is saved until the next start.
     this.settingsUnreadable = false;
+    this.restoredSettings = false;
     const path = this.manifest.dir + '/data.json';
+    const backup = this.manifest.dir + '/data.backup.json';
     const adapter = this.app.vault.adapter;
+    const readJson = async (p) => {
+      try {
+        const raw = await adapter.read(p);
+        return raw.trim() ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    };
     for (let i = 0; !data && i < 6 && (await adapter.exists(path)); i++) {
       if (i) await pause(500);
-      try {
-        const raw = await adapter.read(path);
-        data = raw.trim() ? JSON.parse(raw) : {};
-      } catch {
-        data = null;
-      }
+      data = await readJson(path);
     }
     if (!data && (await adapter.exists(path))) {
-      this.settingsUnreadable = true;
-      console.error('[Tasks Command Center] settings file could not be read: ' + path);
-      new Notice(t('notice.settingsUnreadable'), 0);
+      const copy = (await adapter.exists(backup)) ? await readJson(backup) : null;
+      if (copy) {
+        data = copy;
+        this.restoredSettings = true;
+        console.warn('[Tasks Command Center] settings file empty or broken, restored from ' + backup);
+        new Notice(t('notice.settingsRestored'), 15000);
+      } else {
+        this.settingsUnreadable = true;
+        console.error('[Tasks Command Center] settings file could not be read: ' + path);
+        new Notice(t('notice.settingsUnreadable'), 0);
+      }
     }
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+    if (this.restoredSettings) await this.saveData(this.settings);
     this.settings.excel = { ...(this.settings.excel || {}) };
     this.settings.todoLists = { ...(this.settings.todoLists || {}) };
     this.settings.lists = { ...(this.settings.lists || {}) };
@@ -12626,6 +12643,12 @@ class TasksCommandCenter extends obsidian.Plugin {
   async saveSettings() {
     if (this.settingsUnreadable) return;
     await this.saveData(this.settings);
+    // A copy for the next start, in case the settings file gets emptied (cloud sync, a crash while writing).
+    try {
+      await this.app.vault.adapter.write(this.manifest.dir + '/data.backup.json', JSON.stringify(this.settings, null, 2));
+    } catch (e) {
+      console.warn('[Tasks Command Center] copy of the settings', e);
+    }
     compile(this.settings);
     this.projectCache = null;
     this.settingsVersion++;
