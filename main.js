@@ -133,6 +133,8 @@ const DEFAULT_SETTINGS = {
   ownerMode: 'several',
   helperMarker: '👥',
   lastCalZoom: 'day',
+  historyAuthor: true,
+  authorName: '',
 };
 
 // Fields of a card that show an icon (default) or a text label in front of them.
@@ -635,6 +637,12 @@ const I18N = {
     'todo.act.pull': "Take over into the note",
     'todo.act.conflict': "Conflict, nothing changed",
     'todo.act.forget': "Deleted in To Do, link removed",
+    'todo.act.release': "No longer synced, stays open in To Do",
+    'todo.mass.title': "Complete in To Do?",
+    'todo.mass.text': "{n} tasks no longer belong to you or are missing in the vault, for example after a changed setting: {names}. Complete them in Microsoft To Do? Cancel leaves them open in To Do and stops syncing them; once they belong to you again they are linked again.",
+    'todo.mass.ok': "Complete",
+    'pl.f.text': "Search text …",
+    'pl.f.textTip': "Tasks whose text contains this: number, words or names, in every tab. Enter applies at once, Esc clears.",
     'todo.sent': "Task is now synced with To Do.",
     'todo.notMapped': "The project of this task has no To Do list.",
     'todo.noBlock': "The task needs a block ID (^abc) to be synced.",
@@ -766,7 +774,7 @@ const I18N = {
     'te.sheet.hours': "Hours",
     'te.sheet.entries': "Entries",
     'te.sheet.tasks': "Per task",
-    'x.info.protect': "Protected: No., ID, Created, Closed on and Source, and the sheets Overview, Metrics and Info (sheet protection without password). Everything you may change stays open, also the empty rows for new items.",
+    'x.info.protect': "Protected: No., Checklist, Waits for, Blocks, Created, Updated, Closed on, Source and ID, and the sheets Overview, Metrics and Info (sheet protection without password). Everything you may change stays open, also the empty rows for new items.",
     'set.excel.protect.name': "Protect what the team should not change",
     'set.excel.protect.desc': "Locks No., ID, Created, Closed on and Source and the sheets Overview, Metrics and Info (sheet protection without password). Status, owner, priority, dates, deadline, link, meeting, feedback and new rows stay open.",
     'set.h.google': "Google Calendar",
@@ -1139,6 +1147,39 @@ const I18N = {
     'head.todo': "To Do",
     'head.settings': "Settings",
     'head.open': "Open as tab",
+    'x.col.helpers': "Contributors",
+    'x.col.waits': "Waits for",
+    'x.col.blocks': "Blocks",
+    'x.col.checklist': "Checklist",
+    'x.col.updated': "Updated",
+    'dlg.owner': "Owner",
+    'dlg.owners': "Owners",
+    'dlg.me': "you ({name})",
+    'dlg.addPerson': "＋ Person …",
+    'dlg.deadline': "“{word} …” (text)",
+    'dlg.deadlinePh': "e.g. end of week 50",
+    'set.historyAuthor.name': "Name in history lines",
+    'set.historyAuthor.desc': "Comments, results and changes carry who made them: you in Obsidian and To Do, the person who saved the file last in Excel, the editor of the item in Microsoft Lists.",
+    'set.authorName.name': "Your name in the history",
+    'set.authorName.desc': "Empty: the first name of your person note.",
+    'set.intro.highlights': "Highlights",
+    'set.intro.all': "Everything at a glance",
+    'hl.list': "List with cards",
+    'hl.list.desc': "Every task as a card: owner and contributors, priority, dates, reminder, dependencies and the history below.",
+    'hl.calendar': "Calendar with Outlook",
+    'hl.calendar.desc': "Day, week, month and agenda with your events. Drag a task onto a time for a time block.",
+    'hl.timeline': "Timeline",
+    'hl.timeline.desc': "Bars from start to due date and arrows for what waits for what. Drag to move.",
+    'hl.projects': "Projects at a glance",
+    'hl.projects.desc': "A tile per project: open, overdue, done this week, progress, trend and a traffic light.",
+    'hl.people': "People and follow-up",
+    'hl.people.desc': "Workload per person and week. One click writes a follow-up mail as a draft.",
+    'hl.heatmap': "Heatmap",
+    'hl.heatmap.desc': "Due tasks per day against your capacity, from calm blue to overloaded red.",
+    'hl.dialog': "Everything in the dialog",
+    'hl.dialog.desc': "Owner, contributors, reminder and the actions of the quick menu right in the edit dialog of Tasks.",
+    'hl.excel': "Excel for the team",
+    'hl.excel.desc': "One file per project with charts. What the team changes comes back, with their name.",
   },
   de: {
     'cmd.changeProject': 'Projekt der Aufgabe wechseln',
@@ -1630,6 +1671,12 @@ const I18N = {
     'todo.act.pull': "In die Notiz übernehmen",
     'todo.act.conflict': "Konflikt, nichts geändert",
     'todo.act.forget': "In To Do gelöscht, Verknüpfung entfernt",
+    'todo.act.release': "Nicht mehr abgeglichen, bleibt in To Do offen",
+    'todo.mass.title': "In To Do abschließen?",
+    'todo.mass.text': "{n} Aufgaben gehören nicht mehr zu dir oder fehlen im Vault, etwa nach einer geänderten Einstellung: {names}. In Microsoft To Do abschließen? „Abbrechen“ lässt sie in To Do offen und gleicht sie nicht mehr ab; gehören sie wieder zu dir, werden sie wieder verknüpft.",
+    'todo.mass.ok': "Abschließen",
+    'pl.f.text': "Text suchen …",
+    'pl.f.textTip': "Aufgaben, deren Text das enthält: Nummer, Wörter oder Namen, in jedem Reiter. Enter wendet sofort an, Esc leert das Feld.",
     'todo.sent': "Die Aufgabe wird jetzt mit To Do abgeglichen.",
     'todo.notMapped': "Das Projekt dieser Aufgabe hat keine To-Do-Liste.",
     'todo.noBlock': "Die Aufgabe braucht eine Block-ID (^abc), um abgeglichen zu werden.",
@@ -1761,7 +1808,7 @@ const I18N = {
     'te.sheet.hours': "Stunden",
     'te.sheet.entries': "Einträge",
     'te.sheet.tasks': "Je Aufgabe",
-    'x.info.protect': "Geschützt: Nr., ID, Angelegt, Erledigt am und Quelle sowie die Blätter Übersicht, Kennzahlen und Info (Blattschutz ohne Passwort). Alles, was du ändern darfst, bleibt offen, auch die leeren Zeilen für neue Punkte.",
+    'x.info.protect': "Geschützt: Nr., Checkliste, Wartet auf, Blockiert, Angelegt, Zuletzt aktualisiert, Erledigt am, Quelle und ID sowie die Blätter Übersicht, Kennzahlen und Info (Blattschutz ohne Passwort). Alles, was du ändern darfst, bleibt offen, auch die leeren Zeilen für neue Punkte.",
     'set.excel.protect.name': "Schützen, was das Team nicht ändern soll",
     'set.excel.protect.desc': "Sperrt Nr., ID, Angelegt, Erledigt am und Quelle sowie die Blätter Übersicht, Kennzahlen und Info (Blattschutz ohne Passwort). Status, Verantwortlich, Priorität, Daten, Bis, Link, Termin, Rückmeldung und neue Zeilen bleiben offen.",
     'set.h.google': "Google Kalender",
@@ -2134,6 +2181,39 @@ const I18N = {
     'head.todo': "To Do",
     'head.settings': "Einstellungen",
     'head.open': "Als Tab",
+    'x.col.helpers': "Zuarbeit",
+    'x.col.waits': "Wartet auf",
+    'x.col.blocks': "Blockiert",
+    'x.col.checklist': "Checkliste",
+    'x.col.updated': "Zuletzt aktualisiert",
+    'dlg.owner': "Verantwortlich",
+    'dlg.owners': "Verantwortliche",
+    'dlg.me': "du ({name})",
+    'dlg.addPerson': "＋ Person …",
+    'dlg.deadline': "„{word} …“ (Text)",
+    'dlg.deadlinePh': "z. B. Ende KW 50",
+    'set.historyAuthor.name': "Namen im Verlauf",
+    'set.historyAuthor.desc': "Kommentare, Ergebnisse und Änderungen tragen, wer sie gemacht hat: du in Obsidian und To Do, in Excel die Person, die die Datei zuletzt gespeichert hat, in Microsoft Lists der Bearbeiter des Eintrags.",
+    'set.authorName.name': "Dein Name im Verlauf",
+    'set.authorName.desc': "Leer: der Vorname deiner Personennotiz.",
+    'set.intro.highlights': "Highlights",
+    'set.intro.all': "Alles auf einen Blick",
+    'hl.list': "Liste mit Karten",
+    'hl.list.desc': "Jede Aufgabe als Karte: Verantwortlich und Zuarbeit, Priorität, Daten, Erinnerung, Abhängigkeiten und darunter der Verlauf.",
+    'hl.calendar': "Kalender mit Outlook",
+    'hl.calendar.desc': "Tag, Woche, Monat und Agenda mit deinen Terminen. Aufgabe auf eine Uhrzeit ziehen für einen Zeitblock.",
+    'hl.timeline': "Zeitachse",
+    'hl.timeline.desc': "Balken vom Start bis zur Fälligkeit und Pfeile für Abhängigkeiten. Ziehen zum Verschieben.",
+    'hl.projects': "Projekte auf einen Blick",
+    'hl.projects.desc': "Eine Kachel je Projekt: offen, überfällig, diese Woche erledigt, Fortschritt, Trend und Ampel.",
+    'hl.people': "Personen und Nachfassen",
+    'hl.people.desc': "Arbeitslast je Person und Woche. Ein Klick schreibt eine Nachfass-Mail als Entwurf.",
+    'hl.heatmap': "Heatmap",
+    'hl.heatmap.desc': "Fällige Aufgaben je Tag gegen deine Kapazität, von ruhigem Blau bis überlastetem Rot.",
+    'hl.dialog': "Alles im Dialog",
+    'hl.dialog.desc': "Verantwortlich, Zuarbeit, Erinnerung und die Aktionen des Schnellmenüs direkt im Bearbeiten-Dialog von Tasks.",
+    'hl.excel': "Excel für das Team",
+    'hl.excel.desc': "Eine Datei je Projekt mit Diagrammen. Was das Team ändert, kommt zurück, mit Namen.",
   },
 };
 
@@ -2194,6 +2274,9 @@ const compile = (s) => {
   C.link = String(s.linkMarker ?? '').trim();
   C.reminder = String(s.reminderMarker ?? '').trim();
   C.helper = String(s.helperMarker ?? '').trim();
+  // Name in history lines: the setting, otherwise the first name of your person note.
+  C.historyAuthor = s.historyAuthor !== false;
+  C.author = String(s.authorName || '').trim() || (C.me ? C.me.split(' ')[0] : '');
   C.single = s.ownerMode === 'one';
   if (C.marker) {
     const m = escapeRegExp(C.marker);
@@ -2335,11 +2418,13 @@ const findTaskLine = (lines, task) => {
   return -1;
 };
 
-const noteText = (text, label, stamp) => {
+const noteText = (text, label, stamp, who) => {
   // "<" followed by "%" would start a Templater command; keep the two characters apart.
   const clean = String(text || '').replace(/\s*\n\s*/g, ' ').replace(/<\x25/g, '< %').trim();
   if (!clean) return null;
-  return stamp + (label ? ' ' + label : '') + ': ' + clean;
+  // Who made it: yourself unless another name is given ('' for none).
+  const l = withWho(label, who === undefined ? C.author : who);
+  return stamp + (l ? ' ' + l : '') + ': ' + clean;
 };
 
 const plainTitle = (desc) => {
@@ -2425,14 +2510,14 @@ const mineFilter = () => {
   const m = escapeRegExp(C.marker);
   const alts = ownerAlternatives();
   if (!alts.length) return 'description regex does not match /' + m + '/';
-  return '(description regex does not match /' + m + '/) OR (description regex matches /' + m + '[^#' + (C.helper || '') + ']*(' + alts.join('|') + ')/)';
+  return '(description regex does not match /' + m + '/) OR (description regex matches /' + m + (C.single ? '\\s*(' : '[^#' + (C.helper || '') + ']*(') + alts.join('|') + ')/)';
 };
 
 const othersFilter = () => {
   const m = escapeRegExp(C.marker);
   const alts = ownerAlternatives();
   if (!alts.length) return 'description regex matches /' + m + '/';
-  return '(description regex matches /' + m + '/) AND (description regex does not match /' + m + '[^#' + (C.helper || '') + ']*(' + alts.join('|') + ')/)';
+  return '(description regex matches /' + m + '/) AND (description regex does not match /' + m + (C.single ? '\\s*(' : '[^#' + (C.helper || '') + ']*(') + alts.join('|') + ')/)';
 };
 
 const otherTagsFilter = (tags) => {
@@ -2674,57 +2759,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
         searchable: false,
         render: (setting) => {
           setting.settingEl.addClass('tcc-intro');
-          setting.setName(t('set.intro.name')).setDesc(createFragment((f) => {
-            f.createDiv({ text: t('set.intro.desc') });
-            const grid = f.createDiv({ cls: 'tcc-intro-grid' });
-            const features = [['layout-dashboard', 'view'], ['filter', 'filters'], ['users', 'owners'], ['history', 'history'], ['timer', 'time'],
-              ['zap', 'quick'], ['link', 'links'], ['sheet', 'excel'], ['list-checks', 'todo'], ['calendar-plus', 'outlook'],
-              ['sun', 'today'], ['mail-plus', 'mail'], ['list-checks', 'review'], ['grid-2x2', 'plan'], ['git-merge', 'deps'], ['bell', 'reminders']];
-            for (const [icon, key] of features) {
-              const tile = grid.createDiv({ cls: 'tcc-intro-tile' });
-              setIcon(tile.createSpan({ cls: 'tcc-intro-icon' }), icon);
-              const box = tile.createDiv();
-              box.createDiv({ cls: 'tcc-intro-title', text: t('set.intro.f.' + key) });
-              box.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.f.' + key + '.desc') });
-            }
-            const actions = f.createDiv({ cls: 'tcc-intro-actions' });
-            actions.createEl('button', { cls: 'mod-cta', text: t('cmd.openView') }).addEventListener('click', () => void plugin.openView());
-            actions.createEl('a', { href: 'https://github.com/eszeem/tasks-command-center/blob/main/docs/guide.md', text: t('set.intro.guide') });
-            actions.createEl('a', { href: 'https://github.com/eszeem/tasks-command-center/releases', text: t('set.intro.news', { version: plugin.manifest.version }) });
-            // A thank-you with PayPal: link with the PayPal symbol, the QR code on request.
-            const pp = f.createDiv({ cls: 'tcc-intro-paypal' });
-            const link = pp.createEl('a', { cls: 'tcc-paypal-link', href: PAYPAL_URL });
-            link.createEl('img', { attr: { src: PAYPAL_LOGO, alt: 'PayPal', width: '18', height: '18' } });
-            link.appendText(t('set.intro.paypal'));
-            pp.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.paypalText') });
-            const qr = pp.createEl('details', { cls: 'tcc-paypal-qr' });
-            qr.createEl('summary', { text: t('set.intro.paypalQr') });
-            qr.createEl('img', { attr: { src: PAYPAL_QR, alt: 'PayPal QR', width: '150', height: '150' } });
-            // Problems, wishes and ideas: forms on GitHub.
-            const fb = f.createDiv({ cls: 'tcc-intro-feedback' });
-            const fh = fb.createDiv({ cls: 'tcc-feedback-head' });
-            setIcon(fh.createSpan({ cls: 'tcc-intro-icon' }), 'message-circle-heart');
-            fh.createSpan({ cls: 'tcc-intro-title', text: t('set.intro.feedback') });
-            fb.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.feedbackText') });
-            const fa = fb.createDiv({ cls: 'tcc-feedback-actions' });
-            const issue = (icon, text, template) => {
-              const a = fa.createEl('a', { cls: 'tcc-feedback-link', href: REPO_URL + '/issues/new?template=' + template });
-              setIcon(a.createSpan({ cls: 'tcc-feedback-icon' }), icon);
-              a.appendText(text);
-            };
-            issue('bug', t('set.intro.bug'), 'bug.yml');
-            issue('lightbulb', t('set.intro.idea'), 'idea.yml');
-            f.createDiv({ cls: 'tcc-intro-thanks', text: t('set.intro.thanks') });
-            const links = f.createDiv({ cls: 'tcc-intro-links' });
-            const add = (href, text) => {
-              if (links.childElementCount) links.appendText(' · ');
-              links.createEl('a', { href, text });
-            };
-            add('https://github.com/obsidian-tasks-group/obsidian-tasks', t('set.intro.tasks'));
-            add('https://publish.obsidian.md/tasks/', t('set.intro.docs'));
-            add('https://github.com/sponsors/claremacrae', t('set.intro.sponsor'));
-            add('https://github.com/eszeem/tasks-command-center', t('set.intro.repo'));
-          }));
+          renderIntro(plugin, setting);
         },
       },
       {
@@ -2784,6 +2819,8 @@ class CommandCenterSettingTab extends PluginSettingTab {
           toggle('askResultOnDone', 'askResult'),
           text('sourceLabel', 'sourceLabel'),
           row('merge', { type: 'number', key: 'mergeMinutes', min: 0 }),
+          toggle('historyAuthor', 'historyAuthor'),
+          row('authorName', { type: 'text', key: 'authorName', placeholder: (String(plugin.settings.myName || '').trim().split(' ')[0]) || 'Name' }),
           text('dateFormat', 'dateFormat'),
           text('shortDateFormat', 'shortDateFormat'),
           text('timeFormat', 'timeFormat'),
@@ -3264,7 +3301,7 @@ const XS = {
 };
 // Unlocked twin of a style, for the cells the readers may change.
 const XS_OPEN = { 8: 25, 9: 26, 10: 27, 11: 28, 12: 29 };
-const EXCEL_EDITABLE = ['task', 'owner', 'status', 'prio', 'due', 'deadline', 'link', 'meeting', 'outlook', 'feedback'];
+const EXCEL_EDITABLE = ['task', 'owner', 'helpers', 'status', 'prio', 'due', 'deadline', 'link', 'meeting', 'outlook', 'feedback'];
 const XL_PROTECT = 'sheet="1" objects="1" scenarios="1"';
 const XL_PROTECT_TABLE = XL_PROTECT + ' formatColumns="0" formatRows="0" autoFilter="0" sort="0"';
 // Differential styles for conditional formatting (index into dxfs).
@@ -3553,12 +3590,13 @@ const jpegSize = (b) => {
 
 // Column definitions of the task table, in order. `latest`, `meeting` and `outlook` are optional.
 const excelColumns = (includeLatest, includeOutlook) => [
-  ['nr', 9], ['task', 58], ['owner', 26], ['status', 15], ['prio', 11], ['due', 12], ['deadline', 18], ['link', 18],
+  ['nr', 9], ['task', 58], ['owner', 24], ['helpers', 26], ['status', 15], ['prio', 11], ['due', 12], ['deadline', 18], ['checklist', 11], ['link', 18],
+  ['waits', 14], ['blocks', 14],
   ...(includeOutlook ? [['meeting', 20], ['outlook', 12]] : []),
-  ['created', 12], ['closed', 12], ['source', 30], ...(includeLatest ? [['latest', 48]] : []), ['feedback', 40], ['id', -1],
+  ['created', 12], ['updated', 13], ['closed', 12], ['source', 30], ...(includeLatest ? [['latest', 48]] : []), ['feedback', 40], ['id', -1],
 ].map(([key, width]) => ({ key, width }));
 
-const BASELINE_KEYS = ['id', 'status', 'owner', 'prio', 'due', 'deadline', 'link', 'task', 'feedback', 'meeting', 'outlook'];
+const BASELINE_KEYS = ['id', 'status', 'owner', 'helpers', 'prio', 'due', 'deadline', 'link', 'task', 'feedback', 'meeting', 'outlook'];
 const EXCEL_MAX_ROW = 5000;
 
 /*
@@ -3601,7 +3639,7 @@ const buildWorkbook = (model) => {
       const v = r[c.key];
       const u = (style) => openStyle(c.key, style);
       if (c.key === 'nr') ts.str(i, y, v, XS.nr);
-      else if (c.key === 'due' || c.key === 'created' || c.key === 'closed') {
+      else if (c.key === 'due' || c.key === 'created' || c.key === 'updated' || c.key === 'closed') {
         if (v) ts.num(i, y, toSerial(v), u(XS.date));
         else ts.blank(i, y, u(XS.date));
       } else if (c.key === 'link') {
@@ -3609,7 +3647,7 @@ const buildWorkbook = (model) => {
         else ts.blank(i, y, u(XS.link));
       } else if (c.key === 'feedback' || c.key === 'meeting' || c.key === 'outlook') ts.str(i, y, v, u(XS.input));
       else if (c.key === 'id') ts.str(i, y, v, XS.id);
-      else if (c.key === 'task' || c.key === 'owner' || c.key === 'deadline' || c.key === 'source' || c.key === 'latest') ts.str(i, y, v, u(XS.wrap));
+      else if (['task', 'owner', 'helpers', 'waits', 'blocks', 'deadline', 'source', 'latest'].includes(c.key)) ts.str(i, y, v, u(XS.wrap));
       else ts.str(i, y, v, u(XS.text));
     }
   });
@@ -3916,7 +3954,7 @@ const buildWorkbook = (model) => {
   const iso = model.exportedAt.toISOString().replace(/\.\d+Z$/, 'Z');
   const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-    + '<dc:title>' + xesc(L('title', { project: model.project })) + '</dc:title><dc:creator>Tasks Command Center</dc:creator>'
+    + '<dc:title>' + xesc(L('title', { project: model.project })) + '</dc:title><dc:creator>Tasks Command Center</dc:creator><cp:lastModifiedBy>Tasks Command Center</cp:lastModifiedBy>'
     + '<dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:modified></cp:coreProperties>';
   const app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Tasks Command Center</Application></Properties>';
@@ -3989,12 +4027,19 @@ const readWorkbook = (files) => {
     }
     sheets.set(name, { rows, hidden: xmlAttr(m[0], 'state') });
   }
-  return { sheets, date1904 };
+  // The last person who saved the file (core properties written by Excel).
+  const lm = /<cp:lastModifiedBy>([^<]*)<\/cp:lastModifiedBy>/.exec(text('docProps/core.xml'));
+  return { sheets, date1904, author: lm ? xunesc(lm[1]).trim() : '' };
 };
 
 /* ---------- Task text: link, number, deadline, owners ---------- */
 
-const linkSegmentRe = () => (C.link ? new RegExp('\\s*' + escapeRegExp(C.link) + '\\s*(\\[([^\\]]*)\\]\\(([^)\\s]+)\\)|(https?:\\/\\/[^\\s)]+))', 'u') : null);
+let LINK_RE = { key: null, re: null };
+// The pattern of a link segment, built once per link marker.
+const linkSegmentRe = () => {
+  if (LINK_RE.key !== C.link) LINK_RE = { key: C.link, re: C.link ? new RegExp('\\s*' + escapeRegExp(C.link) + '\\s*(\\[([^\\]]*)\\]\\(([^)\\s]+)\\)|(https?:\\/\\/[^\\s)]+))', 'u') : null };
+  return LINK_RE.re;
+};
 
 const linkOf = (desc) => {
   const re = linkSegmentRe();
@@ -4267,27 +4312,36 @@ class ExcelSync {
       byFile.get(x.path).push(x);
     }
     const rows = [];
+    const deps = dependencyMap(this.plugin.tasksOf(this.plugin.tasksPlugin()));
     for (const [path, list] of byFile) {
       const file = this.app.vault.getFileByPath(path);
       const lines = file ? (await this.app.vault.cachedRead(file)).split(/\r?\n/) : [];
       for (const task of list) {
         const i = findTaskLine(lines, task);
-        rows.push(this.rowOf(task, i >= 0 ? childLines(lines, i) : []));
+        rows.push(this.rowOf(task, i >= 0 ? childLines(lines, i) : [], deps));
       }
     }
     rows.sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr)) || a.task.localeCompare(b.task));
     return rows;
   }
 
-  rowOf(task, history) {
+  rowOf(task, history, deps) {
     const desc = task.description || '';
     const nr = numberOf(desc);
     const day = (m) => (m && typeof m.isValid === 'function' && m.isValid() ? m.format('YYYY-MM-DD') : '');
-    const owners = ownerTokens(desc).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
+    const owners = responsibleOf(desc).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
+    const helpers = contributorsOf(desc).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
+    const dep = deps ? deps.get(taskKey(task)) : null;
+    const nameOf = (x) => numberOf(x.description) || shorten(plainTitle(coreText(x.description)), 30);
+    const waits = dep ? dep.by.map(nameOf) : [];
+    // Read only for the team: tasks waiting for this one, progress of the checklist, and the day of the latest change
+    // (history line, created or closed; the date only, not what was written).
+    const blocks = dep ? dep.blocks.map(nameOf) : [];
+    const kids = checklistOf(task);
     const base = (o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o);
     const skip = [C.source, this.plugin.settings.todoSourceLabel].filter(Boolean);
     const latest = history.map((l) => l.replace(/^\s*[-*+]\s+/, '').trim())
-      .filter((l) => l && !/ ⏱ \d+ min/u.test(l) && !skip.some((s) => l.includes(' ' + s + ':'))).pop() || '';
+      .filter((l) => l && !/ ⏱ \d+ min/u.test(l) && !skip.some((s) => l.includes(' ' + s + ':') || l.includes(' ' + s + ' ('))).pop() || '';
     const id = blockIdOf(task) || 'h:' + crc32(utf8(task.path + '|' + (task.originalMarkdown || ''))).toString(36);
     const link = linkOf(desc);
     return {
@@ -4295,10 +4349,13 @@ class ExcelSync {
       task: plainLinks(plainTitle(coreText(desc)).replace(/^[A-Z]{1,4}\d+\s+/, '')).replace(/\s+/g, ' ').trim(),
       owner: owners.join(', '),
       owners: owners.map(base).filter(Boolean),
+      helpers: helpers.join(', '),
+      waits: waits.join(', '), blocks: blocks.join(', '), checklist: kids ? kids.done + '/' + kids.total : '',
       status: task.status.name, statusType: task.status.type,
       prio: t('prio.' + (PRIO[task.priority] || PRIO['3'])[0]),
       due: day(task.dueDate), deadline: deadlineOf(desc), link: link || null,
       created: day(task.createdDate), closed: day(task.doneDate) || day(task.cancelledDate),
+      updated: [lastActivity(task), day(task.doneDate), day(task.cancelledDate)].filter(Boolean).sort().pop() || '',
       source: sourceTitle(task.path),
       latest: plainLinks(latest).slice(0, 400), feedback: '',
       path: task.path,
@@ -4348,7 +4405,10 @@ class ExcelSync {
     const bytes = new Uint8Array(fs.readFileSync(path));
     let parsed;
     try {
-      parsed = this.parse(readWorkbook(await unzipFiles(bytes)));
+      const wb = readWorkbook(await unzipFiles(bytes));
+      parsed = this.parse(wb);
+      // Who saved the file last (Excel writes it): the name in the history lines of the changes taken over.
+      if (parsed) parsed.author = wb.author || '';
     } catch {
       parsed = null;
     }
@@ -4372,7 +4432,7 @@ class ExcelSync {
     if (!('tasks-command-center' in info)) return null;
     const labels = new Map();
     for (const lang of ['en', 'de']) {
-      for (const key of ['nr', 'task', 'owner', 'status', 'prio', 'due', 'deadline', 'link', 'meeting', 'outlook', 'created', 'closed', 'source', 'latest', 'feedback', 'id']) {
+      for (const key of ['nr', 'task', 'owner', 'helpers', 'status', 'prio', 'due', 'deadline', 'link', 'waits', 'meeting', 'outlook', 'created', 'closed', 'source', 'latest', 'feedback', 'id']) {
         labels.set(normKey(I18N[lang]['x.col.' + key]), key);
       }
     }
@@ -4465,7 +4525,7 @@ class ExcelSync {
   same(key, a, b, statuses) {
     if (key === 'status') return (this.statusType(a, statuses) || normKey(a)) === (this.statusType(b, statuses) || normKey(b));
     if (key === 'prio') return (this.prioCode(a) || normKey(a)) === (this.prioCode(b) || normKey(b));
-    if (key === 'owner') return this.ownerSet(a) === this.ownerSet(b);
+    if (key === 'owner' || key === 'helpers') return this.ownerSet(a) === this.ownerSet(b);
     return norm(a) === norm(b);
   }
 
@@ -4480,8 +4540,8 @@ class ExcelSync {
     const items = [];
     const notFound = [];
     const seen = new Set();
-    const fields = ['status', 'owner', 'prio', 'due', 'deadline', 'link', 'task'];
-    const label = { status: 'x.col.status', owner: 'x.col.owner', prio: 'x.col.prio', due: 'x.col.due', deadline: 'x.col.deadline', link: 'x.col.link', task: 'x.col.task', created: 'x.col.created' };
+    const fields = ['status', 'owner', 'helpers', 'prio', 'due', 'deadline', 'link', 'task'];
+    const label = { status: 'x.col.status', owner: 'x.col.owner', helpers: 'x.col.helpers', prio: 'x.col.prio', due: 'x.col.due', deadline: 'x.col.deadline', link: 'x.col.link', task: 'x.col.task', created: 'x.col.created' };
     const show = (key, v) => ((key === 'due' || key === 'created') && v && v[0] !== '?' ? moment(v).format(C.dateFmt) : v) || '–';
     const people = await this.plugin.people(tag, (await this.project(tag) || {}).name);
     for (const { values } of parsed.rows) {
@@ -4505,6 +4565,7 @@ class ExcelSync {
           if (key === 'deadline' && !C.deadline) continue;
           if (key === 'link' && !C.link) continue;
           if (key === 'owner' && !C.marker) continue;
+          if (key === 'helpers' && !C.helper) continue;
           const conflict = !this.same(key, vaultValues[key], base[key], statuses) && !this.same(key, vaultValues[key], to, statuses);
           changes.push({ key, from: base[key], to, conflict, vault: vaultValues[key] });
         }
@@ -4523,13 +4584,13 @@ class ExcelSync {
               + (c.conflict ? ' ⚠ ' + t('excel.modal.conflict', { value: show(c.key, c.vault) }) : ''),
           warn: !!c.conflict,
         }));
-        for (const c of changes.filter((x) => x.key === 'owner')) {
+        for (const c of changes.filter((x) => x.key === 'owner' || x.key === 'helpers')) {
           for (const n of this.mapOwners(c.to, people).unmapped) lines.push({ text: t('excel.modal.unmapped', { name: n }), warn: true });
         }
         items.push({ type: 'update', id, values, title: (vault.nr ? vault.nr + ' ' : '') + vault.task, changes, lines, conflict: changes.some((c) => c.conflict) });
       } else if (!id && values.task && !((applied.created || {})[normKey(values.task)] !== undefined || (applied.skipped || {})[normKey(values.task)])) {
         const lines = [];
-        for (const key of ['owner', 'status', 'prio', 'due', 'deadline', 'link', 'created']) {
+        for (const key of ['owner', 'helpers', 'status', 'prio', 'due', 'deadline', 'link', 'created']) {
           if (values[key] && !(key === 'due' && values[key][0] === '?')) lines.push({ text: t(label[key]) + ': ' + show(key, values[key]) });
         }
         if (values.feedback) lines.push({ text: t('excel.modal.feedback') + ': ' + values.feedback });
@@ -4742,13 +4803,13 @@ class ExcelSync {
     for (const item of chosen) {
       try {
         if (item.type === 'update') {
-          if (await this.applyUpdate(tag, item, file.mtime)) {
+          if (await this.applyUpdate(tag, item, file.mtime, { who: this.plugin.personName(file.parsed && file.parsed.author) })) {
             n++;
             await this.settle();
           }
           continue;
         }
-        const nr = await this.createTask(tag, item.values, file.mtime, fileName);
+        const nr = await this.createTask(tag, item.values, file.mtime, fileName, { who: this.plugin.personName(file.parsed && file.parsed.author) });
         if (!nr) continue;
         n++;
         await this.settle();
@@ -4904,11 +4965,15 @@ class ExcelSync {
       } else if (c.key === 'due') {
         next = p.withChanges(next, { dueDate: c.to ? moment(c.to, 'YYYY-MM-DD') : null });
       } else {
-        let d = next.description;
+        let d = normalizeOwners(next.description);
         if (c.key === 'owner') {
           // No name left: the placeholder for an unknown owner, so that the task does not become yours.
           const parts = this.mapOwners(c.to, people).parts;
-          d = setOwnersInDescription(d, parts.length ? parts : [C.unknown]);
+          d = setOwnersInDescription(d, parts.length ? (C.single ? parts.slice(0, 1) : parts) : [C.unknown]);
+          // One owner: further names typed into the owner column contribute.
+          if (C.single && parts.length > 1) d = setHelpersInDescription(d, helperParts(d).concat(parts.slice(1).filter((x) => !helperParts(d).includes(x))));
+        } else if (c.key === 'helpers') {
+          d = setHelpersInDescription(d, this.mapOwners(c.to, people).parts.filter((x) => x !== C.unknown));
         }
         else if (c.key === 'deadline') d = setDeadline(d, c.to);
         else if (c.key === 'link') d = setLinkInDescription(d, c.to, c.to ? autoLabel(c.to) : '');
@@ -4921,8 +4986,10 @@ class ExcelSync {
     const stamp = this.stampAt(mtime);
     const label = (opts && opts.label) || this.plugin.settings.excelSourceLabel || '📊 Excel';
     const notes = [];
-    if (text) notes.push(noteText(text, label, stamp));
-    if (feedback) notes.push(noteText(t('w.feedback', { text: quote(feedback) }), label, stamp));
+    // Changes from Excel or Lists carry the name of who made them there; unknown stays without a name.
+    const who = opts && 'who' in opts ? opts.who : '';
+    if (text) notes.push(noteText(text, label, stamp, who));
+    if (feedback) notes.push(noteText(t('w.feedback', { text: quote(feedback) }), label, stamp, who));
     if (!notes.length) return event ? this.outlookEvent(tag, task, event) : false;
     p.forgetPending(task);
     let ok = false;
@@ -5026,8 +5093,9 @@ class ExcelSync {
     if (nr) parts.push('^' + nr.toLowerCase());
     const stamp = this.stampAt(mtime);
     const label = o.label || p.settings.excelSourceLabel || '📊 Excel';
-    const notes = o.notes || [noteText(t('w.fromFile', { file: fileName }), label, stamp)];
-    if (v.feedback && !o.notes) notes.push(noteText(t('w.feedback', { text: quote(v.feedback) }), label, stamp));
+    const who = 'who' in o ? o.who : '';
+    const notes = o.notes || [noteText(t('w.fromFile', { file: fileName }), label, stamp, who)];
+    if (v.feedback && !o.notes) notes.push(noteText(t('w.feedback', { text: quote(v.feedback) }), label, stamp, who));
     const block = [parts.join(' ')].concat(notes.map((n) => '    - ' + n));
     await this.insertBlock(note, block);
     return nr || true;
@@ -5120,12 +5188,12 @@ const LISTS_SCOPE = 'Sites.ReadWrite.All offline_access';
 const LISTS_MANAGE_SCOPE = 'Sites.Manage.All offline_access';
 // Columns of the list besides Title (= the task): internal name, kind, key of the row.
 const LIST_COLUMNS = [
-  ['TccNr', 'text', 'nr'], ['TccOwner', 'text', 'owner'], ['TccStatus', 'choice', 'status'], ['TccPriority', 'choice', 'prio'],
+  ['TccNr', 'text', 'nr'], ['TccOwner', 'text', 'owner'], ['TccHelpers', 'text', 'helpers'], ['TccStatus', 'choice', 'status'], ['TccPriority', 'choice', 'prio'],
   ['TccDue', 'date', 'due'], ['TccDeadline', 'text', 'deadline'], ['TccLink', 'text', 'link'], ['TccFeedback', 'note', 'feedback'],
-  ['TccCreated', 'date', 'created'], ['TccSource', 'text', 'source'], ['TccId', 'text', 'id'],
+  ['TccWaits', 'text', 'waits'], ['TccCreated', 'date', 'created'], ['TccSource', 'text', 'source'], ['TccId', 'text', 'id'],
 ];
 // What the team may change in the list.
-const LIST_EDITABLE = ['task', 'owner', 'status', 'prio', 'due', 'deadline', 'link'];
+const LIST_EDITABLE = ['task', 'owner', 'helpers', 'status', 'prio', 'due', 'deadline', 'link'];
 
 // Dates go to SharePoint as noon UTC, so that the date stays the same in the time zone of any site (UTC−12 to UTC+11).
 // A date-only column comes back as local midnight of the site in UTC: a value from 13:00 UTC on belongs to the next day.
@@ -5144,14 +5212,15 @@ const listValues = (fields) => {
   const f = fields || {};
   const s = (k) => norm(f[k] == null ? '' : f[k]);
   return {
-    id: s('TccId'), nr: s('TccNr'), task: s('Title'), owner: s('TccOwner'), status: s('TccStatus'), prio: s('TccPriority'),
+    id: s('TccId'), nr: s('TccNr'), task: s('Title'), owner: s('TccOwner'), helpers: s('TccHelpers'), status: s('TccStatus'), prio: s('TccPriority'),
     due: listDate(f.TccDue), deadline: s('TccDeadline'), link: s('TccLink'), feedback: s('TccFeedback'),
   };
 };
 
 // Fields for a list item from a vault row.
 const listFields = (row) => ({
-  Title: cut(row.task), TccNr: cut(row.nr), TccOwner: cut(row.owner), TccStatus: cut(row.status), TccPriority: cut(row.prio),
+  Title: cut(row.task), TccNr: cut(row.nr), TccOwner: cut(row.owner), TccHelpers: cut(row.helpers), TccWaits: cut(row.waits),
+  TccStatus: cut(row.status), TccPriority: cut(row.prio),
   TccDue: listDateValue(row.due), TccDeadline: cut(row.deadline), TccLink: cut(row.link ? row.link.url : ''),
   TccCreated: listDateValue(row.created), TccSource: cut(row.source), TccId: row.id,
 });
@@ -5312,6 +5381,7 @@ class ListsSync {
         if (key === 'deadline' && !C.deadline) continue;
         if (key === 'link' && !C.link) continue;
         if (key === 'owner' && !C.marker) continue;
+        if (key === 'helpers' && !C.helper) continue;
         changes.push({ key, from: base[key], to: v[key] });
       }
       if (v.feedback && v.feedback !== norm(base.feedback)) changes.push({ key: 'feedback', to: v.feedback });
@@ -5377,7 +5447,8 @@ class ListsSync {
       for (const x of chosen) {
         try {
           if (x.kind === 'update') {
-            const ok = await ex.applyUpdate(tag, { type: 'update', id: x.id, values: x.values, changes: x.changes }, now, { label });
+            const by = x.item && x.item.lastModifiedBy && x.item.lastModifiedBy.user;
+            const ok = await ex.applyUpdate(tag, { type: 'update', id: x.id, values: x.values, changes: x.changes }, now, { label, who: p.personName(by && by.displayName) });
             if (!ok) {
               held.add(x.item.id);
               continue;
@@ -5399,7 +5470,8 @@ class ListsSync {
           if (!pend) {
             st.pending[x.item.id] = { since: now };
             await this.saveState();
-            nr = await ex.createTask(tag, x.values, now, listName, { label });
+            const by = x.item && x.item.createdBy && x.item.createdBy.user;
+            nr = await ex.createTask(tag, x.values, now, listName, { label, who: p.personName(by && by.displayName) });
             if (!nr || nr === true) {
               held.add(x.item.id);
               continue;
@@ -5573,8 +5645,17 @@ const isMine = (desc) => {
   if (!C.owners) return true;
   const m = C.owners.exec(desc || '');
   if (!m) return true;
-  if (C.me && m[1].includes('[[' + C.me + ']]')) return true;
-  return C.everyone.some((w) => new RegExp('(^|[^\\p{L}])' + escapeRegExp(w) + '([^\\p{L}]|$)', 'u').test(m[1]));
+  // One owner: only the first name counts; the others contribute.
+  const seg = C.single ? splitOwners(m[1])[0] || '' : m[1];
+  if (C.me && seg.includes('[[' + C.me + ']]')) return true;
+  return everyoneRes().some((re) => re.test(seg));
+};
+
+let EVERYONE = { key: null, res: [] };
+const everyoneRes = () => {
+  const key = C.everyone.join('\u0001');
+  if (EVERYONE.key !== key) EVERYONE = { key, res: C.everyone.map((w) => new RegExp('(^|[^\\p{L}])' + escapeRegExp(w) + '([^\\p{L}]|$)', 'u')) };
+  return EVERYONE.res;
 };
 
 // Due date of a To Do task as YYYY-MM-DD. To Do stores midnight in some time zone; round to the nearest day.
@@ -5821,6 +5902,8 @@ class TodoSync {
     this.state.links = this.state.links || {};
     this.state.tombstones = this.state.tombstones || [];
     this.state.forced = this.state.forced || [];
+    // To Do entries this plugin completed or let go because their task left the sync (id → To Do id).
+    this.state.released = this.state.released || {};
     return this.state;
   }
 
@@ -5857,14 +5940,14 @@ class TodoSync {
     const desc = task.description || '';
     const nr = numberOf(desc);
     const text = plainLinks(plainTitle(coreText(desc)).replace(/^[A-Z]{1,4}\d+\s+/, '')).replace(/\s+/g, ' ').trim();
-    const others = ownerTokens(desc).filter((o) => !C.me || !o.startsWith(C.me)).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
+    const others = responsibleOf(desc).filter((o) => !C.me || !o.startsWith(C.me)).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
     const link = linkOf(desc);
     const skip = [C.source, this.s.todoSourceLabel].filter(Boolean);
-    const hist = history.map((l) => plainLinks(l.replace(/^\s*[-*+]\s+/, '').trim())).filter((l) => l && !/ ⏱ \d+ min/u.test(l) && !skip.some((s) => l.includes(' ' + s + ':')));
+    const hist = history.map((l) => plainLinks(l.replace(/^\s*[-*+]\s+/, '').trim())).filter((l) => l && !/ ⏱ \d+ min/u.test(l) && !skip.some((s) => l.includes(' ' + s + ':') || l.includes(' ' + s + ' (')));
     const vault = this.app.vault.getName();
     const lines = [(project ? project + ' · ' : '') + t('todo.note.from', { source: sourceTitle(task.path) })];
     if (others.length) lines.push(t('todo.note.with') + ': ' + others.join(', '));
-    const helpers = helperTokens(desc).filter((o) => !C.me || !o.startsWith(C.me)).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
+    const helpers = contributorsOf(desc).filter((o) => !C.me || !o.startsWith(C.me)).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
     if (helpers.length) lines.push(t('own.helpers') + ': ' + helpers.join(', '));
     const dl = deadlineOf(desc);
     if (dl) lines.push(t('todo.note.until') + ': ' + dl);
@@ -5931,7 +6014,8 @@ class TodoSync {
       const id = blockIdOf(x).toLowerCase();
       if (!id) continue;
       const tag = (x.tags || []).find((g) => g.startsWith(C.prefix)) || '';
-      out.set(id, { task: x, tag, mine: isMine(x.description), list: this.listFor(tag) });
+      // In To Do: your tasks and, with one owner, the tasks you contribute to.
+      out.set(id, { task: x, tag, mine: isMine(x.description) || contributesMe(x.description), list: this.listFor(tag) });
     }
     return out;
   }
@@ -5969,6 +6053,8 @@ class TodoSync {
       const projects = new Map((await this.plugin.projectEntries()).map((p) => [p.tag, p.name]));
       const since = String(this.s.todoSince || '').trim();
       const plan = [];
+      // Entries to complete because their task left the sync; several at once are confirmed first (see below).
+      const closing = [];
       const counts = { created: 0, updated: 0, closed: 0, pulled: 0, conflicts: 0 };
       const now = Date.now();
       const legacy = await this.legacy();
@@ -5998,11 +6084,14 @@ class TodoSync {
           link.missingSince = link.missingSince || now;
           if (now - link.missingSince < 600000) continue;
           const r = remote.get(link.todo);
-          plan.push({ kind: 'complete', label: t('todo.act.complete'), title, run: async () => {
+          closing.push({ kind: 'complete', label: t('todo.act.complete'), title, run: async () => {
             if (r && r.x.status !== 'completed') await this.graph('PATCH', '/me/todo/lists/' + encodeURIComponent(r.list) + '/tasks/' + encodeURIComponent(r.x.id), { status: 'completed' });
             state.tombstones.push(id);
             delete state.links[id];
             counts.closed++;
+          }, release: async () => {
+            state.released[id] = link.todo;
+            delete state.links[id];
           } });
           continue;
         }
@@ -6015,11 +6104,13 @@ class TodoSync {
           if (!inScope) continue;
           const found = byNumber.get(id);
           if (found && found.list === c.list.id) {
-            // Adopt: baseline from the older sync state if there is one, otherwise from To Do as it is now.
+            // Adopt: baseline from the older sync state if there is one, otherwise from To Do as it is now. An entry
+            // this plugin completed or let go itself never takes the older state: To Do then simply follows the vault.
             const remoteNow = this.remoteOf(found.x);
-            const base = legacy.get(id) || remoteNow;
+            const base = state.released[id] === found.x.id ? remoteNow : legacy.get(id) || remoteNow;
             plan.push({ kind: 'adopt', label: t('todo.act.adopt'), title: found.x.title, run: async () => {
               state.links[id] = { list: found.list, todo: found.x.id, remote: base, vault: { ...want, body: '' } };
+              delete state.released[id];
             } });
             continue;
           }
@@ -6030,6 +6121,7 @@ class TodoSync {
             const x = await this.graph('POST', '/me/todo/lists/' + encodeURIComponent(c.list.id) + '/tasks', body);
             state.links[id] = { list: c.list.id, todo: x.id, remote: this.remoteOf(x), vault: want };
             if (c.mine) state.forced = state.forced.filter((f) => f !== id);
+            delete state.released[id];
             counts.created++;
           } });
           continue;
@@ -6055,10 +6147,14 @@ class TodoSync {
               counts.updated++;
             } });
           } else {
-            plan.push({ kind: 'complete', label: t('todo.act.complete'), title, run: async () => {
+            closing.push({ kind: 'complete', label: t('todo.act.complete'), title, run: async () => {
               if (r.x.status !== 'completed') await this.graph('PATCH', '/me/todo/lists/' + encodeURIComponent(r.list) + '/tasks/' + encodeURIComponent(r.x.id), { status: 'completed' });
+              state.released[id] = r.x.id;
               delete state.links[id];
               counts.closed++;
+            }, release: async () => {
+              state.released[id] = r.x.id;
+              delete state.links[id];
             } });
           }
           continue;
@@ -6111,6 +6207,14 @@ class TodoSync {
         } });
       }
 
+      // Several tasks leave the sync at once, for example after a changed setting: ask before completing them in
+      // To Do. Cancel leaves the entries open in To Do and stops syncing them; they are linked again (and follow the
+      // vault) as soon as their tasks belong to you again.
+      if (closing.length > TODO_MASS && !dry) {
+        const names = closing.map((a) => String(a.title).split(' ')[0]).slice(0, 15).join(', ') + (closing.length > 15 ? ' …' : '');
+        const ok = await confirmBox(this.app, t('todo.mass.title'), t('todo.mass.text', { n: closing.length, names }), t('todo.mass.ok'));
+        for (const a of closing) plan.push(ok ? a : { kind: 'release', label: t('todo.act.release'), title: a.title, run: a.release });
+      } else plan.push(...closing);
       const visible = plan.filter((a) => a.kind !== 'baseline');
       if (dry) {
         if (o.show) new TodoPlanModal(this.app, plan.filter((a) => a.kind !== 'baseline')).open();
@@ -6182,10 +6286,17 @@ class TodoSync {
       else if (f === 'due') text = '📅 ' + (fmtDate(cur.dueDate) || '–') + ' → ' + (fmtDate(next.dueDate) || '–');
       else if (f === 'star') text = cur.priority === next.priority ? '' : t('w.priority', { from: prio(cur.priority), to: prio(next.priority) });
       else text = t('todo.c.title', { text: quote(remoteNow.title) });
-      return text ? day + ' ' + label + ': ' + text : null;
+      return text ? day + ' ' + withWho(label, C.author) + ': ' + text : null;
     }));
   }
 }
+
+// More entries than this leaving the sync in one run are confirmed before they are completed in To Do.
+const TODO_MASS = 3;
+
+// One owner: you contribute to the task (👥, or a later name after 👤).
+const contributesMe = (desc) => !!C.single && !!C.me
+  && contributorsOf(desc).some((n) => (C.uncertainRe ? n.replace(C.uncertainRe, '') : n).trim() === C.me);
 
 /* ---------- Timeline ---------- */
 
@@ -6304,7 +6415,7 @@ class TimelineChild extends MarkdownRenderChild {
         planned: !!(st || sch), due: due ? dayNum(due) : null, noDate: !end,
         project: names.get(tag) || tag || t('dash.noProject'), order: order.has(tag) ? order.get(tag) : 99999,
         nr: numberOf(x.description), text: plainLinks(plainTitle(coreText(x.description)).replace(/^[A-Z]{1,4}\d+\s+/, '')),
-        owners: ownerTokens(x.description).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')),
+        owners: responsibleOf(x.description).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')),
         dates: { due, sch, st, cr, closed },
       });
     }
@@ -6447,6 +6558,7 @@ class TimelineChild extends MarkdownRenderChild {
     label.addEventListener('click', (ev) => void this.plugin.openSource(it.task, ev));
     label.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
+      ev.stopPropagation();
       showTaskMenu(this.plugin, ev, it.task);
     });
     setTooltip(label, (it.nr ? it.nr + ' ' : '') + it.text);
@@ -6487,6 +6599,7 @@ class TimelineChild extends MarkdownRenderChild {
   interact(el, it, dayW) {
     el.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
+      ev.stopPropagation();
       showTaskMenu(this.plugin, ev, it.task);
     });
     const canDrag = !Platform.isMobile && it.open && (it.due !== null || it.planned);
@@ -6528,7 +6641,7 @@ class TimelineChild extends MarkdownRenderChild {
 
 /* ---------- Filters of the view: pure functions, shared by the views and the tests ---------- */
 
-const PL_NO_FILTER = { persons: [], keys: [], prios: [], field: 'due', mode: 'day', from: '', to: '', query: '', dep: '' };
+const PL_NO_FILTER = { persons: [], keys: [], prios: [], field: 'due', mode: 'day', from: '', to: '', query: '', dep: '', text: '' };
 // Dependencies (Tasks fields 🆔 and ⛔): blocked by an open task, blocking an open task, or not blocked.
 const DEP_MODES = ['blocked', 'blocking', 'free'];
 const TASKS_PRIO = { 0: 'highest', 1: 'high', 2: 'medium', 3: 'none', 4: 'low', 5: 'lowest' };
@@ -6564,12 +6677,16 @@ const filterWindow = (f, today) => {
 };
 
 const filterActive = (f) => !!(f.persons.length || f.keys.length || f.prios.length || f.from || f.to || String(f.query || '').trim()
+  || String(f.text || '').trim()
   || (f.mode && f.mode !== 'day' && f.mode !== 'range') || DEP_MODES.includes(f.dep));
 
 // Whether a task passes the filters people, priority, number, date and dependency. The extra Tasks query is applied by
 // Tasks itself. deps: the result of dependencyMap() for the dependency filter.
 const filterMatches = (f, x, today, deps) => {
   const desc = x.description || '';
+  // Text in the task (number, words, names), without regard to case, like "description includes" of Tasks.
+  const text = String(f.text || '').trim().toLowerCase();
+  if (text && !desc.toLowerCase().includes(text)) return false;
   // A person matches as owner or as contributor (👥).
   if (f.persons.length && !f.persons.some((n) => (C.me && n === C.me ? isMine(desc) || helpersOf(desc).includes(n) : ownerNames(desc).includes(n) || helpersOf(desc).includes(n)))) return false;
   if (f.prios.length && !f.prios.includes(String(x.priority))) return false;
@@ -6603,6 +6720,8 @@ const filterQueryLines = (f, today) => {
     })));
   }
   if (f.prios.length) lines.push(any(f.prios.map((p) => 'priority is ' + TASKS_PRIO[p])));
+  const text = String(f.text || '').trim();
+  if (text) lines.push('description includes ' + text);
   if (f.keys.length) lines.push('description regex matches /^\\s*\\*\\*(' + f.keys.map(escapeRegExp).join('|') + ')\\b/');
   const w = filterWindow(f, today);
   if (w.from || w.to) {
@@ -6630,6 +6749,7 @@ const filterLabel = (f, view, projectName) => {
   else if (f.from || f.to) parts.push([f.from, f.to].filter(Boolean).join('–'));
   if (DEP_MODES.includes(f.dep)) parts.push(t('pl.f.dep.' + f.dep));
   if (String(f.query || '').trim()) parts.push(t('pl.f.queryShort'));
+  if (String(f.text || '').trim()) parts.push(quote(String(f.text).trim()));
   return parts.join(' · ') || t('pl.v.all');
 };
 
@@ -6672,8 +6792,22 @@ const sortCompare = (s) => {
 
 /* ---------- 1.4: reminders, templates, dependencies, matrix, workload, project figures (pure functions) ---------- */
 
-const reminderRe = () => (C.reminder
-  ? new RegExp('\\s*' + escapeRegExp(C.reminder) + '\\s*(\\d{4}-\\d{2}-\\d{2})(?:[ T](\\d{1,2}):(\\d{2}))?', 'u') : null);
+// Patterns built once for the markers of the settings (they have no state, so they can be shared).
+let RE = { key: null };
+const patterns = () => {
+  const key = [C.reminder, C.helper, C.link, C.marker].join('\u0001');
+  if (RE.key === key) return RE;
+  const stop = '(?=\\s+#[^\\s#]' + [C.link, C.reminder, C.marker].filter(Boolean).map((x) => '|\\s+' + escapeRegExp(x)).join('') + '|\\s*$)';
+  RE = {
+    key,
+    reminder: C.reminder ? new RegExp('\\s*' + escapeRegExp(C.reminder) + '\\s*(\\d{4}-\\d{2}-\\d{2})(?:[ T](\\d{1,2}):(\\d{2}))?', 'u') : null,
+    helperStop: stop,
+    helperSegment: C.helper ? new RegExp('\\s*' + escapeRegExp(C.helper) + '.*?' + stop, 'u') : null,
+    helpers: C.helper ? new RegExp(escapeRegExp(C.helper) + '\\s*(.*?)' + stop, 'u') : null,
+  };
+  return RE;
+};
+const reminderRe = () => patterns().reminder;
 
 // Reminder of a task as "YYYY-MM-DD HH:mm", '' without one. A reminder without a time means 09:00.
 const reminderOf = (desc) => {
@@ -7040,13 +7174,12 @@ const todoReminderPatch = (value) => (value
 
 /* --- One owner, the others contribute (setting "ownerMode": "one"); the contributors stand after 👥 --- */
 
-const helperStop = () => '(?=\\s+#[^\\s#]' + [C.link, C.reminder, C.marker].filter(Boolean).map((x) => '|\\s+' + escapeRegExp(x)).join('') + '|\\s*$)';
-const helperSegmentRe = () => (C.helper ? new RegExp('\\s*' + escapeRegExp(C.helper) + '.*?' + helperStop(), 'u') : null);
+const helperSegmentRe = () => patterns().helperSegment;
 
 // The contributors as written ("[[Name]]", "[[Name]] (assumed)", "[Group]"), [] without 👥.
 const helperParts = (desc) => {
-  if (!C.helper) return [];
-  const m = new RegExp(escapeRegExp(C.helper) + '\\s*(.*?)' + helperStop(), 'u').exec(desc || '');
+  const re = patterns().helpers;
+  const m = re ? re.exec(desc || '') : null;
   return m ? splitOwners(m[1]) : [];
 };
 
@@ -7092,6 +7225,36 @@ const helperChanges = (descA, descB) => {
   const a = helperTokens(descA);
   const b = helperTokens(descB);
   return b.filter((n) => !a.includes(n)).map((n) => C.helper + ' + ' + n).concat(a.filter((n) => !b.includes(n)).map((n) => C.helper + ' − ' + n));
+};
+
+// One owner (setting "ownerMode": "one"): the first name after 👤 is responsible; further names after 👤 (lines written
+// before the setting) and the names after 👥 contribute. With several owners, all names after 👤 are owners.
+const responsibleOf = (desc) => (C.single ? ownerTokens(desc).slice(0, 1) : ownerTokens(desc));
+const contributorsOf = (desc) => {
+  const out = C.single ? ownerTokens(desc).slice(1) : [];
+  for (const h of helperTokens(desc)) if (!out.includes(h)) out.push(h);
+  return out;
+};
+
+// One owner: the line as "👤 responsible 👥 contributors" (names after 👤 beyond the first move behind 👥).
+const normalizeOwners = (desc) => {
+  if (!C.single || !C.owners) return desc;
+  const m = C.owners.exec(desc || '');
+  if (!m) return desc;
+  const parts = splitOwners(m[1]);
+  if (parts.length < 2) return desc;
+  const d = setOwnersInDescription(desc, parts.slice(0, 1));
+  const key = (x) => ownerTarget(x) || x.replace(/^\[([^\]]*)\]$/, '$1').trim();
+  const helpers = parts.slice(1);
+  for (const h of helperParts(d)) if (!helpers.some((x) => key(x) === key(h))) helpers.push(h);
+  return setHelpersInDescription(d, helpers);
+};
+
+// Label of a history line with the person who made the change: "✏️ Vault (Dominik)"; a comment has no label: "Dominik".
+const withWho = (label, who) => {
+  const w = C.historyAuthor ? String(who || '').trim() : '';
+  if (!w) return label || '';
+  return label ? label + ' (' + w + ')' : w;
 };
 
 /* ---------- Planner: calendar, agenda, kanban, heatmap (and the timeline) ---------- */
@@ -7187,6 +7350,20 @@ class PlannerChild extends MarkdownRenderChild {
 
   refresh() {
     if (!this.dragging) void this.render();
+  }
+
+  // Tasks changed. The list redraws its query blocks itself (Tasks does that), so only the blocks shown and the choices
+  // of the filters are checked again; the other views are drawn anew.
+  onTasksChanged() {
+    if (this.view !== 'list' || !this.sub) {
+      this.refresh();
+      return;
+    }
+    if (this.dragging || this.busy) return;
+    const before = Array.from(this.listHits).sort().join(',');
+    void this.collect().then(() => {
+      if (Array.from(this.listHits).sort().join(',') !== before) this.refresh();
+    });
   }
 
   async render() {
@@ -7362,6 +7539,41 @@ class PlannerChild extends MarkdownRenderChild {
     });
     if (this.project) clearX(pw, () => { this.project = ''; });
     if (this.view !== 'time') {
+      // Text in the task: one search for every tab (the list hides the search box Tasks puts on each block).
+      const hasText = !!String(f.text || '').trim();
+      const tw = chip(hasText);
+      const ti = tw.createEl('input', { cls: 'tcc-pl-text', attr: { type: 'text', placeholder: t('pl.f.text'), 'aria-label': t('pl.f.text'), spellcheck: 'false' } });
+      setTooltip(ti, t('pl.f.textTip'));
+      ti.value = f.text || '';
+      let timer = 0;
+      const apply = () => {
+        window.clearTimeout(timer);
+        if ((this.f.text || '') === ti.value) return;
+        this.f.text = ti.value;
+        this.keepText = ti.ownerDocument.activeElement === ti;
+        this.refresh();
+      };
+      ti.addEventListener('input', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(apply, 400);
+      });
+      ti.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') apply();
+        else if (ev.key === 'Escape' && ti.value) {
+          ev.preventDefault();
+          ti.value = '';
+          apply();
+        }
+      });
+      if (this.keepText) {
+        this.keepText = false;
+        window.setTimeout(() => {
+          if (!ti.isConnected) return;
+          ti.focus();
+          ti.setSelectionRange(ti.value.length, ti.value.length);
+        }, 0);
+      }
+      if (hasText) clearX(tw, () => { this.f.text = ''; });
       const mw = chip(this.mine);
       this.toggle(mw, t('tl.mine'), this.mine, () => { this.mine = !this.mine; });
       if (this.mine) clearX(mw, () => { this.mine = false; });
@@ -7493,7 +7705,7 @@ class PlannerChild extends MarkdownRenderChild {
     const f = this.f;
     return {
       view: this.view, zoom: this.calZoom, project: this.project, mine: this.mine, done: this.done, sort: { ...this.sort },
-      f: { persons: f.persons.slice(), keys: f.keys.slice(), prios: f.prios.slice(), field: f.field, mode: f.mode, from: f.from, to: f.to, query: f.query || '' },
+      f: { persons: f.persons.slice(), keys: f.keys.slice(), prios: f.prios.slice(), field: f.field, mode: f.mode, from: f.from, to: f.to, query: f.query || '', text: f.text || '', dep: f.dep || '' },
     };
   }
 
@@ -7776,7 +7988,7 @@ class PlannerChild extends MarkdownRenderChild {
     }
     if (this.view === 'list') {
       const holder = body.createDiv();
-      const src = sortLines(this.sort).concat(['show tree', 'hide tags', 'hide created date'], active ? this.queryLines() : []).join('\n');
+      const src = sortLines(this.sort).concat(['show tree', 'hide tags', 'hide created date', 'hide toolbar'], active ? this.queryLines() : []).join('\n');
       this.sub = this.addChild(new DashboardChild(this.plugin, src, holder, this.sourcePath, {
         project: this.project, mine: this.mine, has: active ? (tag, variant) => this.hasHits(tag, variant) : null,
       }));
@@ -7833,6 +8045,7 @@ class PlannerChild extends MarkdownRenderChild {
   clickable(el, it) {
     el.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
+      ev.stopPropagation();
       showTaskMenu(this.plugin, ev, it.task);
     });
     if (this.selecting && this.selected.has(selKey(it.task))) el.addClass('tcc-selected');
@@ -8277,7 +8490,7 @@ const makeItem = (x, names, deps, today) => {
   const tag = (x.tags || []).find((g) => g.startsWith(C.prefix)) || '';
   const due = isoOfMoment(x.dueDate);
   const dep = deps ? deps.get(taskKey(x)) : null;
-  const tokens = ownerTokens(x.description);
+  const tokens = responsibleOf(x.description);
   const bl = blockIdOf(x);
   const unknown = C.unknown.replace(/^\[([^\]]*)\]$/, '$1');
   return {
@@ -8285,7 +8498,7 @@ const makeItem = (x, names, deps, today) => {
     project: names.get(tag) || '', nr: numberOf(x.description),
     text: plainLinks(plainTitle(coreText(x.description)).replace(/^[A-Z]{1,4}\d+\s+/, '')),
     owners: tokens.map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')),
-    helpers: helperTokens(x.description).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')),
+    helpers: contributorsOf(x.description).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')),
     prio: x.priority, due, sch: isoOfMoment(x.scheduledDate), created: isoOfMoment(x.createdDate),
     closed: isoOfMoment(x.doneDate) || isoOfMoment(x.cancelledDate), overdue: open && !!due && due < today,
     mine: isMine(x.description), unclear: tokens.some((o) => o.replace(/^\[([^\]]*)\]$/, '$1') === unknown),
@@ -9064,6 +9277,7 @@ const renderDay = async (pl, body, items, show) => {
       const el = ad.createDiv({ cls: 'tcc-today-event is-allday is-' + e.source, text: e.subject });
       el.addEventListener('contextmenu', (ev) => {
         ev.preventDefault();
+        ev.stopPropagation();
         eventMenu(pl, ev, e);
       });
     }
@@ -9116,6 +9330,7 @@ const renderWeek = async (pl, body, items, show) => {
       const el = cell.createDiv({ cls: 'tcc-today-event is-allday is-' + e.source, text: e.subject });
       el.addEventListener('contextmenu', (ev) => {
         ev.preventDefault();
+        ev.stopPropagation();
         eventMenu(pl, ev, e);
       });
     }
@@ -10315,7 +10530,11 @@ const showTaskMenu = (plugin, ev, task) => {
   }
   m.addSeparator();
   item(t('qm.comment'), 'message-square', () => plugin.commentOnTask(task));
-  item(t('qm.person'), 'user-plus', () => plugin.choosePerson(null, task));
+  // One owner: set the owner or add a contributor; several owners: add a person.
+  if (C.single && C.helper) {
+    item(t('own.setResponsible'), 'user-check', () => plugin.chooseResponsible(null, task));
+    item(t('own.addHelper'), 'users', () => plugin.chooseHelper(null, task));
+  } else item(t('qm.person'), 'user-plus', () => plugin.choosePerson(null, task));
   item(t('qm.project'), 'tag', async () => {
     const items = await plugin.projects();
     const current = (C.tag.exec(task.description || '') || [])[0] || '';
@@ -11441,7 +11660,11 @@ const describeDependencies = (plugin, a, b) => {
 const decorateDependencies = (plugin, li, task, holder) => {
   if (!holder || holder.querySelector(':scope > .tcc-dep-line')) return;
   const all = plugin.tasksOf(plugin.tasksPlugin());
-  const deps = dependencyMap(all).get(taskKey(task));
+  if (plugin.depAll !== all) {
+    plugin.depAll = all;
+    plugin.depMap = dependencyMap(all);
+  }
+  const deps = plugin.depMap.get(taskKey(task));
   if (!deps) return;
   const name = (x) => (numberOf(x.description) ? numberOf(x.description) + ' ' : '') + shorten(plainTitle(coreText(x.description)).replace(/^[A-Z]{1,4}\d+\s+/, ''), 50);
   const line = (cls, text, list) => {
@@ -11817,6 +12040,177 @@ class CommandCenterView extends ItemView {
   }
 }
 
+/* ---------- The dialog of Tasks in German: its labels and hints are English only ---------- */
+
+// Fixed labels of the dialog; dynamic texts (the parsed recurrence, date previews) are left alone, because Tasks
+// updates them itself.
+const TASKS_DIALOG_DE = {
+  'Create or edit Task': 'Aufgabe anlegen oder bearbeiten',
+  Description: 'Beschreibung',
+  Priority: 'Priorität',
+  Lowest: 'Niedrigste', Low: 'Niedrig', Normal: 'Normal', Medium: 'Mittel', High: 'Hoch', Highest: 'Höchste',
+  Recurs: 'Wiederholung',
+  Due: 'Fällig', Scheduled: 'Geplant', Start: 'Beginn',
+  'Only future dates:': 'Nur künftige Daten:',
+  'Before this': 'Wartet auf', 'After this': 'Blockiert',
+  Status: 'Status',
+  Created: 'Angelegt', Done: 'Erledigt', Cancelled: 'Verworfen',
+  Apply: 'Übernehmen', Cancel: 'Abbrechen',
+};
+const TASKS_PLACEHOLDER_DE = {
+  'Take out the trash': 'Müll rausbringen',
+  "Try 'every day when done'": 'z. B. every day when done (Tasks versteht Englisch)',
+  "Try 'Mon' or 'tm' then space": 'z. B. Mon oder tm, dann Leertaste',
+  'Search for tasks that the task being edited depends on...': 'Aufgaben suchen, auf die diese wartet …',
+  'Search for tasks that depend on this task being done...': 'Aufgaben suchen, die auf diese warten …',
+};
+
+// German labels for the dialog of Tasks when the plugin speaks German. Only labels and buttons without fields inside
+// are changed; "Done (x)" keeps its access key, "Low ⏬" its sign.
+const localizeTasksDialog = (form) => {
+  if (C.lang !== 'de' || !form) return;
+  const swap = (el) => {
+    if (!el || el.querySelector('input, select, textarea, button, svg')) return;
+    const full = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!full) return;
+    let next = TASKS_DIALOG_DE[full];
+    if (!next) {
+      const m = /^([A-Za-z][A-Za-z' ]*?)(\s*\(.\))?(\s*[^\sA-Za-z].*)?$/.exec(full);
+      if (m && TASKS_DIALOG_DE[m[1]]) next = TASKS_DIALOG_DE[m[1]] + (m[2] || '') + (m[3] || '');
+    }
+    if (next && next !== full) el.textContent = next;
+  };
+  const modal = form.closest('.modal');
+  const run = () => {
+    swap(modal && modal.querySelector('.modal-title'));
+    form.querySelectorAll('label, button').forEach(swap);
+    form.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+      const p = TASKS_PLACEHOLDER_DE[el.getAttribute('placeholder')];
+      if (p) el.setAttribute('placeholder', p);
+    });
+  };
+  run();
+  // Tasks draws some parts later (dependencies): translate them as they appear, while the dialog is open.
+  const obs = new MutationObserver(() => {
+    if (!form.isConnected) obs.disconnect();
+    else run();
+  });
+  obs.observe(form, { childList: true, subtree: true });
+  window.setTimeout(() => obs.disconnect(), 15000);
+};
+
+/* ---------- The start page of the settings: what the plugin does, highlights with pictures, support ---------- */
+
+// Pictures of the guide, loaded from GitHub when the page opens (nothing else is sent).
+const IMG_URL = 'https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/';
+const HIGHLIGHTS = ['list', 'calendar', 'timeline', 'projects', 'people', 'heatmap', 'dialog', 'excel'];
+const FEATURES = [
+  ['layout-dashboard', 'view'], ['filter', 'filters'], ['users', 'owners'], ['history', 'history'],
+  ['timer', 'time'], ['zap', 'quick'], ['link', 'links'], ['sheet', 'excel'],
+  ['list-checks', 'todo'], ['calendar-plus', 'outlook'], ['sun', 'today'], ['mail-plus', 'mail'],
+  ['clipboard-check', 'review'], ['layout-grid', 'plan'], ['git-merge', 'deps'], ['bell', 'reminders'],
+];
+
+// A picture of the start page in full size.
+class ImageModal extends Modal {
+  constructor(app, src, caption) {
+    super(app);
+    this.src = src;
+    this.caption = caption;
+  }
+  onOpen() {
+    this.modalEl.addClass('tcc-image-modal');
+    this.contentEl.createEl('img', { cls: 'tcc-image-full', attr: { src: this.src, alt: this.caption } });
+    this.contentEl.createDiv({ cls: 'tcc-image-caption', text: this.caption });
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+}
+
+const guideUrl = () => REPO_URL + '/blob/main/' + (C.lang === 'de' ? 'docs/guide.de.md' : 'docs/guide.md');
+
+const renderIntro = (plugin, setting) => {
+  setting.setName('').setDesc(createFragment((f) => {
+    // Title, what it is, the most important actions
+    const hero = f.createDiv({ cls: 'tcc-hero' });
+    const title = hero.createDiv({ cls: 'tcc-hero-title' });
+    title.createSpan({ text: 'Tasks Command Center' });
+    title.createSpan({ cls: 'tcc-hero-badge', text: plugin.manifest.version });
+    hero.createDiv({ cls: 'tcc-hero-text', text: t('set.intro.desc') });
+    const actions = hero.createDiv({ cls: 'tcc-hero-actions' });
+    actions.createEl('button', { cls: 'mod-cta', text: t('cmd.openView') }).addEventListener('click', () => void plugin.openView());
+    const link = (icon, text, href) => {
+      const a = actions.createEl('a', { cls: 'tcc-hero-link', href });
+      setIcon(a.createSpan({ cls: 'tcc-hero-link-icon' }), icon);
+      a.appendText(text);
+    };
+    link('book-open', t('set.intro.guide'), guideUrl());
+    link('sparkles', t('set.intro.news', { version: plugin.manifest.version }), REPO_URL + '/releases');
+    link('github', 'GitHub', REPO_URL);
+
+    // Highlights: a picture and a sentence each
+    f.createDiv({ cls: 'tcc-intro-h', text: t('set.intro.highlights') });
+    const gallery = f.createDiv({ cls: 'tcc-hl-grid' });
+    for (const key of HIGHLIGHTS) {
+      const card = gallery.createDiv({ cls: 'tcc-hl-card' });
+      const src = IMG_URL + 'hl-' + key + '.png';
+      const pic = card.createDiv({ cls: 'tcc-hl-pic' });
+      const img = pic.createEl('img', { attr: { src, alt: t('hl.' + key), loading: 'lazy' } });
+      img.addEventListener('error', () => pic.addClass('is-missing'));
+      pic.addEventListener('click', () => new ImageModal(plugin.app, src, t('hl.' + key) + ' · ' + t('hl.' + key + '.desc')).open());
+      card.createDiv({ cls: 'tcc-hl-title', text: t('hl.' + key) });
+      card.createDiv({ cls: 'tcc-hl-text', text: t('hl.' + key + '.desc') });
+    }
+
+    // Everything at a glance: icon, name, one line
+    f.createDiv({ cls: 'tcc-intro-h', text: t('set.intro.all') });
+    const grid = f.createDiv({ cls: 'tcc-intro-grid' });
+    for (const [icon, key] of FEATURES) {
+      const tile = grid.createDiv({ cls: 'tcc-intro-tile' });
+      setIcon(tile.createSpan({ cls: 'tcc-intro-icon' }), icon);
+      const box = tile.createDiv({ cls: 'tcc-intro-box' });
+      box.createDiv({ cls: 'tcc-intro-title', text: t('set.intro.f.' + key) });
+      box.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.f.' + key + '.desc') });
+    }
+
+    // Support: a coffee, problems and ideas
+    const support = f.createDiv({ cls: 'tcc-intro-support' });
+    const pp = support.createDiv({ cls: 'tcc-intro-card tcc-intro-paypal' });
+    const ppl = pp.createEl('a', { cls: 'tcc-paypal-link', href: PAYPAL_URL });
+    ppl.createEl('img', { attr: { src: PAYPAL_LOGO, alt: 'PayPal', width: '18', height: '18' } });
+    ppl.appendText(t('set.intro.paypal'));
+    pp.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.paypalText') });
+    const qr = pp.createEl('details', { cls: 'tcc-paypal-qr' });
+    qr.createEl('summary', { text: t('set.intro.paypalQr') });
+    qr.createEl('img', { attr: { src: PAYPAL_QR, alt: 'PayPal QR', width: '150', height: '150' } });
+    const fb = support.createDiv({ cls: 'tcc-intro-card tcc-intro-feedback' });
+    const fh = fb.createDiv({ cls: 'tcc-feedback-head' });
+    setIcon(fh.createSpan({ cls: 'tcc-intro-icon' }), 'message-circle');
+    fh.createSpan({ cls: 'tcc-intro-title', text: t('set.intro.feedback') });
+    fb.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.feedbackText') });
+    const fa = fb.createDiv({ cls: 'tcc-feedback-actions' });
+    const issue = (icon, text, template) => {
+      const a = fa.createEl('a', { cls: 'tcc-feedback-link', href: REPO_URL + '/issues/new?template=' + template });
+      setIcon(a.createSpan({ cls: 'tcc-feedback-icon' }), icon);
+      a.appendText(text);
+    };
+    issue('bug', t('set.intro.bug'), 'bug.yml');
+    issue('lightbulb', t('set.intro.idea'), 'idea.yml');
+
+    // Thanks to Tasks
+    f.createDiv({ cls: 'tcc-intro-thanks', text: t('set.intro.thanks') });
+    const links = f.createDiv({ cls: 'tcc-intro-links' });
+    const add = (href, text) => {
+      if (links.childElementCount) links.appendText(' · ');
+      links.createEl('a', { href, text });
+    };
+    add('https://github.com/obsidian-tasks-group/obsidian-tasks', t('set.intro.tasks'));
+    add('https://publish.obsidian.md/tasks/', t('set.intro.docs'));
+    add('https://github.com/sponsors/claremacrae', t('set.intro.sponsor'));
+  }));
+};
+
 /* ---------- Plugin ---------- */
 
 class TasksCommandCenter extends obsidian.Plugin {
@@ -12068,8 +12462,9 @@ class TasksCommandCenter extends obsidian.Plugin {
       const task = li && this.taskOf.get(li);
       if (!task) return;
       ev.preventDefault();
+      ev.stopPropagation();
       showTaskMenu(this, ev, task);
-    }));
+    }, true));
 
     // Timeline: code block, live refresh when tasks change.
     this.timelines = new Set();
@@ -12077,7 +12472,10 @@ class TasksCommandCenter extends obsidian.Plugin {
       ctx.addChild(new TimelineChild(this, source, el, ctx.sourcePath));
     });
     const refreshTimelines = debounce(() => {
-      for (const tl of this.timelines) tl.refresh();
+      for (const tl of this.timelines) {
+        if (typeof tl.onTasksChanged === 'function') tl.onTasksChanged();
+        else tl.refresh();
+      }
     }, 1500, true);
     this.registerEvent(this.app.workspace.on('obsidian-tasks-plugin:cache-update', () => {
       if (this.timelines.size) refreshTimelines();
@@ -12468,6 +12866,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     }
     if (C.helper) this.decorateHelpers(task, text);
     if (C.marker) this.decorateOwners(task, text);
+    if (C.single && C.helper) this.splitOwnerLine(task, text);
     if (C.link) this.decorateLink(text);
     if (C.reminder) this.decorateReminder(text);
     this.decorateExtras(li, task, text);
@@ -12584,6 +12983,240 @@ class TasksCommandCenter extends obsidian.Plugin {
       }
     }
     line.append(createSpan({ cls: 'tcc-helper-add', text: '＋', attr: { 'aria-label': t('own.addHelper') } }));
+  }
+
+  // One owner: names after 👤 beyond the first (lines written before the setting) stand with the contributors,
+  // after a break and with 👥; the ＋ of the owner stays next to the owner.
+  splitOwnerLine(task, text) {
+    if (ownerTokens(task.description).length < 2) return;
+    const descEl = text.querySelector(':scope > .task-description');
+    if (!descEl) return;
+    const holder = descEl.querySelector(':scope > span') || descEl;
+    if (holder.querySelector('.tcc-legacy-helpers')) return;
+    let marker = null;
+    for (const n of Array.from(holder.childNodes)) {
+      if (n.nodeType === Node.TEXT_NODE && n.nodeValue.includes(C.marker)) {
+        marker = n;
+        break;
+      }
+    }
+    if (!marker) return;
+    let start = null;
+    for (let n = marker; n; n = n.nextSibling) {
+      if (n instanceof HTMLElement && n.matches('a.tag, .tcc-helper-line, .tcc-owner-add')) break;
+      if (n.nodeType !== Node.TEXT_NODE) continue;
+      const from = n === marker ? n.nodeValue.indexOf(C.marker) + C.marker.length : 0;
+      const i = n.nodeValue.indexOf(',', from);
+      if (i >= 0) {
+        start = n.splitText(i);
+        break;
+      }
+    }
+    if (!start) return;
+    start.nodeValue = start.nodeValue.replace(/^,\s*/, '');
+    const moved = [];
+    for (let cur = start; cur && !(cur instanceof HTMLElement && cur.matches('a.tag, .tcc-helper-line, .tcc-owner-add'));) {
+      const next = cur.nextSibling;
+      moved.push(cur);
+      cur = next;
+    }
+    const add = holder.querySelector(':scope > .tcc-owner-add');
+    const explicit = holder.querySelector(':scope > .tcc-helper-line');
+    const group = createSpan({ cls: 'tcc-legacy-helpers' });
+    for (const n of moved) group.append(n);
+    if (explicit) {
+      // Names after 👥 follow the former owners on the same line.
+      const head = explicit.firstChild;
+      if (head) head.after(group, createSpan({ text: ', ' }));
+      else explicit.prepend(group);
+    } else {
+      const line = createSpan({ cls: 'tcc-helper-line' });
+      line.appendText(C.helper + ' ');
+      line.append(group);
+      line.createSpan({ cls: 'tcc-helper-add', text: '＋', attr: { 'aria-label': t('own.addHelper') } });
+      (add || marker).after(line);
+    }
+    if (add && marker.nextSibling !== add) {
+      // The ＋ of the owner directly after the owner (and its ✕).
+      let after = marker;
+      for (let n = marker.nextSibling; n && !(n instanceof HTMLElement && n.matches('.tcc-helper-line, a.tag')); n = n.nextSibling) after = n;
+      if (after !== add) after.after(add);
+    }
+  }
+
+  // A name from another tool (Excel, Lists) for history lines: yourself as in the settings, a person note found by
+  // name or alias (Teams spelling), otherwise the name as given; '' when unknown or written by this plugin.
+  personName(display) {
+    const d = String(display || '').trim();
+    if (!d || /tasks command center/i.test(d)) return '';
+    // "Reichert, Thomas (MHP)", "Thomas Reichert" and "thomas.reichert@mhp.com" are the same person.
+    const variants = (s) => {
+      let x = String(s || '').trim().replace(/\s*\([^)]*\)\s*$/, '');
+      const mail = /^([^@\s]+)@/.exec(x);
+      if (mail) x = mail[1].replace(/[._-]+/g, ' ');
+      const out = [normKey(x)];
+      const comma = /^([^,]+),\s*(.+)$/.exec(x);
+      if (comma) out.push(normKey(comma[2] + ' ' + comma[1]));
+      return out;
+    };
+    const want = variants(d);
+    const hit = (names) => names.some((n) => variants(n).some((v) => want.includes(v)));
+    if (C.me && hit([C.me])) return C.author;
+    const folder = folderPrefix(this.settings.peopleFolder);
+    for (const f of this.app.vault.getMarkdownFiles()) {
+      if (folder && !f.path.startsWith(folder)) continue;
+      const fm = (this.app.metadataCache.getFileCache(f) || {}).frontmatter || {};
+      if (!folder && fm.type !== 'person') continue;
+      if (hit([f.basename].concat(asList(fm.aliases).map(String)))) return f.basename === C.me ? C.author : f.basename;
+    }
+    return d;
+  }
+
+  // More in the dialog of Tasks: owner, contributors, deadline text and reminder edit the text of the task, which Tasks
+  // saves with "Apply"; below the dates the latest history and the buttons of the quick menu.
+  extendDialog(form, ta) {
+    const task = this.dialogTask;
+    localizeTasksDialog(form);
+    const prio = form.querySelector('.tasks-modal-priority-section');
+    const buttons = form.querySelector('.tasks-modal-button-section');
+    if (!prio || !buttons) return;
+    const box = createEl('section', { cls: 'tasks-modal-tcc-more' });
+    prio.before(box);
+    let renderPeople = () => {};
+    const write = (d) => {
+      if (d == null || d === ta.value) return;
+      ta.value = d;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      renderPeople();
+    };
+    const row = (label) => {
+      const r = box.createDiv({ cls: 'tcc-dlg-row' });
+      r.createEl('label', { text: label });
+      return r.createDiv({ cls: 'tcc-dlg-field' });
+    };
+    const label = (part) => part.replace(/\[\[([^\]|#]+)[^\]]*\]\]/g, '$1').replace(/^\[([^\]]*)\]$/, '$1');
+    const ownerParts = (d) => {
+      const m = C.owners ? C.owners.exec(d || '') : null;
+      return m ? splitOwners(m[1]) : [];
+    };
+    const tag = (C.tag.exec(ta.value) || [])[0] || '';
+    let people = [];
+    const own = C.marker ? row(C.single ? t('dlg.owner') : t('dlg.owners')) : null;
+    const help = C.marker && C.helper ? row(t('own.helpers')) : null;
+    const chip = (holder, part, remove) => {
+      const c = holder.createSpan({ cls: 'tcc-dlg-chip', text: label(part) });
+      const x = c.createSpan({ cls: 'tcc-dlg-x', text: '✕', attr: { 'aria-label': t('aria.removePerson', { name: label(part) }) } });
+      x.addEventListener('click', () => write(remove()));
+    };
+    const picker = (holder, exclude, choose) => {
+      const sel = holder.createEl('select', { cls: 'dropdown tcc-dlg-pick' });
+      sel.createEl('option', { text: t('dlg.addPerson'), value: '' });
+      const sorted = people.filter((x) => !exclude.includes(x.name)).sort((a, b) => Number(b.inProject) - Number(a.inProject) || a.name.localeCompare(b.name, C.lang));
+      for (const x of sorted) sel.createEl('option', { text: x.name + (x.inProject ? '' : ' ·'), value: x.name });
+      sel.addEventListener('change', () => {
+        if (sel.value) write(choose(sel.value));
+      });
+    };
+    renderPeople = () => {
+      if (!own) return;
+      own.empty();
+      const d = ta.value;
+      const parts = ownerParts(d);
+      const owners = C.single ? parts.slice(0, 1) : parts;
+      if (!parts.length) own.createSpan({ cls: 'tcc-dlg-me', text: t('dlg.me', { name: C.me || '' }) });
+      for (const part of owners) {
+        chip(own, part, () => (C.single ? setOwnersInDescription(normalizeOwners(d), [C.unknown])
+          : setOwnersInDescription(d, parts.length > 1 ? parts.filter((x) => x !== part) : [C.unknown])));
+      }
+      picker(own, parts.map((x) => ownerTarget(x)).filter(Boolean), (name) => (C.single ? setResponsible(normalizeOwners(d), name) : addOwner(d, name)));
+      if (!help) return;
+      help.empty();
+      const nd = C.single ? normalizeOwners(d) : d;
+      const helpers = helperParts(nd);
+      for (const part of helpers) chip(help, part, () => setHelpersInDescription(nd, helpers.filter((x) => x !== part)));
+      picker(help, parts.concat(helpers).map((x) => ownerTarget(x)).filter(Boolean), (name) => setHelpersInDescription(nd, helpers.concat(['[[' + name + ']]'])));
+    };
+    if (own) {
+      void this.projects().then(async (items) => {
+        const pr = items.find((x) => x.tag === tag);
+        people = await this.people(tag, pr ? pr.name : null);
+        renderPeople();
+      });
+      renderPeople();
+      ta.addEventListener('input', () => {
+        if (activeDocument.activeElement !== ta) renderPeople();
+      });
+      ta.addEventListener('blur', renderPeople);
+    }
+    if (C.deadline) {
+      const f = row(t('dlg.deadline', { word: C.deadline }));
+      const inp = f.createEl('input', { attr: { type: 'text', placeholder: t('dlg.deadlinePh') } });
+      const sync = () => {
+        if (activeDocument.activeElement !== inp) inp.value = deadlineOf(ta.value);
+      };
+      sync();
+      ta.addEventListener('input', sync);
+      inp.addEventListener('change', () => write(setDeadline(ta.value, inp.value.trim())));
+    }
+    if (C.reminder) {
+      const f = row(t('rem.title'));
+      const date = f.createEl('input', { attr: { type: 'date' } });
+      const time = f.createEl('input', { attr: { type: 'time' } });
+      const clear = f.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('rem.remove') } });
+      setIcon(clear, 'x');
+      const sync = () => {
+        const r = reminderOf(ta.value);
+        date.value = r ? r.slice(0, 10) : '';
+        time.value = r ? r.slice(11) : '';
+      };
+      sync();
+      ta.addEventListener('input', sync);
+      const set = () => write(setReminderInDescription(ta.value, date.value ? date.value + ' ' + (time.value || '09:00') : ''));
+      date.addEventListener('change', set);
+      time.addEventListener('change', set);
+      clear.addEventListener('click', () => {
+        date.value = '';
+        time.value = '';
+        set();
+      });
+    }
+    // Below the dates: the latest history and the actions of the quick menu.
+    const extra = createEl('section', { cls: 'tasks-modal-tcc-extra' });
+    buttons.before(extra);
+    if (task) {
+      const hist = extra.createDiv({ cls: 'tcc-dlg-history' });
+      void this.todo.history(task).then((lines) => {
+        const shown = lines.map((l) => l.replace(/^\s*[-*+]\s+/, '').trim()).filter((l) => l && !/^\[.\]\s/.test(l)).slice(-5);
+        if (!shown.length) return;
+        hist.createDiv({ cls: 'tcc-dlg-hhead', text: t('rv.history') });
+        for (const l of shown) hist.createDiv({ cls: 'tcc-dlg-hline', text: plainLinks(l) });
+      });
+    }
+    const acts = extra.createDiv({ cls: 'tcc-dlg-actions' });
+    const act = (icon, text, run) => {
+      const b = acts.createEl('button', { attr: { type: 'button' } });
+      setIcon(b.createSpan({ cls: 'tcc-head-icon' }), icon);
+      b.appendText(text);
+      b.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        void Promise.resolve(run(ev));
+      });
+    };
+    act('sun', t('today.plan'), () => {
+      const sch = form.querySelector('input#scheduled');
+      if (!sch) return;
+      sch.value = moment().format('YYYY-MM-DD');
+      sch.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    if (task) {
+      act('message-square', t('qm.comment'), () => this.commentOnTask(task));
+      act('calendar-plus', t('menu.outlook'), () => createOutlookEvent(this, task));
+      act('calendar-plus', t('menu.google'), () => createGoogleEvent(this, task));
+      if (this.todo.signedIn()) act('list-plus', t('menu.todoSend'), () => this.sendTaskToTodo(task));
+      act('timer', t('qm.pomodoro'), () => this.time.start(task, 'pomodoro'));
+      act('clock', t('qm.stopwatch'), () => this.time.start(task, 'stopwatch'));
+      act('file-text', t('time.openTask'), (ev) => this.openSource(task, ev));
+    }
   }
 
   // One owner: ＋ asks whether the person becomes the owner or contributes.
@@ -12882,6 +13515,8 @@ class TasksCommandCenter extends obsidian.Plugin {
   // Expect a change: if this task changes within 60 seconds (Tasks dialog: until 15 seconds after closing it),
   // the change goes into its history.
   expect(task, mode, lineNumber) {
+    // The task of the dialog of Tasks, for the extra fields and buttons in it.
+    if (task && mode === 'modal') this.dialogTask = task;
     if (!task || !task.taskLocation || !this.settings.writeHistory) return;
     const entry = {
       path: task.path,
@@ -13580,6 +14215,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     section.createEl('label', { text: t('label.project'), attr: { for: 'tcc-project' } });
     const sel = section.createEl('select', { cls: 'dropdown', attr: { id: 'tcc-project' } });
     descSection.after(section);
+    this.extendDialog(form, ta);
     void this.projects().then((items) => {
       for (const p of items) sel.createEl('option', { text: p.name, value: p.tag });
       const sync = () => {
@@ -13625,7 +14261,8 @@ TasksCommandCenter.internals = {
   projectHealth, dependencyMap, newDependencyId, stampDay, lastActivity, checklistOf, reviewGroups, suggestProject, followUpLines,
   todoReminder, todoReminderPatch, DEP_MODES, addDependency, removeDependency, timeBlock, followUpDraft, allItems, makeItem,
   ReviewModal, BriefingModal, helperParts, helperTokens, helpersOf, setHelpersInDescription, setResponsible, helperChanges,
-  mineFilter, othersFilter, ownerTokens, isOpenTask, eventsOn, CAL_ZOOMS, PL_VIEWS,
+  mineFilter, othersFilter, ownerTokens, isOpenTask, eventsOn, CAL_ZOOMS, PL_VIEWS, responsibleOf, contributorsOf, normalizeOwners,
+  noteText, withWho,
 };
 
 module.exports = TasksCommandCenter;

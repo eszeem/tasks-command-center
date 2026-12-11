@@ -64,6 +64,13 @@ test('filters: people, number, priority and relative dates', () => {
   assert.equal(I.filterActive(f({})), false);
   assert.equal(I.filterActive(f({ mode: 'today' })), true);
   assert.equal(I.filterActive(f({ query: 'path includes X' })), true);
+  // Text in the task, without regard to case; names count as text too.
+  assert.equal(I.filterMatches(f({ text: 'offer' }), a, today), true);
+  assert.equal(I.filterMatches(f({ text: 'OFFER' }), b, today), false);
+  assert.equal(I.filterMatches(f({ text: 'jane' }), a, today), true);
+  assert.equal(I.filterMatches(f({ text: '  ' }), b, today), true, 'blanks are no filter');
+  assert.equal(I.filterActive(f({ text: 'x' })), true);
+  assert.equal(I.filterActive(f({ text: ' ' })), false);
 });
 
 test('filters as lines of a Tasks query', () => {
@@ -76,11 +83,12 @@ test('filters as lines of a Tasks query', () => {
   // No nested quantifiers: Tasks refuses them.
   assert.doesNotMatch(lines[0], /\)\?|\)\*/);
   assert.deepEqual(I.filterQueryLines({ ...I.PL_NO_FILTER, persons: [], keys: [], prios: [], mode: 'today' }, '2026-12-11'), ['due on 2026-12-11']);
+  assert.deepEqual(I.filterQueryLines({ ...I.PL_NO_FILTER, persons: [], keys: [], prios: [], text: ' Pegging ' }, '2026-12-11'), ['description includes Pegging']);
 });
 
 test('Excel: workbook round trip with sheet protection', async () => {
   const S = { todo: 'Todo', progress: 'In Progress', done: 'Done', cancelled: 'Cancelled' };
-  const row = (o) => ({ id: 'a1', nr: 'A1', task: 'Offer', owner: 'Jane Doe', owners: ['Jane Doe'], status: 'Todo', statusType: 'TODO', prio: 'high', due: '2026-12-08', deadline: '', link: null, created: '2026-12-01', closed: '', source: 'Acme', latest: '', feedback: '', meeting: '', outlook: '', ...o });
+  const row = (o) => ({ id: 'a1', nr: 'A1', task: 'Offer', owner: 'Jane Doe', owners: ['Jane Doe'], helpers: 'John Roe, Sam Taylor', waits: 'A7', blocks: 'A9', checklist: '2/5', status: 'Todo', statusType: 'TODO', prio: 'high', due: '2026-12-08', deadline: '', link: null, created: '2026-12-01', updated: '2026-12-09', closed: '', source: 'Acme', latest: '', feedback: '', meeting: '', outlook: '', ...o });
   const model = {
     project: 'Acme', tag: '#project/acme', exportedAt: new Date('2026-12-11T08:00:00Z'), today: '2026-12-11', includeLatest: false, includeOutlook: true,
     autoApply: true, protect: true, version: 'test', status: S, prios: ['highest', 'high', 'medium', 'normal', 'low', 'lowest'],
@@ -92,9 +100,15 @@ test('Excel: workbook round trip with sheet protection', async () => {
   assert.deepEqual(Array.from(wb.sheets.keys()), ['Overview', 'Tasks', 'Metrics', 'Info', '_tcc']);
   const tasks = wb.sheets.get('Tasks');
   const head = Array.from(tasks.rows.get(4).values()).map((c) => c.v);
-  assert.deepEqual(head.slice(0, 10), ['No.', 'Task', 'Owner', 'Status', 'Priority', 'Due', 'Deadline (text)', 'Link', 'Meeting', 'Outlook']);
+  assert.deepEqual(head.slice(0, 15), ['No.', 'Task', 'Owner', 'Contributors', 'Status', 'Priority', 'Due', 'Deadline (text)', 'Checklist', 'Link', 'Waits for', 'Blocks', 'Meeting', 'Outlook', 'Created']);
+  assert.equal(head[15], 'Updated');
   assert.equal(tasks.rows.get(5).get(1).v, 'Offer');
-  assert.equal(tasks.rows.get(6).get(3).v, 'Done');
+  assert.equal(tasks.rows.get(5).get(3).v, 'John Roe, Sam Taylor', 'contributors in their own column');
+  assert.equal(tasks.rows.get(5).get(10).v, 'A7', 'what the task waits for');
+  assert.equal(tasks.rows.get(5).get(11).v, 'A9', 'which tasks wait for this one');
+  assert.equal(tasks.rows.get(5).get(8).v, '2/5', 'progress of the checklist');
+  assert.equal(typeof tasks.rows.get(5).get(15).v, 'number', 'the day of the latest change is a date');
+  assert.equal(tasks.rows.get(6).get(4).v, 'Done');
   const xml = new TextDecoder().decode(files.get('xl/worksheets/sheet2.xml'));
   assert.match(xml, /<sheetProtection sheet="1"[^>]*autoFilter="0"/);
   assert.match(xml, /<col min="2" max="2"[^>]*style="25"/, 'the column Task is open for new rows');
@@ -102,6 +116,7 @@ test('Excel: workbook round trip with sheet protection', async () => {
   const styles = new TextDecoder().decode(files.get('xl/styles.xml'));
   assert.match(styles, /<protection locked="0"\/>/);
   assert.equal(wb.sheets.get('_tcc').hidden, 'veryHidden');
+  assert.equal(wb.author, 'Tasks Command Center', 'the file says who saved it last');
 });
 
 test('time export: hours per day and project', async () => {
@@ -417,4 +432,35 @@ test('calendar: events of a day and the tabs', () => {
   assert.deepEqual(I.eventsOn(list, '2026-12-12').map((e) => e.id), ['trip', 'late', 'next'], 'an all-day event ends the day before its end');
   assert.deepEqual(I.CAL_ZOOMS, ['day', 'week', 'month', 'agenda']);
   assert.ok(I.PL_VIEWS.includes('calendar') && !I.PL_VIEWS.includes('today') && !I.PL_VIEWS.includes('agenda'), 'today and agenda live in the calendar');
+});
+
+test('one owner: the first name is responsible, the others contribute', () => {
+  const before = { ...I.C };
+  I.C.single = true;
+  try {
+    const legacy = '**K115 Check the buffers** 👤 [[Juri K]], [[Bert J]] (assumed) #project/acme';
+    assert.deepEqual(I.responsibleOf(legacy), ['Juri K']);
+    assert.deepEqual(I.contributorsOf(legacy), ['Bert J (assumed)']);
+    assert.equal(I.normalizeOwners(legacy), '**K115 Check the buffers** 👤 [[Juri K]] 👥 [[Bert J]] (assumed) #project/acme');
+    assert.equal(I.isMine('**A1 X** 👤 [[Jane Doe]], [[Sam Taylor]] #project/acme'), false, 'contributing to a task of Jane');
+    assert.equal(I.isMine('**A1 X** 👤 [[Sam Taylor]], [[Jane Doe]] #project/acme'), true);
+    assert.match(I.mineFilter(), /👤\\s\*\(/, 'the query looks at the first name only');
+    const mixed = '**A2 Y** 👤 [[Jane Doe]], [[John Roe]] 👥 [[Maria Lopez]] #project/acme';
+    assert.deepEqual(I.contributorsOf(mixed), ['John Roe', 'Maria Lopez']);
+    assert.equal(I.normalizeOwners(mixed), '**A2 Y** 👤 [[Jane Doe]] 👥 [[John Roe]], [[Maria Lopez]] #project/acme');
+  } finally {
+    Object.assign(I.C, before);
+  }
+});
+
+test('history lines carry who made the change', () => {
+  assert.equal(I.C.author, 'Sam', 'the first name of your person note');
+  assert.equal(I.noteText('update here', '', '11.12.2026 16:02'), '11.12.2026 16:02 Sam: update here', 'a comment');
+  assert.equal(I.noteText('Priority normal → low', '✏️ Vault', '11.12.2026 16:01'), '11.12.2026 16:01 ✏️ Vault (Sam): Priority normal → low');
+  assert.equal(I.noteText('Status Todo → Done', '📊 Excel', '11.12.2026 15:30', 'Thomas Miller'), '11.12.2026 15:30 📊 Excel (Thomas Miller): Status Todo → Done');
+  assert.equal(I.noteText('Status Todo → Done', '📊 Excel', '11.12.2026 15:30', ''), '11.12.2026 15:30 📊 Excel: Status Todo → Done', 'unknown editor: no name');
+  const before = I.C.historyAuthor;
+  I.C.historyAuthor = false;
+  assert.equal(I.noteText('update here', '', '11.12.2026 16:02'), '11.12.2026 16:02: update here', 'switched off: as before');
+  I.C.historyAuthor = before;
 });
