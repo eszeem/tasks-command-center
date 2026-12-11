@@ -18,8 +18,8 @@
 const obsidian = require('obsidian');
 
 const {
-  Component, Keymap, MarkdownRenderChild, MarkdownRenderer, Modal, Notice, Platform,
-  PluginSettingTab, SuggestModal, debounce, getLanguage, moment, requestUrl, setTooltip,
+  Component, ItemView, Keymap, MarkdownRenderChild, MarkdownRenderer, Menu, Modal, Notice, Platform,
+  PluginSettingTab, SuggestModal, debounce, getLanguage, moment, requestUrl, setIcon, setTooltip,
 } = obsidian;
 
 const TASKS_ID = 'obsidian-tasks-plugin';
@@ -86,6 +86,14 @@ const DEFAULT_SETTINGS = {
   todoSourceLabel: '☑️ To Do',
   todoLegacyState: '',
   calendarSourceLabel: '📆 Outlook',
+  pomodoroMinutes: 25,
+  shortBreakMinutes: 5,
+  longBreakMinutes: 15,
+  pomodoroRounds: 4,
+  timerSound: true,
+  noProjectPrefix: '',
+  lastCaptureProject: '',
+  lastView: 'list',
 };
 
 /* ---------- Texts ---------- */
@@ -428,6 +436,70 @@ const I18N = {
     'cal.history': "event on {when} created",
     'cal.invited': "invitation to {who}",
     'cal.done': "Outlook event on {when} created.",
+    'cmd.openView': "Open Tasks Command Center",
+    'view.settings': "Settings",
+    'pl.view.list': "List",
+    'pl.view.time': "Time",
+    'cmd.pomodoro-start': "Start Pomodoro for task",
+    'cmd.stopwatch-start': "Start time tracking for task",
+    'cmd.timer-stop': "Stop timer and save time",
+    'time.started': "Time tracking started: {task}",
+    'time.startedPomodoro': "Pomodoro started: {task}",
+    'time.recorded': "{n} saved for {task}.",
+    'time.lost': "Task not found: {task}. {n} min were not saved.",
+    'time.pomodoroDone': "Pomodoro done: {task}. Take a {n} minute break.",
+    'time.breakDone': "Break is over. Ready for the next Pomodoro?",
+    'time.break': "break",
+    'time.stopSave': "Stop timer and save time",
+    'time.cancel': "Discard timer",
+    'time.openTask': "Open note",
+    'time.r.week': "This week",
+    'time.r.month': "This month",
+    'time.r.d30': "Last 30 days",
+    'time.r.all': "All",
+    'time.total': "Time tracked",
+    'time.pomodoros': "Pomodoros",
+    'time.tasks': "Tasks",
+    'time.perDay': "Per working day",
+    'time.empty': "No time tracked in this period. Right-click a task to start a Pomodoro or time tracking.",
+    'time.byProject': "Per project",
+    'time.byTask': "Per task",
+    'set.h.time': "Time tracking and quick capture",
+    'set.time.pomodoro.name': "Pomodoro length (minutes)",
+    'set.time.pomodoro.desc': "A finished Pomodoro adds “⏱ 25 min 🍅” to the history of the task.",
+    'set.time.short.name': "Short break (minutes)",
+    'set.time.short.desc': "After each Pomodoro.",
+    'set.time.long.name': "Long break (minutes)",
+    'set.time.long.desc': "After the number of Pomodoros below.",
+    'set.time.rounds.name': "Pomodoros until the long break",
+    'set.time.rounds.desc': "Usually 4.",
+    'set.time.sound.name': "Sound",
+    'set.time.sound.desc': "A short chime when a Pomodoro or a break ends.",
+    'set.cap.prefix.name': "Number prefix without project",
+    'set.cap.prefix.desc': "Optional: prefix for tasks captured without a project (they go into today’s daily note), for example P.",
+    'qm.status': "Status",
+    'qm.s.TODO': "Todo",
+    'qm.s.IN_PROGRESS': "In progress",
+    'qm.s.DONE': "Done",
+    'qm.s.CANCELLED': "Cancelled",
+    'qm.priority': "Priority",
+    'qm.due': "Due",
+    'qm.nextMonday': "Next Monday",
+    'qm.inWeek': "In one week",
+    'qm.noDue': "Remove due date",
+    'qm.pomodoro': "Start Pomodoro",
+    'qm.stopwatch': "Start time tracking",
+    'qm.comment': "Comment…",
+    'qm.person': "Assign person…",
+    'qm.project': "Change project…",
+    'cap.title': "Quick capture",
+    'cap.placeholder': "e.g. @Juri check master data tomorrow #kuka !",
+    'cap.help': "#project · @person = owner · date (today, tomorrow, friday, 15.12., week 51, in 3 days, next week) · ! for high priority · a link. Enter saves.",
+    'cap.noProject': "No project (daily note)",
+    'cap.me': "me",
+    'cap.save': "Save task",
+    'cap.done': "Task {nr} created.",
+    'cap.failed': "The task could not be created.",
     'set.h.todo': "Microsoft To Do",
     'set.todo.desc': "Your own open tasks appear in Microsoft To Do, one list per project. Done, due date and star from To Do come back into your notes. Runs only on devices where you sign in.",
     'set.todo.client.name': "Application (client) ID",
@@ -824,6 +896,70 @@ const I18N = {
     'cal.history': "Termin am {when} angelegt",
     'cal.invited': "Einladung an {who}",
     'cal.done': "Outlook-Termin am {when} angelegt.",
+    'cmd.openView': "Tasks Command Center öffnen",
+    'view.settings': "Einstellungen",
+    'pl.view.list': "Liste",
+    'pl.view.time': "Zeit",
+    'cmd.pomodoro-start': "Pomodoro für Aufgabe starten",
+    'cmd.stopwatch-start': "Zeiterfassung für Aufgabe starten",
+    'cmd.timer-stop': "Timer stoppen und Zeit speichern",
+    'time.started': "Zeiterfassung läuft: {task}",
+    'time.startedPomodoro': "Pomodoro läuft: {task}",
+    'time.recorded': "{n} gespeichert für {task}.",
+    'time.lost': "Aufgabe nicht gefunden: {task}. {n} Min. wurden nicht gespeichert.",
+    'time.pomodoroDone': "Pomodoro geschafft: {task}. Jetzt {n} Minuten Pause.",
+    'time.breakDone': "Pause vorbei. Bereit für den nächsten Pomodoro?",
+    'time.break': "Pause",
+    'time.stopSave': "Timer stoppen und Zeit speichern",
+    'time.cancel': "Timer verwerfen",
+    'time.openTask': "Notiz öffnen",
+    'time.r.week': "Diese Woche",
+    'time.r.month': "Dieser Monat",
+    'time.r.d30': "Letzte 30 Tage",
+    'time.r.all': "Alles",
+    'time.total': "Erfasste Zeit",
+    'time.pomodoros': "Pomodoros",
+    'time.tasks': "Aufgaben",
+    'time.perDay': "Je Arbeitstag",
+    'time.empty': "In diesem Zeitraum ist keine Zeit erfasst. Rechtsklick auf eine Aufgabe startet Pomodoro oder Zeiterfassung.",
+    'time.byProject': "Je Projekt",
+    'time.byTask': "Je Aufgabe",
+    'set.h.time': "Zeiterfassung und Schnellerfassung",
+    'set.time.pomodoro.name': "Pomodoro-Länge (Minuten)",
+    'set.time.pomodoro.desc': "Ein fertiger Pomodoro schreibt „⏱ 25 min 🍅“ in den Verlauf der Aufgabe.",
+    'set.time.short.name': "Kurze Pause (Minuten)",
+    'set.time.short.desc': "Nach jedem Pomodoro.",
+    'set.time.long.name': "Lange Pause (Minuten)",
+    'set.time.long.desc': "Nach der unten eingestellten Zahl von Pomodoros.",
+    'set.time.rounds.name': "Pomodoros bis zur langen Pause",
+    'set.time.rounds.desc': "Üblich sind 4.",
+    'set.time.sound.name': "Ton",
+    'set.time.sound.desc': "Ein kurzer Ton am Ende eines Pomodoros oder einer Pause.",
+    'set.cap.prefix.name': "Nummernkürzel ohne Projekt",
+    'set.cap.prefix.desc': "Optional: Kürzel für Aufgaben ohne Projekt (sie kommen in die heutige Tagesnotiz), z. B. P.",
+    'qm.status': "Status",
+    'qm.s.TODO': "Offen",
+    'qm.s.IN_PROGRESS': "In Bearbeitung",
+    'qm.s.DONE': "Erledigt",
+    'qm.s.CANCELLED': "Verworfen",
+    'qm.priority': "Priorität",
+    'qm.due': "Fällig",
+    'qm.nextMonday': "Nächsten Montag",
+    'qm.inWeek': "In einer Woche",
+    'qm.noDue': "Fälligkeit entfernen",
+    'qm.pomodoro': "Pomodoro starten",
+    'qm.stopwatch': "Zeiterfassung starten",
+    'qm.comment': "Kommentar …",
+    'qm.person': "Person zuordnen …",
+    'qm.project': "Projekt wechseln …",
+    'cap.title': "Aufgabe schnell erfassen",
+    'cap.placeholder': "z. B. @Juri Stammdaten prüfen morgen #kuka !",
+    'cap.help': "#projekt · @person = verantwortlich · Datum (heute, morgen, Freitag, 15.12., KW 51, in 3 Tagen, nächste Woche) · ! für hohe Priorität · ein Link. Enter speichert.",
+    'cap.noProject': "Ohne Projekt (Tagesnotiz)",
+    'cap.me': "ich",
+    'cap.save': "Aufgabe speichern",
+    'cap.done': "Aufgabe {nr} angelegt.",
+    'cap.failed': "Die Aufgabe konnte nicht angelegt werden.",
     'set.h.todo': "Microsoft To Do",
     'set.todo.desc': "Deine eigenen offenen Aufgaben erscheinen in Microsoft To Do, eine Liste je Projekt. Erledigt, Fälligkeit und Stern aus To Do kommen zurück in die Notizen. Läuft nur auf Geräten, an denen du angemeldet bist.",
     'set.todo.client.name': "Anwendungs-ID (Client-ID)",
@@ -1276,9 +1412,10 @@ class NoteModal extends Modal {
 /* ---------- Dashboard ---------- */
 
 class DashboardChild extends MarkdownRenderChild {
-  constructor(plugin, source, containerEl, sourcePath) {
+  constructor(plugin, source, containerEl, sourcePath, filter) {
     super(containerEl);
     this.plugin = plugin;
+    this.filter = filter || {};
     this.extra = String(source || '').split('\n').map((s) => s.trim()).filter(Boolean);
     this.sourcePath = sourcePath;
     this.sig = null;
@@ -1329,15 +1466,19 @@ class DashboardChild extends MarkdownRenderChild {
     root.empty();
     root.addClass('tcc-dashboard');
     if (!this.plugin.tasksPlugin()) root.createDiv({ cls: 'tcc-dashboard-note', text: t('dash.noTasks') });
+    const only = this.filter.project || '';
     for (const g of model.groups) {
-      if (g.name) root.createEl('h2', { cls: 'tcc-group', text: g.name });
-      for (const p of g.projects) {
+      const projects = only ? g.projects.filter((p) => p.tag === only) : g.projects;
+      if (!projects.length) continue;
+      if (g.name && !only) root.createEl('h2', { cls: 'tcc-group', text: g.name });
+      for (const p of projects) {
         const h3 = root.createEl('h3', { cls: 'tcc-project' });
         this.link(h3, p);
         if (p.umbrella) h3.appendText(' (' + t('dash.umbrella') + ')');
         await this.blocks(root, 'tags include ' + p.tag);
       }
     }
+    if (only) return;
     root.createEl('h2', { cls: 'tcc-group', text: t('dash.unassigned') });
     root.createEl('h3', { cls: 'tcc-project', text: t('dash.noProject') });
     await this.blocks(root, 'tags do not include ' + C.prefix);
@@ -1347,7 +1488,7 @@ class DashboardChild extends MarkdownRenderChild {
 
   async blocks(root, filter) {
     const split = this.plugin.settings.splitByOwner && !!C.marker;
-    const variants = split ? [['mine', mineFilter()], ['others', othersFilter()]] : [['all', null]];
+    const variants = split ? (this.filter.mine ? [['mine', mineFilter()]] : [['mine', mineFilter()], ['others', othersFilter()]]) : [['all', null]];
     for (const [key, ownerFilter] of variants) {
       const block = root.createDiv({ cls: 'tcc-block' });
       block.createEl('h4', { cls: 'tcc-block-title', text: t('dash.' + key) });
@@ -1471,6 +1612,16 @@ class CommandCenterSettingTab extends PluginSettingTab {
           toggle('statusStyles', 'statusStyles'),
           toggle('hideProjectTags', 'hideTags'),
           toggle('localizedCounts', 'counts'),
+        ],
+      },
+      {
+        type: 'group', heading: t('set.h.time'), items: [
+          row('time.pomodoro', { type: 'number', key: 'pomodoroMinutes', min: 1 }),
+          row('time.short', { type: 'number', key: 'shortBreakMinutes', min: 1 }),
+          row('time.long', { type: 'number', key: 'longBreakMinutes', min: 1 }),
+          row('time.rounds', { type: 'number', key: 'pomodoroRounds', min: 1 }),
+          toggle('timerSound', 'time.sound'),
+          text('noProjectPrefix', 'cap.prefix'),
         ],
       },
       {
@@ -2765,7 +2916,7 @@ class ExcelSync {
     const base = (o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o);
     const skip = [C.source, this.plugin.settings.todoSourceLabel].filter(Boolean);
     const latest = history.map((l) => l.replace(/^\s*[-*+]\s+/, '').trim())
-      .filter((l) => l && !skip.some((s) => l.includes(' ' + s + ':'))).pop() || '';
+      .filter((l) => l && !/ ⏱ \d+ min/u.test(l) && !skip.some((s) => l.includes(' ' + s + ':'))).pop() || '';
     const id = blockIdOf(task) || 'h:' + crc32(utf8(task.path + '|' + (task.originalMarkdown || ''))).toString(36);
     const link = linkOf(desc);
     return {
@@ -3303,15 +3454,17 @@ class ExcelSync {
     return prefix + (max + 1);
   }
 
-  async createTask(tag, v, mtime, fileName) {
+  // opts: { notes: [history lines], mine: a row without owner stays yours }. Without tag the task goes into today's daily note.
+  async createTask(tag, v, mtime, fileName, opts) {
+    const o = opts || {};
     const p = this.plugin;
-    const project = await this.project(tag);
-    if (!project) return false;
-    const note = this.app.vault.getFileByPath(project.path);
+    const project = tag ? await this.project(tag) : null;
+    if (tag && !project) return false;
+    const note = project ? this.app.vault.getFileByPath(project.path) : await p.dailyNote();
     if (!note) return false;
     const statuses = await this.statusNames();
-    const people = await p.people(tag, project.name);
-    const prefix = await this.projectPrefix(project);
+    const people = await p.people(tag, project ? project.name : null);
+    const prefix = project ? await this.projectPrefix(project) : String(p.settings.noProjectPrefix || '').trim().toUpperCase();
     const nr = prefix ? await this.nextNumber(prefix) : '';
     const type = this.statusType(v.status, statuses) || 'TODO';
     const sym = (statuses.list.find((x) => normKey(x.name) === normKey(v.status)) || statuses.list.find((x) => x.type === type) || { symbol: ' ' }).symbol;
@@ -3322,8 +3475,8 @@ class ExcelSync {
     if (v.link && C.link) parts.push(linkSegment(v.link, autoLabel(v.link)));
     const owners = this.mapOwners(v.owner, people).parts;
     // A row without owner is not yours: it gets the placeholder for an unknown owner.
-    if (C.marker) parts.push(C.marker + ' ' + (owners.length ? owners : [C.unknown]).join(', '));
-    parts.push(tag);
+    if (C.marker && (owners.length || !o.mine)) parts.push(C.marker + ' ' + (owners.length ? owners : [C.unknown]).join(', '));
+    if (tag) parts.push(tag);
     const code = this.prioCode(v.prio);
     if (code && code !== '3') parts.push({ 0: '🔺', 1: '⏫', 2: '🔼', 4: '🔽', 5: '⏬' }[code]);
     const day = (x) => (x && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : '');
@@ -3334,8 +3487,8 @@ class ExcelSync {
     if (nr) parts.push('^' + nr.toLowerCase());
     const stamp = this.stampAt(mtime);
     const label = p.settings.excelSourceLabel || '📊 Excel';
-    const notes = [noteText(t('w.fromFile', { file: fileName }), label, stamp)];
-    if (v.feedback) notes.push(noteText(t('w.feedback', { text: quote(v.feedback) }), label, stamp));
+    const notes = o.notes || [noteText(t('w.fromFile', { file: fileName }), label, stamp)];
+    if (v.feedback && !o.notes) notes.push(noteText(t('w.feedback', { text: quote(v.feedback) }), label, stamp));
     const heading = String(p.settings.newTaskHeading || '').trim();
     const block = [parts.join(' ')].concat(notes.map((n) => '    - ' + n));
     await this.app.vault.process(note, (data) => {
@@ -3367,7 +3520,7 @@ class ExcelSync {
       lines.splice(at, 0, ...block);
       return lines.join(eol);
     });
-    return true;
+    return nr || true;
   }
 
   /* --- automatic checks --- */
@@ -3713,7 +3866,7 @@ class TodoSync {
     const others = ownerTokens(desc).filter((o) => !C.me || !o.startsWith(C.me)).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
     const link = linkOf(desc);
     const skip = [C.source, this.s.todoSourceLabel].filter(Boolean);
-    const hist = history.map((l) => plainLinks(l.replace(/^\s*[-*+]\s+/, '').trim())).filter((l) => l && !skip.some((s) => l.includes(' ' + s + ':')));
+    const hist = history.map((l) => plainLinks(l.replace(/^\s*[-*+]\s+/, '').trim())).filter((l) => l && !/ ⏱ \d+ min/u.test(l) && !skip.some((s) => l.includes(' ' + s + ':')));
     const vault = this.app.vault.getName();
     const lines = [(project ? project + ' · ' : '') + t('todo.note.from', { source: sourceTitle(task.path) })];
     if (others.length) lines.push(t('todo.note.with') + ': ' + others.join(', '));
@@ -4282,6 +4435,10 @@ class TimelineChild extends MarkdownRenderChild {
     const extra = this.group === 'project' ? it.owners.join(', ') : it.project;
     if (extra) label.createSpan({ cls: 'tcc-tl-sub', text: extra });
     label.addEventListener('click', (ev) => void this.plugin.openSource(it.task, ev));
+    label.addEventListener('contextmenu', (ev) => {
+      ev.preventDefault();
+      showTaskMenu(this.plugin, ev, it.task);
+    });
     setTooltip(label, (it.nr ? it.nr + ' ' : '') + it.text);
     const lane = row.createDiv({ cls: 'tcc-tl-lane' });
     const a = Math.max(it.a, from);
@@ -4317,6 +4474,10 @@ class TimelineChild extends MarkdownRenderChild {
   }
 
   interact(el, it, dayW) {
+    el.addEventListener('contextmenu', (ev) => {
+      ev.preventDefault();
+      showTaskMenu(this.plugin, ev, it.task);
+    });
     const canDrag = !Platform.isMobile && it.open && (it.due !== null || it.planned);
     if (canDrag) el.createDiv({ cls: 'tcc-tl-handle' });
     el.addEventListener('pointerdown', (ev) => {
@@ -4357,7 +4518,7 @@ class TimelineChild extends MarkdownRenderChild {
 /* ---------- Planner: calendar, agenda, kanban, heatmap (and the timeline) ---------- */
 
 const PL_BLOCK = 'tasks-command-center-planner';
-const PL_VIEWS = ['timeline', 'calendar', 'agenda', 'kanban', 'heatmap'];
+const PL_VIEWS = ['list', 'timeline', 'calendar', 'agenda', 'kanban', 'heatmap', 'time'];
 
 const plOptions = (source) => {
   const o = {};
@@ -4456,8 +4617,8 @@ class PlannerChild extends MarkdownRenderChild {
   /* --- frame --- */
 
   async draw() {
-    const items = this.view === 'timeline' ? [] : await this.collect();
-    if (this.view === 'timeline') await this.collect();
+    const items = ['timeline', 'list', 'time'].includes(this.view) ? [] : await this.collect();
+    if (['timeline', 'list', 'time'].includes(this.view)) await this.collect();
     const root = this.containerEl;
     root.empty();
     root.addClass('tcc-planner');
@@ -4470,6 +4631,10 @@ class PlannerChild extends MarkdownRenderChild {
       const b = tabs.createEl('button', { cls: 'tcc-pl-tab' + (this.view === v ? ' is-active' : ''), text: t('pl.view.' + v) });
       b.addEventListener('click', () => {
         this.view = v;
+        if (!this.sourcePath) {
+          this.plugin.settings.lastView = v;
+          void this.plugin.saveData(this.plugin.settings);
+        }
         this.refresh();
       });
     }
@@ -4485,7 +4650,11 @@ class PlannerChild extends MarkdownRenderChild {
     this.toggle(bar, t('tl.mine'), this.mine, () => { this.mine = !this.mine; });
     this.toggle(bar, t('tl.done'), this.done, () => { this.done = !this.done; });
     const body = root.createDiv({ cls: 'tcc-pl-body' });
-    if (this.view === 'timeline') {
+    if (this.view === 'list') {
+      const holder = body.createDiv();
+      this.sub = this.addChild(new DashboardChild(this.plugin, 'sort by description\nshow tree\nhide tags\nhide created date', holder, this.sourcePath, { project: this.project, mine: this.mine }));
+    } else if (this.view === 'time') await renderTimeStats(this, body);
+    else if (this.view === 'timeline') {
       const holder = body.createDiv();
       const src = ['zoom: month', 'group: project', 'embedded: true', 'mine: ' + this.mine, 'done: ' + this.done, this.project ? 'project: ' + this.project : ''].join('\n');
       this.sub = this.addChild(new TimelineChild(this.plugin, src, holder, this.sourcePath));
@@ -4529,6 +4698,10 @@ class PlannerChild extends MarkdownRenderChild {
   }
 
   clickable(el, it) {
+    el.addEventListener('contextmenu', (ev) => {
+      ev.preventDefault();
+      showTaskMenu(this.plugin, ev, it.task);
+    });
     el.addEventListener('click', (ev) => {
       if (this.dragging) return;
       if (Keymap.isModEvent(ev)) {
@@ -4967,6 +5140,570 @@ const createOutlookEvent = async (plugin, task) => {
   new Notice(t('cal.done', { when }));
 };
 
+/* ---------- Time tracking and Pomodoro ---------- */
+
+const TIMER_KEY = 'tasks-command-center-timer';
+const TIME_LINE = /^\s*[-*+]\s+(.+?)\s+⏱\s*(\d+)\s*min(\s*🍅)?/u;
+
+const fmtClock = (ms) => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s % 60).padStart(2, '0');
+};
+
+const fmtMinutes = (n) => (n >= 60 ? Math.floor(n / 60) + ' h ' + String(n % 60).padStart(2, '0') + ' min' : n + ' min');
+
+class TimeTracker {
+  constructor(plugin) {
+    this.plugin = plugin;
+    this.app = plugin.app;
+    this.state = null;
+    this.el = null;
+  }
+
+  load() {
+    try {
+      this.state = JSON.parse(this.app.loadLocalStorage(TIMER_KEY) || 'null');
+    } catch {
+      this.state = null;
+    }
+    if (!Platform.isMobile) {
+      this.el = this.plugin.addStatusBarItem();
+      this.el.addClass('tcc-timer');
+      this.el.addEventListener('click', (ev) => this.menu(ev));
+    }
+    this.plugin.registerInterval(window.setInterval(() => this.update(), 1000));
+    this.update();
+  }
+
+  save() {
+    this.app.saveLocalStorage(TIMER_KEY, this.state ? JSON.stringify(this.state) : null);
+  }
+
+  ref(task) {
+    const nr = numberOf(task.description);
+    return {
+      path: task.path, block: blockIdOf(task), desc: task.description,
+      title: (nr ? nr + ' ' : '') + plainTitle(coreText(task.description)).replace(/^[A-Z]{1,4}\d+\s+/, ''),
+    };
+  }
+
+  findTask(ref) {
+    const all = this.plugin.tasksOf(this.plugin.tasksPlugin());
+    return all.find((x) => ref.block && blockIdOf(x) === ref.block)
+      || all.find((x) => x.path === ref.path && x.description === ref.desc) || null;
+  }
+
+  runningFor(task) {
+    const st = this.state;
+    return !!(st && st.mode !== 'break' && ((st.block && st.block === blockIdOf(task)) || (st.path === task.path && st.desc === task.description)));
+  }
+
+  async start(task, mode) {
+    if (this.state && this.state.mode !== 'break') await this.stop(true);
+    const s = this.plugin.settings;
+    const now = Date.now();
+    const round = this.state ? this.state.round || 0 : 0;
+    this.state = { mode, ...this.ref(task), start: now, end: mode === 'pomodoro' ? now + (Number(s.pomodoroMinutes) || 25) * 60000 : 0, round };
+    this.save();
+    this.update();
+    new Notice(t(mode === 'pomodoro' ? 'time.startedPomodoro' : 'time.started', { task: this.state.title }));
+  }
+
+  // Stops the running timer and writes the time into the history of the task.
+  async stop(silent) {
+    const st = this.state;
+    if (!st) return;
+    this.state = null;
+    this.save();
+    this.update();
+    if (st.mode === 'break') return;
+    const minutes = Math.max(1, Math.round((Math.min(Date.now(), st.end || Date.now()) - st.start) / 60000));
+    await this.record(st, minutes, false);
+    if (!silent) new Notice(t('time.recorded', { n: fmtMinutes(minutes), task: st.title }));
+  }
+
+  cancel() {
+    this.state = null;
+    this.save();
+    this.update();
+  }
+
+  async record(st, minutes, pomodoro) {
+    const task = this.findTask(st);
+    if (!task) {
+      new Notice(t('time.lost', { task: st.title, n: minutes }), 12000);
+      return;
+    }
+    const stamp = moment(st.start).format(C.dateFmt + ' ' + C.timeFmt);
+    await this.plugin.insertNote(task, stamp + ' ⏱ ' + minutes + ' min' + (pomodoro ? ' 🍅' : ''));
+  }
+
+  update() {
+    const st = this.state;
+    if (st && (st.mode === 'pomodoro' || st.mode === 'break') && Date.now() >= st.end) {
+      void this.finishPhase();
+      return;
+    }
+    if (!this.el) return;
+    this.el.toggleClass('is-idle', !st);
+    if (!st) {
+      this.el.setText('');
+      return;
+    }
+    const ms = st.mode === 'stopwatch' ? Date.now() - st.start : st.end - Date.now();
+    const icon = { pomodoro: '🍅', stopwatch: '⏱', break: '☕' }[st.mode];
+    this.el.setText(icon + ' ' + fmtClock(ms) + (st.mode === 'break' ? ' ' + t('time.break') : ' · ' + st.title.slice(0, 28)));
+  }
+
+  async finishPhase() {
+    const st = this.state;
+    if (!st || this.finishing) return;
+    this.finishing = true;
+    try {
+      const s = this.plugin.settings;
+      if (st.mode === 'pomodoro') {
+        this.state = null;
+        await this.record(st, Number(s.pomodoroMinutes) || 25, true);
+        const round = (st.round || 0) + 1;
+        const long = round % (Number(s.pomodoroRounds) || 4) === 0;
+        const minutes = long ? Number(s.longBreakMinutes) || 15 : Number(s.shortBreakMinutes) || 5;
+        this.state = { mode: 'break', title: st.title, path: st.path, block: st.block, desc: st.desc, start: Date.now(), end: Date.now() + minutes * 60000, round };
+        this.chime();
+        new Notice(t('time.pomodoroDone', { task: st.title, n: minutes }), 15000);
+      } else {
+        this.state = null;
+        this.chime();
+        new Notice(t('time.breakDone'), 15000);
+      }
+      this.save();
+      this.update();
+    } finally {
+      this.finishing = false;
+    }
+  }
+
+  chime() {
+    if (!this.plugin.settings.timerSound) return;
+    try {
+      const ctx = new AudioContext();
+      for (const [i, f] of [880, 1320].entries()) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.frequency.value = f;
+        o.connect(g);
+        g.connect(ctx.destination);
+        const at = ctx.currentTime + i * 0.25;
+        g.gain.setValueAtTime(0.12, at);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.6);
+        o.start(at);
+        o.stop(at + 0.6);
+      }
+    } catch {
+      // no sound available
+    }
+  }
+
+  menu(ev) {
+    const st = this.state;
+    if (!st) return;
+    const m = new Menu();
+    if (st.mode !== 'break') m.addItem((i) => i.setTitle(t('time.stopSave')).setIcon('square').onClick(() => void this.stop()));
+    m.addItem((i) => i.setTitle(t('time.cancel')).setIcon('x').onClick(() => this.cancel()));
+    const task = this.findTask(st);
+    if (task) m.addItem((i) => i.setTitle(t('time.openTask')).setIcon('file-text').onClick(() => void this.plugin.openSource(task, ev)));
+    m.showAtMouseEvent(ev);
+  }
+
+  // All time entries in the history of the tasks: [{ day, minutes, pomodoro, task, tag, project, nr, text }].
+  async entries() {
+    const p = this.plugin;
+    const names = new Map((await p.projectEntries()).map((x) => [x.tag, x.name]));
+    const byFile = new Map();
+    for (const x of p.tasksOf(p.tasksPlugin())) {
+      if (!byFile.has(x.path)) byFile.set(x.path, []);
+      byFile.get(x.path).push(x);
+    }
+    const out = [];
+    for (const [path, list] of byFile) {
+      const file = this.app.vault.getFileByPath(path);
+      if (!file) continue;
+      const text = await this.app.vault.cachedRead(file);
+      if (!text.includes('⏱')) continue;
+      const lines = text.split(/\r?\n/);
+      for (const task of list) {
+        const i = findTaskLine(lines, task);
+        if (i < 0) continue;
+        for (const l of childLines(lines, i)) {
+          const m = TIME_LINE.exec(l);
+          if (!m) continue;
+          const when = moment(m[1], C.dateFmt + ' ' + C.timeFmt, true);
+          if (!when.isValid()) continue;
+          const tag = (task.tags || []).find((g) => g.startsWith(C.prefix)) || '';
+          out.push({
+            day: when.format('YYYY-MM-DD'), minutes: Number(m[2]), pomodoro: !!m[3], task, tag, project: names.get(tag) || t('dash.noProject'),
+            nr: numberOf(task.description), text: plainTitle(coreText(task.description)).replace(/^[A-Z]{1,4}\d+\s+/, ''),
+          });
+        }
+      }
+    }
+    return out;
+  }
+}
+
+// Statistics tab: sums per day, project and task for a period.
+const renderTimeStats = async (planner, body) => {
+  const plugin = planner.plugin;
+  const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
+  const ranges = { week: t('time.r.week'), month: t('time.r.month'), d30: t('time.r.d30'), all: t('time.r.all') };
+  planner.timeRange = planner.timeRange || 'week';
+  for (const [k, label] of Object.entries(ranges)) planner.button(bar, label, () => { planner.timeRange = k; }, planner.timeRange === k);
+  const today = moment().startOf('day');
+  const from = { week: today.clone().startOf('isoWeek'), month: today.clone().startOf('month'), d30: today.clone().subtract(29, 'days'), all: moment('2000-01-01') }[planner.timeRange];
+  const fromIso = from.format('YYYY-MM-DD');
+  let entries = (await plugin.time.entries()).filter((e) => e.day >= fromIso);
+  if (planner.project) entries = entries.filter((e) => e.tag === planner.project);
+  if (planner.mine) entries = entries.filter((e) => isMine(e.task.description));
+  const st = plugin.time.state;
+  if (st) {
+    const run = body.createDiv({ cls: 'tcc-time-running' });
+    run.createSpan({ text: ({ pomodoro: '🍅 ', stopwatch: '⏱ ', break: '☕ ' }[st.mode]) + st.title });
+    if (st.mode !== 'break') run.createEl('button', { text: t('time.stopSave') }).addEventListener('click', () => void plugin.time.stop().then(() => planner.refresh()));
+  }
+  const total = entries.reduce((n, e) => n + e.minutes, 0);
+  const days = new Set(entries.map((e) => e.day)).size;
+  const tiles = body.createDiv({ cls: 'tcc-time-tiles' });
+  const tile = (label, value) => {
+    const el = tiles.createDiv({ cls: 'tcc-time-tile' });
+    el.createDiv({ cls: 'tcc-time-value', text: value });
+    el.createDiv({ cls: 'tcc-time-label', text: label });
+  };
+  tile(t('time.total'), fmtMinutes(total));
+  tile(t('time.pomodoros'), String(entries.filter((e) => e.pomodoro).length));
+  tile(t('time.tasks'), String(new Set(entries.map((e) => e.task.path + '|' + e.task.description)).size));
+  tile(t('time.perDay'), fmtMinutes(days ? Math.round(total / days) : 0));
+  if (!entries.length) {
+    body.createDiv({ cls: 'tcc-tl-empty', text: t('time.empty') });
+    return;
+  }
+  // Bars for the last 14 days of the period
+  const chart = body.createDiv({ cls: 'tcc-time-chart' });
+  const span = Math.min(14, today.diff(from, 'days') + 1);
+  const perDay = new Map();
+  for (const e of entries) perDay.set(e.day, (perDay.get(e.day) || 0) + e.minutes);
+  const max = Math.max(1, ...perDay.values());
+  for (let k = span - 1; k >= 0; k--) {
+    const d = today.clone().subtract(k, 'days');
+    const n = perDay.get(d.format('YYYY-MM-DD')) || 0;
+    const col = chart.createDiv({ cls: 'tcc-time-col' });
+    const b = col.createDiv({ cls: 'tcc-time-bar' });
+    b.setCssProps({ '--h': Math.round((n / max) * 100) + '%' });
+    setTooltip(b, d.format('dd, ' + C.dateFmt) + ': ' + fmtMinutes(n));
+    col.createDiv({ cls: 'tcc-time-day', text: d.format('dd') });
+  }
+  const table = (title, rows) => {
+    const sec = body.createDiv({ cls: 'tcc-pl-section' });
+    sec.createDiv({ cls: 'tcc-pl-section-head', text: title });
+    for (const [label, minutes, onClick] of rows) {
+      const r = sec.createDiv({ cls: 'tcc-time-row' });
+      r.createSpan({ cls: 'tcc-time-name', text: label });
+      const meter = r.createSpan({ cls: 'tcc-time-meter' });
+      meter.createSpan().setCssProps({ '--w': Math.round((minutes / total) * 100) + '%' });
+      r.createSpan({ cls: 'tcc-time-sum', text: fmtMinutes(minutes) });
+      if (onClick) r.addEventListener('click', onClick);
+    }
+  };
+  const sum = (key) => {
+    const m = new Map();
+    for (const e of entries) {
+      const k = key(e);
+      if (!m.has(k)) m.set(k, { minutes: 0, e });
+      m.get(k).minutes += e.minutes;
+    }
+    return Array.from(m.entries()).sort((a, b) => b[1].minutes - a[1].minutes);
+  };
+  table(t('time.byProject'), sum((e) => e.project).map(([k, v]) => [k, v.minutes]));
+  table(t('time.byTask'), sum((e) => e.task.path + '|' + e.task.description).slice(0, 15)
+    .map(([, v]) => [(v.e.nr ? v.e.nr + ' ' : '') + v.e.text, v.minutes, (ev) => void plugin.openSource(v.e.task, ev)]));
+};
+
+/* ---------- Quick menu and quick capture ---------- */
+
+const WEEKDAYS = {
+  montag: 1, mo: 1, monday: 1, mon: 1, dienstag: 2, di: 2, tuesday: 2, tue: 2, mittwoch: 3, mi: 3, wednesday: 3, wed: 3,
+  donnerstag: 4, do: 4, thursday: 4, thu: 4, freitag: 5, fr: 5, friday: 5, fri: 5, samstag: 6, sa: 6, saturday: 6, sat: 6,
+  sonntag: 7, so: 7, sunday: 7, sun: 7,
+};
+
+// Finds a date in free text. Returns { iso, from, to } (positions of the phrase) or null.
+const parseDate = (text, today) => {
+  const base = moment(today, 'YYYY-MM-DD');
+  const lead = '(?:(?:bis|am|zum|until|by|due|on)\\s+)?';
+  const tries = [
+    [new RegExp('\\b' + lead + '(heute|today)\\b', 'i'), () => base.clone()],
+    [new RegExp('\\b' + lead + '(übermorgen)\\b', 'i'), () => base.clone().add(2, 'days')],
+    [new RegExp('\\b' + lead + '(morgen|tomorrow)\\b', 'i'), () => base.clone().add(1, 'days')],
+    [new RegExp('\\b' + lead + '(?:in\\s+)(\\d+)\\s+(tagen|tage|tag|days?|wochen|woche|weeks?)\\b', 'i'),
+      (m) => base.clone().add(Number(m[1]), /^(w)/i.test(m[2]) ? 'weeks' : 'days')],
+    [new RegExp('\\b' + lead + '(?:ende\\s+|end of\\s+)?(?:kw|cw|week)\\s*(\\d{1,2})\\b', 'i'),
+      (m) => base.clone().isoWeek(Number(m[1])).isoWeekday(/^anfang/i.test(m[0]) ? 1 : 5)],
+    [new RegExp('\\b' + lead + '(nächste woche|naechste woche|next week)\\b', 'i'), () => base.clone().add(1, 'week').isoWeekday(1)],
+    [new RegExp('\\b' + lead + '(ende des monats|monatsende|end of month)\\b', 'i'), () => base.clone().endOf('month')],
+    [new RegExp('\\b' + lead + '(\\d{4}-\\d{2}-\\d{2})\\b'), (m) => moment(m[1], 'YYYY-MM-DD', true)],
+    [new RegExp('\\b' + lead + '(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?(?=\\s|$|[,;])'), (m) => {
+      const y = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : base.year();
+      let d = moment({ year: y, month: Number(m[2]) - 1, date: Number(m[1]) });
+      if (!m[3] && d.isBefore(base, 'day')) d = d.add(1, 'year');
+      return d;
+    }],
+    [new RegExp('\\b' + lead + '(' + Object.keys(WEEKDAYS).join('|') + ')\\b', 'i'), (m) => {
+      const wd = WEEKDAYS[m[1].toLowerCase()];
+      const d = base.clone().isoWeekday(wd);
+      return d.isAfter(base, 'day') ? d : d.add(1, 'week');
+    }],
+  ];
+  for (const [re, make] of tries) {
+    const m = re.exec(text);
+    if (!m) continue;
+    const d = make(m);
+    if (d && d.isValid()) return { iso: d.format('YYYY-MM-DD'), from: m.index, to: m.index + m[0].length };
+  }
+  return null;
+};
+
+// Parses a quick capture line: text, #project, @person, date, !priority, link.
+const parseCapture = (input, ctx) => {
+  let s = ' ' + String(input || '') + ' ';
+  const out = { project: null, people: [], due: '', prio: '', link: '', text: '' };
+  s = s.replace(/\s(https?:\/\/\S+)/, (m, u) => {
+    out.link = u;
+    return ' ';
+  });
+  s = s.replace(/\s#([\p{L}\p{N}_\-/]+)/u, (m, w) => {
+    const p = ctx.findProject(w);
+    if (!p) return m;
+    out.project = p;
+    return ' ';
+  });
+  s = s.replace(/\s@"([^"]+)"|\s@([\p{L}\p{N}_\-.]+)/gu, (m, a, b) => {
+    const p = ctx.findPerson(a || b, out.project);
+    if (!p) return m;
+    if (!out.people.includes(p)) out.people.push(p);
+    return ' ';
+  });
+  s = s.replace(/\s(!!?|dringend|wichtig|urgent|important)(?=\s)/i, () => {
+    out.prio = '1';
+    return ' ';
+  });
+  const d = parseDate(s, ctx.today);
+  if (d) {
+    out.due = d.iso;
+    s = s.slice(0, d.from) + ' ' + s.slice(d.to);
+  }
+  out.text = s.replace(/\s+/g, ' ').trim();
+  return out;
+};
+
+class CaptureModal extends Modal {
+  constructor(plugin, initial) {
+    super(plugin.app);
+    this.plugin = plugin;
+    this.initial = initial || '';
+  }
+  async onOpen() {
+    const { contentEl } = this;
+    const p = this.plugin;
+    this.modalEl.addClass('tcc-capture-modal');
+    this.titleEl.setText(t('cap.title'));
+    const projects = await p.projects();
+    const people = await p.people('', null);
+    const members = new Map();
+    for (const x of projects) if (x.tag) members.set(x.tag, new Set((await p.people(x.tag, x.name)).filter((y) => y.inProject).map((y) => y.name)));
+    const norm = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const ctx = {
+      today: isoDay(new Date()),
+      findProject: (w) => {
+        const k = norm(w);
+        return projects.find((x) => x.tag && norm(x.tag.replace(C.prefix, '')) === k)
+          || projects.find((x) => x.tag && norm(x.name).startsWith(k)) || projects.find((x) => x.tag && norm(x.name).includes(k)) || null;
+      },
+      findPerson: (w, project) => {
+        const k = w.toLowerCase();
+        const hit = people.find((x) => x.name.toLowerCase() === k) || people.find((x) => (x.aliases || []).some((a) => a.toLowerCase() === k));
+        if (hit) return hit.name;
+        const first = people.filter((x) => x.name.toLowerCase().split(' ')[0] === k);
+        if (first.length === 1) return first[0].name;
+        const tag = project ? project.tag : sel.value;
+        const inProject = first.filter((x) => members.has(tag) && members.get(tag).has(x.name));
+        return inProject.length === 1 ? inProject[0].name : null;
+      },
+    };
+    const input = contentEl.createEl('input', { cls: 'tcc-capture-input', attr: { type: 'text', placeholder: t('cap.placeholder') } });
+    input.value = this.initial;
+    const sel = contentEl.createEl('select', { cls: 'dropdown tcc-capture-project' });
+    for (const x of projects) sel.createEl('option', { text: x.tag ? x.name : t('cap.noProject'), value: x.tag });
+    const last = p.settings.lastCaptureProject || '';
+    sel.value = projects.some((x) => x.tag === last) ? last : '';
+    let manual = false;
+    sel.addEventListener('change', () => {
+      manual = true;
+      render();
+    });
+    const preview = contentEl.createDiv({ cls: 'tcc-capture-preview' });
+    contentEl.createDiv({ cls: 'tcc-note-label', text: t('cap.help') });
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    const ok = bar.createEl('button', { cls: 'mod-cta', text: t('cap.save') });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+    let parsed = null;
+    const render = () => {
+      parsed = parseCapture(input.value, ctx);
+      if (parsed.project && !manual) sel.value = parsed.project.tag;
+      preview.empty();
+      const tag = sel.value;
+      const pr = projects.find((x) => x.tag === tag);
+      const parts = [];
+      if (parsed.text) parts.push(parsed.text);
+      parts.push(pr && pr.tag ? pr.name : t('cap.noProject'));
+      parts.push(C.marker + ' ' + (parsed.people.length ? parsed.people.join(', ') : C.me || t('cap.me')));
+      if (parsed.due) parts.push('📅 ' + moment(parsed.due).format('dd, ' + C.dateFmt));
+      if (parsed.prio) parts.push('⏫');
+      if (parsed.link) parts.push(C.link + ' ' + autoLabel(parsed.link));
+      for (const part of parts) preview.createSpan({ cls: 'tcc-capture-part', text: part });
+      ok.disabled = !parsed.text;
+    };
+    input.addEventListener('input', () => {
+      manual = false;
+      render();
+    });
+    const save = async () => {
+      if (!parsed || !parsed.text) return;
+      const tag = sel.value;
+      p.settings.lastCaptureProject = tag;
+      await p.saveSettings();
+      this.close();
+      await p.captureTask(tag, parsed);
+    };
+    ok.addEventListener('click', () => void save());
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && !ev.isComposing) {
+        ev.preventDefault();
+        void save();
+      }
+    });
+    render();
+    window.setTimeout(() => input.focus(), 0);
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+}
+
+// Context menu for a task anywhere it is rendered (queries, dashboard, planner).
+const showTaskMenu = (plugin, ev, task) => {
+  const m = new Menu();
+  const today = moment().startOf('day');
+  const item = (title, icon, run, checked) => m.addItem((i) => {
+    i.setTitle(title).setIcon(icon).onClick(() => void Promise.resolve(run()));
+    if (checked) i.setChecked(true);
+  });
+  m.addItem((i) => i.setTitle(t('qm.status')).setIsLabel(true));
+  for (const [type, icon] of [['TODO', 'circle'], ['IN_PROGRESS', 'circle-dot'], ['DONE', 'check-circle'], ['CANCELLED', 'x-circle']]) {
+    item(t('qm.s.' + type), icon, () => plugin.setTaskStatus(task, type), task.status.type === type);
+  }
+  m.addSeparator();
+  m.addItem((i) => i.setTitle(t('qm.priority')).setIsLabel(true));
+  for (const code of ['1', '2', '3', '4']) item(t('prio.' + PRIO[code][0]) + ' ' + (code === '3' ? '' : PRIO[code][1]), 'flag', () => plugin.setTaskPriority(task, code), task.priority === code);
+  m.addSeparator();
+  m.addItem((i) => i.setTitle(t('qm.due')).setIsLabel(true));
+  const dueAt = (d) => () => plugin.setTaskDate(task, 'dueDate', d.format('YYYY-MM-DD'));
+  item(t('tl.today'), 'calendar', dueAt(today));
+  item(t('pl.tomorrow'), 'calendar', dueAt(today.clone().add(1, 'day')));
+  item(t('qm.nextMonday'), 'calendar', dueAt(today.clone().add(1, 'week').isoWeekday(1)));
+  item(t('qm.inWeek'), 'calendar', dueAt(today.clone().add(7, 'days')));
+  if (task.dueDate && task.dueDate.isValid && task.dueDate.isValid()) {
+    item(t('qm.noDue'), 'calendar-x', () => plugin.change(null, task, (cur) => plugin.withChanges(cur, { dueDate: null }).toFileLineString()));
+  }
+  m.addSeparator();
+  const running = plugin.time.runningFor(task);
+  if (running) item(t('time.stopSave'), 'square', () => plugin.time.stop());
+  else {
+    item(t('qm.pomodoro'), 'timer', () => plugin.time.start(task, 'pomodoro'));
+    item(t('qm.stopwatch'), 'clock', () => plugin.time.start(task, 'stopwatch'));
+  }
+  m.addSeparator();
+  item(t('qm.comment'), 'message-square', () => plugin.commentOnTask(task));
+  item(t('qm.person'), 'user-plus', () => plugin.choosePerson(null, task));
+  item(t('qm.project'), 'tag', async () => {
+    const items = await plugin.projects();
+    const current = (C.tag.exec(task.description || '') || [])[0] || '';
+    new ProjectModal(plugin.app, items, current, (p) => void plugin.change(null, task, (cur) => {
+      const d = setTagInDescription(cur.description, p.tag);
+      return d === cur.description ? null : plugin.withChanges(cur, { description: d }).toFileLineString();
+    })).open();
+  });
+  if (C.link) {
+    item(t('menu.setLink'), 'link', () => new LinkModal(plugin.app, linkOf(task.description), (res) => {
+      if (!res) return;
+      void plugin.change(null, task, (cur) => {
+        const d = setLinkInDescription(cur.description, res.url, res.url ? res.label || autoLabel(res.url) : '');
+        return d === cur.description ? null : plugin.withChanges(cur, { description: d }).toFileLineString();
+      });
+    }).open());
+  }
+  if (plugin.todo.signedIn()) {
+    item(t('menu.outlook'), 'calendar-plus', () => createOutlookEvent(plugin, task));
+  }
+  m.addSeparator();
+  item(t('time.openTask'), 'file-text', () => plugin.openSource(task, ev));
+  m.showAtMouseEvent(ev);
+};
+
+/* ---------- The view "Tasks Command Center": list, planner views and time in one place ---------- */
+
+const VIEW_TYPE = 'tasks-command-center-view';
+
+class CommandCenterView extends ItemView {
+  constructor(leaf, plugin) {
+    super(leaf);
+    this.plugin = plugin;
+  }
+  getViewType() {
+    return VIEW_TYPE;
+  }
+  getDisplayText() {
+    return 'Tasks Command Center';
+  }
+  getIcon() {
+    return 'layout-dashboard';
+  }
+  async onOpen() {
+    const root = this.contentEl;
+    root.empty();
+    root.addClass('tcc-view');
+    const head = root.createDiv({ cls: 'tcc-view-head' });
+    head.createDiv({ cls: 'tcc-view-title', text: 'Tasks Command Center' });
+    const actions = head.createDiv({ cls: 'tcc-view-actions' });
+    const action = (icon, tip, run) => {
+      const b = actions.createEl('button', { cls: 'clickable-icon' });
+      setIcon(b, icon);
+      setTooltip(b, tip);
+      b.addEventListener('click', run);
+    };
+    action('plus-circle', t('cap.title'), () => new CaptureModal(this.plugin).open());
+    if (this.plugin.todo.signedIn()) action('refresh-cw', t('cmd.todoSync'), () => void this.plugin.todo.sync({ show: true }));
+    action('settings', t('view.settings'), () => {
+      this.app.setting.open();
+      this.app.setting.openTabById(this.plugin.manifest.id);
+    });
+    const holder = root.createDiv();
+    this.addChild(new PlannerChild(this.plugin, 'view: ' + (this.plugin.settings.lastView || 'list'), holder, ''));
+  }
+  async onClose() {
+    this.contentEl.empty();
+  }
+}
+
 /* ---------- Plugin ---------- */
 
 class TasksCommandCenter extends obsidian.Plugin {
@@ -4983,6 +5720,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     await this.loadSettings();
     this.excel = new ExcelSync(this);
     this.todo = new TodoSync(this);
+    this.time = new TimeTracker(this);
     this.helpers = {
       setTagInLine, setTagInDescription, splitOwners, ownersOf, removeOwner, addOwner, notePosition,
       findTaskLine, noteText, plainTitle, deadlineOf, coreText, ownerTokens, ownerChanges, mineFilter, othersFilter,
@@ -5153,6 +5891,43 @@ class TasksCommandCenter extends obsidian.Plugin {
       refreshDashboards();
     });
     this.registerInterval(window.setInterval(() => void this.ensurePatched(), 5000));
+
+    // Time tracking, quick menu, quick capture and the view.
+    this.time.load();
+    this.registerView(VIEW_TYPE, (leaf) => new CommandCenterView(leaf, this));
+    this.addRibbonIcon('layout-dashboard', t('cmd.openView'), () => void this.openView());
+    this.addCommand({ id: 'open-view', name: t('cmd.openView'), callback: () => void this.openView() });
+    this.addCommand({ id: 'quick-capture', name: t('cap.title'), callback: () => new CaptureModal(this).open() });
+    const taskCommand = (id, mode) => this.addCommand({
+      id, name: t('cmd.' + id),
+      editorCheckCallback: (checking, editor, ctx) => {
+        const line = editor.getCursor().line;
+        if (checking) return TASK_LINE.test(editor.getLine(line));
+        const path = ctx && ctx.file ? ctx.file.path : (this.app.workspace.getActiveFile() || {}).path;
+        const task = this.taskAt(path, line);
+        if (task) void this.time.start(task, mode);
+        return true;
+      },
+    });
+    taskCommand('pomodoro-start', 'pomodoro');
+    taskCommand('stopwatch-start', 'stopwatch');
+    this.addCommand({
+      id: 'timer-stop', name: t('cmd.timer-stop'),
+      checkCallback: (checking) => {
+        if (checking) return !!this.time.state;
+        void this.time.stop();
+        return true;
+      },
+    });
+    this.registerDomEvent(activeDocument, 'contextmenu', (ev) => {
+      const el = ev.target instanceof Element ? ev.target : null;
+      if (!el || el.closest('input.task-list-item-checkbox, .tcc-pl-chip, .tcc-pl-card, .tcc-pl-entry, .tcc-tl-row, a')) return;
+      const li = el.closest('li.plugin-tasks-list-item');
+      const task = li && this.taskOf.get(li);
+      if (!task) return;
+      ev.preventDefault();
+      showTaskMenu(this, ev, task);
+    });
 
     // Timeline: code block, live refresh when tasks change.
     this.timelines = new Set();
@@ -5915,6 +6690,52 @@ class TasksCommandCenter extends obsidian.Plugin {
     return ok;
   }
 
+  async openView() {
+    const leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE);
+    if (leaves.length) {
+      void this.app.workspace.revealLeaf(leaves[0]);
+      return;
+    }
+    const leaf = this.app.workspace.getLeaf('tab');
+    await leaf.setViewState({ type: VIEW_TYPE, active: true });
+    void this.app.workspace.revealLeaf(leaf);
+  }
+
+  // Today's daily note (folder and format of the core plugin Daily notes); created with a short frontmatter if missing.
+  async dailyNote() {
+    let folder = '';
+    let format = 'YYYY-MM-DD';
+    try {
+      const dn = this.app.internalPlugins.getPluginById('daily-notes');
+      const o = dn && dn.instance && dn.instance.options;
+      if (o) {
+        folder = String(o.folder || '').replace(/^\/+|\/+$/g, '');
+        format = o.format || format;
+      }
+    } catch {
+      // core plugin not available
+    }
+    const path = (folder ? folder + '/' : '') + moment().format(format) + '.md';
+    let file = this.app.vault.getFileByPath(path);
+    if (!file) {
+      const dir = path.split('/').slice(0, -1).join('/');
+      if (dir && !this.app.vault.getAbstractFileByPath(dir)) await this.app.vault.createFolder(dir);
+      file = await this.app.vault.create(path, '---\ntype: daily\ndate: ' + moment().format('YYYY-MM-DD') + '\n---\n');
+    }
+    return file;
+  }
+
+  // Quick capture: a numbered task in the project note (or today's daily note without project).
+  async captureTask(tag, parsed) {
+    const v = {
+      task: parsed.text, owner: parsed.people.join(', '), status: '', prio: parsed.prio ? t('prio.high') : '', due: parsed.due,
+      deadline: '', link: parsed.link, created: '', closed: '', feedback: '',
+    };
+    const res = await this.excel.createTask(tag, v, Date.now(), '', { notes: [], mine: true });
+    if (res) new Notice(t('cap.done', { nr: typeof res === 'string' ? res : '' }));
+    else new Notice(t('cap.failed'));
+  }
+
   // Sets one date field of a task (dueDate, scheduledDate) to the given day.
   async setTaskDate(task, field, iso) {
     return this.change(null, task, (cur) => this.withChanges(cur, { [field]: moment(iso, 'YYYY-MM-DD') }).toFileLineString());
@@ -6297,7 +7118,7 @@ class TasksCommandCenter extends obsidian.Plugin {
 // Pure functions, for tests outside Obsidian.
 TasksCommandCenter.internals = {
   compile, buildWorkbook, zipFiles, unzipFiles, readWorkbook, linkOf, autoLabel, setLinkInDescription, setOwnersInDescription,
-  setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C,
+  setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C, showTaskMenu, parseCapture,
 };
 
 module.exports = TasksCommandCenter;

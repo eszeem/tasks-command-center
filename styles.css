@@ -1031,3 +1031,151 @@ input.tcc-path-input {
   color: var(--color-orange);
   font-size: var(--font-ui-small);
 }
+
+/* ---------- Timer, time statistics ---------- */
+
+.status-bar-item.tcc-timer {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.status-bar-item.tcc-timer.is-idle {
+  display: none;
+}
+.tcc-time-running {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--interactive-accent);
+  border-radius: var(--radius-m);
+  font-weight: var(--font-semibold);
+}
+.tcc-time-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-4);
+}
+.tcc-time-tile {
+  padding: var(--size-4-3);
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+  text-align: center;
+}
+.tcc-time-value {
+  font-size: 1.6em;
+  font-weight: var(--font-bold);
+}
+.tcc-time-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.tcc-time-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 140px;
+  margin-bottom: var(--size-4-4);
+  padding: var(--size-4-2);
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+}
+.tcc-time-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+.tcc-time-bar {
+  min-height: 2px;
+  height: var(--h);
+  border-radius: 4px 4px 0 0;
+  background-color: var(--interactive-accent);
+}
+.tcc-time-day {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 10px;
+  text-align: center;
+}
+.tcc-time-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 1fr 7em;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-2-2) 0;
+  cursor: default;
+}
+.tcc-time-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tcc-time-meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--background-modifier-border);
+}
+.tcc-time-meter span {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  background-color: var(--interactive-accent);
+}
+.tcc-time-sum {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Quick capture ---------- */
+
+.tcc-capture-modal .tcc-capture-input {
+  width: 100%;
+  margin-bottom: var(--size-4-2);
+  font-size: var(--font-ui-medium);
+}
+.tcc-capture-modal .tcc-capture-project {
+  margin-bottom: var(--size-4-2);
+}
+.tcc-capture-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+  min-height: 1.6em;
+  margin-bottom: var(--size-4-2);
+}
+.tcc-capture-part {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--background-modifier-hover);
+  font-size: var(--font-ui-small);
+}
+.tcc-capture-part:first-child {
+  background-color: transparent;
+  font-weight: var(--font-semibold);
+}
+
+/* ---------- The view ---------- */
+
+.tcc-view {
+  padding: var(--size-4-4) var(--size-4-6);
+}
+.tcc-view-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--size-4-2);
+}
+.tcc-view-title {
+  font-size: var(--h2-size);
+  font-weight: var(--font-bold);
+}
+.tcc-view-actions {
+  display: flex;
+  gap: var(--size-2-2);
+}
