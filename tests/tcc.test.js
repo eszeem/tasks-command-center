@@ -164,3 +164,23 @@ test('Microsoft Lists: dates stay the same in the time zone of any site', () => 
   assert.equal(I.listValues({ TccDue: '2026-12-08T12:00:00Z' }).due, '2026-12-08', 'noon as written');
   assert.equal(I.listFields({ id: 'a1', task: 'x'.repeat(400) }).Title.length, 255, 'single lines of text are cut to 255 characters');
 });
+
+test('sorting: Tasks lines and the order of the views', () => {
+  assert.deepEqual(I.sortLines({ key: 'number' }), ['sort by description']);
+  assert.deepEqual(I.sortLines({ key: 'due', reverse: true }), ['sort by due reverse', 'sort by description']);
+  assert.deepEqual(I.sortLines({ key: 'status' }), ['sort by status.type', 'sort by description']);
+  assert.deepEqual(I.sortLines({ key: 'unknown' }), ['sort by description']);
+  const items = [
+    { nr: 'A10', text: 'c', due: '2026-12-20', prio: '3', created: '2026-11-01', sch: '', type: 'TODO' },
+    { nr: 'A2', text: 'a', due: '', prio: '1', created: '2026-12-01', sch: '', type: 'IN_PROGRESS' },
+    { nr: 'A1', text: 'b', due: '2026-12-10', prio: '2', created: '2026-12-05', sch: '', type: 'TODO' },
+  ];
+  const order = (s) => items.slice().sort(I.sortCompare(s)).map((x) => x.nr).join(' ');
+  assert.equal(order({ key: 'number' }), 'A1 A2 A10');
+  assert.equal(order({ key: 'number', reverse: true }), 'A10 A2 A1');
+  assert.equal(order({ key: 'due' }), 'A1 A10 A2', 'without a date at the end');
+  assert.equal(order({ key: 'due', reverse: true }), 'A2 A10 A1', 'reversed as a whole, like Tasks does');
+  assert.equal(order({ key: 'priority' }), 'A2 A1 A10', 'highest first');
+  assert.equal(order({ key: 'status' }), 'A2 A1 A10', 'in progress first, then by number');
+  assert.equal(order({ key: 'created', reverse: true }), 'A1 A2 A10');
+});

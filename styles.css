@@ -201,32 +201,32 @@ body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > span:not(.task
   font-size: var(--tcc-detail-size);
   margin-right: 0.3em;
 }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::before { content: "Priority: highest"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::before { content: "Priority: high"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::before { content: "Priority: medium"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::before { content: "Priority: normal"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::before { content: "Priority: low"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::before { content: "Priority: lowest"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-created::before { content: "Created:"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-start::before { content: "Start:"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-scheduled::before { content: "Scheduled:"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-due::before { content: "Due:"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-done::before { content: "Done:"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-cancelled::before { content: "Cancelled:"; }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-recurring::before { content: "Repeats:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::before { content: "Priorität: höchste"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::before { content: "Priorität: hoch"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::before { content: "Priorität: mittel"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::before { content: "Priorität: normal"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::before { content: "Priorität: niedrig"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::before { content: "Priorität: niedrigste"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-created::before { content: "Angelegt:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-start::before { content: "Beginn:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-scheduled::before { content: "Geplant:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-due::before { content: "Fällig:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-done::before { content: "Erledigt:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-cancelled::before { content: "Verworfen:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-recurring::before { content: "Wiederholung:"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::before { content: "Priority: highest"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::before { content: "Priority: high"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::before { content: "Priority: medium"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::before { content: "Priority: normal"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::before { content: "Priority: low"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::before { content: "Priority: lowest"; }
+body.tcc-card-layout.tcc-lbl-created.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-created::before { content: "Created:"; }
+body.tcc-card-layout.tcc-lbl-start.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-start::before { content: "Start:"; }
+body.tcc-card-layout.tcc-lbl-scheduled.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-scheduled::before { content: "Scheduled:"; }
+body.tcc-card-layout.tcc-lbl-due.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-due::before { content: "Due:"; }
+body.tcc-card-layout.tcc-lbl-done.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-done::before { content: "Done:"; }
+body.tcc-card-layout.tcc-lbl-cancelled.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-cancelled::before { content: "Cancelled:"; }
+body.tcc-card-layout.tcc-lbl-recurring.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-recurring::before { content: "Repeats:"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::before { content: "Priorität: höchste"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::before { content: "Priorität: hoch"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::before { content: "Priorität: mittel"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::before { content: "Priorität: normal"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::before { content: "Priorität: niedrig"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::before { content: "Priorität: niedrigste"; }
+body.tcc-card-layout.tcc-lbl-created.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-created::before { content: "Angelegt:"; }
+body.tcc-card-layout.tcc-lbl-start.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-start::before { content: "Beginn:"; }
+body.tcc-card-layout.tcc-lbl-scheduled.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-scheduled::before { content: "Geplant:"; }
+body.tcc-card-layout.tcc-lbl-due.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-due::before { content: "Fällig:"; }
+body.tcc-card-layout.tcc-lbl-done.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-done::before { content: "Erledigt:"; }
+body.tcc-card-layout.tcc-lbl-cancelled.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-cancelled::before { content: "Verworfen:"; }
+body.tcc-card-layout.tcc-lbl-recurring.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-recurring::before { content: "Wiederholung:"; }
 
 /* Priority "normal" is hidden by Tasks. Connected, the plugin adds it as a clickable element;
    this is the fallback while it is not connected. */
@@ -235,8 +235,10 @@ body.tcc-card-layout .plugin-tasks-list-item:not([data-tcc])[data-task-priority=
   color: var(--text-faint);
   font-size: var(--tcc-detail-size);
 }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priority: normal ➖"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priorität: normal ➖"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-en .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priority: normal ➖"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-en .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A ➖ normal"; }
+body.tcc-card-layout.tcc-lbl-prio.tcc-lang-de .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A Priorität: normal ➖"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-de .plugin-tasks-list-item:not([data-tcc])[data-task-priority="normal"] > .tasks-list-text > .task-description::after { content: "\A ➖ normal"; }
 
 /* Source as "Source: …" instead of "(…)". Connected, the plugin removes the brackets;
    until then they are hidden with font-size 0. */
@@ -246,8 +248,8 @@ body.tcc-card-layout .plugin-tasks-list-item[data-tcc] > .task-extras .tasks-bac
 body.tcc-card-layout .plugin-tasks-list-item > .task-extras .tasks-backlink::before {
   color: var(--text-faint);
 }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Source: "; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Quelle: "; }
+body.tcc-card-layout.tcc-lbl-source.tcc-lang-en .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Source: "; }
+body.tcc-card-layout.tcc-lbl-source.tcc-lang-de .plugin-tasks-list-item > .task-extras .tasks-backlink::before { content: "Quelle: "; }
 body.tcc-card-layout .plugin-tasks-list-item:not([data-tcc]) > .task-extras .tasks-backlink {
   font-size: 0;
 }
@@ -276,14 +278,14 @@ body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history
   padding-inline-start: 24px;
 }
 /* Heading "History:" in the column of the other labels */
-body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before {
+body.tcc-card-layout.tcc-lbl-history .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before {
   display: block;
   margin-inline-start: -24px;
   color: var(--text-faint);
   font-size: var(--tcc-detail-size);
 }
-body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before { content: "History:"; }
-body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before { content: "Verlauf:"; }
+body.tcc-card-layout.tcc-lbl-history.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before { content: "History:"; }
+body.tcc-card-layout.tcc-lbl-history.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before { content: "Verlauf:"; }
 
 /* Task count of a query: small and right-aligned */
 body.tcc-card-layout .block-language-tasks .task-count {
@@ -1430,4 +1432,124 @@ input.tcc-path-input {
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
   font-size: var(--font-ui-small);
+}
+
+/* ---------- Icons instead of words (default; a field set to "text" gets its body class tcc-lbl-<field>) ---------- */
+/* Dates keep the emoji Tasks writes (📅 ➕ ⏳ 🛫 ✅ ❌ 🔁); without a word in front, it stands on the left. */
+body.tcc-card-layout:not(.tcc-lbl-prio) .plugin-tasks-list-item > .tasks-list-text > span.task-priority::after {
+  color: var(--text-faint);
+  margin-left: 0.3em;
+}
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::after { content: "highest"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::after { content: "high"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::after { content: "medium"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::after { content: "normal"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::after { content: "low"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::after { content: "lowest"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="highest"]::after { content: "höchste"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="high"]::after { content: "hoch"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="medium"]::after { content: "mittel"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="normal"]::after { content: "normal"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="low"]::after { content: "niedrig"; }
+body.tcc-card-layout:not(.tcc-lbl-prio).tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > span.task-priority[data-task-priority="lowest"]::after { content: "niedrigste"; }
+body.tcc-card-layout:not(.tcc-lbl-source) .plugin-tasks-list-item > .task-extras .tasks-backlink::before {
+  content: "📄 ";
+}
+body.tcc-card-layout:not(.tcc-lbl-deadline) .plugin-tasks-list-item .task-description strong:first-child + em::before {
+  content: "⏰ ";
+  font-style: normal;
+}
+/* History: the icon in the column of the other icons, the entries without bullets next to it */
+body.tcc-card-layout:not(.tcc-lbl-history) .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history {
+  position: relative;
+  list-style: none;
+  /* The entries start where the text of the other parts starts, right of their icon */
+  padding-inline-start: 1.25em;
+}
+body.tcc-card-layout:not(.tcc-lbl-history) .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history > li {
+  margin-inline-start: 0;
+}
+body.tcc-card-layout:not(.tcc-lbl-history) .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before {
+  content: "🕓";
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ---------- Filter row: all controls in the same size ---------- */
+.tcc-pl-filters {
+  --tcc-f-w: 150px;
+  --tcc-f-h: 30px;
+}
+.tcc-pl-filters select,
+.tcc-pl-filters input.tcc-pl-date,
+.tcc-tl-toolbar.tcc-pl-filters button:not(.tcc-fchip-x) {
+  width: var(--tcc-f-w);
+  min-width: var(--tcc-f-w);
+  height: var(--tcc-f-h);
+  box-sizing: border-box;
+  font-size: var(--font-ui-small);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* Plain buttons cut long labels ("People: …") with an ellipsis */
+.tcc-tl-toolbar.tcc-pl-filters button:not(.tcc-fchip-x):not(.tcc-pl-views):not(.tcc-pl-reset):not(.tcc-pl-sort) {
+  display: inline-block;
+  line-height: var(--tcc-f-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+.tcc-tl-toolbar.tcc-pl-filters button.tcc-pl-views,
+.tcc-tl-toolbar.tcc-pl-filters button.tcc-pl-reset,
+.tcc-tl-toolbar.tcc-pl-filters button.tcc-pl-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+/* ---------- Settings: icons or text, PayPal ---------- */
+.tcc-label-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--size-2-3) var(--size-4-4);
+  margin-top: var(--size-4-2);
+}
+.tcc-label-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-2-3);
+}
+.tcc-intro-paypal {
+  margin: var(--size-4-2) 0 var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+.tcc-paypal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--font-semibold);
+}
+.tcc-paypal-qr summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  margin-top: 4px;
+}
+.tcc-paypal-qr img {
+  display: block;
+  margin-top: var(--size-4-2);
+}
+.tcc-pl-head {
+  margin-bottom: var(--size-4-2);
+}
+
+/* A note with "cssclasses: tcc-wide" uses the full width of the pane, for example a dashboard with the whole view */
+.tcc-wide {
+  --file-line-width: 100%;
 }

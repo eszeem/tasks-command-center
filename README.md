@@ -180,6 +180,14 @@ Tasks offers no public way to add controls to rendered tasks, so Tasks Command C
 - **BRAT:** add `eszeem/tasks-command-center` in [BRAT](https://github.com/TfTHacker/obsidian42-brat).
 - **Manually:** copy `main.js`, `manifest.json` and `styles.css` of the latest release to `<vault>/.obsidian/plugins/tasks-command-center/`.
 
+## ☕ Support
+
+Tasks Command Center is free and will stay free. If it saves you time or simply makes your day a little easier, a small thank-you makes mine. Thank you for using it! ❤️
+
+[![Buy me a coffee with PayPal](https://img.shields.io/badge/PayPal-Buy%20me%20a%20coffee-00457C?logo=paypal&logoColor=white)](https://paypal.me/dome84)
+
+<img src="https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/paypal-qr.png" alt="QR code for paypal.me/dome84" width="160">
+
 ## Credits
 
 Huge thanks to **Clare Macrae, Ilyas Landikov and Martin Schenck** and all contributors of [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks). Tasks Command Center stands on their shoulders: the query language, the edit dialog, the date handling and the rendering are all theirs. If Tasks makes your work easier, please consider [supporting its development](https://github.com/sponsors/claremacrae) and read its excellent [documentation](https://publish.obsidian.md/tasks/). Some views were inspired by [TaskNotes](https://github.com/callumalpass/tasknotes).
