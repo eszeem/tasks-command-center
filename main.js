@@ -3189,7 +3189,8 @@ class ExcelSync {
     if (v.deadline && C.deadline) parts.push('*(' + C.deadline + ' ' + v.deadline + ')*');
     if (v.link && C.link) parts.push(linkSegment(v.link, autoLabel(v.link)));
     const owners = this.mapOwners(v.owner, people).parts;
-    if (owners.length && C.marker) parts.push(C.marker + ' ' + owners.join(', '));
+    // A row without owner is not yours: it gets the placeholder for an unknown owner.
+    if (C.marker) parts.push(C.marker + ' ' + (owners.length ? owners : [C.unknown]).join(', '));
     parts.push(tag);
     const code = this.prioCode(v.prio);
     if (code && code !== '3') parts.push({ 0: '🔺', 1: '⏫', 2: '🔼', 4: '🔽', 5: '⏬' }[code]);
