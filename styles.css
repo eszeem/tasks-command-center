@@ -324,3 +324,95 @@ body.tcc-card-layout .markdown-source-view.mod-cm6 .cm-embed-block .tcc-dashboar
   color: var(--text-muted);
   font-style: italic;
 }
+
+/* ---------- Link to another tool (🔗) ---------- */
+
+body.tcc-card-layout .plugin-tasks-list-item .tcc-link-line {
+  display: block;
+}
+.plugin-tasks-list-item .tcc-link-line a {
+  font-size: var(--tcc-detail-size, 1em);
+}
+.tasks-modal .tasks-modal-tcc-link {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+  margin: var(--size-4-2) 0;
+}
+.tasks-modal .tasks-modal-tcc-link input {
+  flex: 1;
+}
+.tcc-link-input {
+  width: 100%;
+  margin-bottom: var(--size-4-2);
+}
+
+/* ---------- Excel and To Do dialogs ---------- */
+
+.tcc-excel-modal .tcc-excel-file,
+.tcc-excel-modal .tcc-excel-note,
+.tcc-excel-modal .tcc-excel-empty {
+  color: var(--text-muted);
+  margin-bottom: var(--size-4-3);
+}
+.tcc-excel-modal .tcc-excel-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-bottom: var(--size-4-3);
+}
+.tcc-excel-modal .tcc-excel-item {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-2) var(--size-4-3);
+  margin-bottom: var(--size-4-2);
+}
+.tcc-excel-modal .tcc-excel-item.is-conflict {
+  border-color: var(--color-orange);
+}
+.tcc-excel-modal .tcc-excel-head {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: flex-start;
+  cursor: pointer;
+}
+.tcc-excel-modal .tcc-excel-title {
+  font-weight: var(--font-semibold);
+}
+.tcc-excel-modal .tcc-excel-item ul {
+  margin: var(--size-4-1) 0 0 1.8em;
+  padding: 0;
+  color: var(--text-muted);
+}
+.tcc-excel-modal .tcc-excel-item li.is-warn {
+  color: var(--color-orange);
+}
+.tcc-device-code {
+  font-family: var(--font-monospace);
+  font-size: 2em;
+  font-weight: var(--font-bold);
+  letter-spacing: 0.15em;
+  text-align: center;
+  margin: var(--size-4-4) 0 var(--size-4-2);
+}
+.tcc-device-url {
+  text-align: center;
+  color: var(--text-muted);
+}
+.tcc-clickable-notice {
+  cursor: pointer;
+}
+
+/* ---------- Settings ---------- */
+
+.tcc-intro .setting-item-name {
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-bold);
+}
+.tcc-intro .tcc-intro-thanks,
+.tcc-intro .tcc-intro-links {
+  margin-top: var(--size-4-2);
+}
+input.tcc-path-input {
+  width: 26em;
+  max-width: 100%;
+}

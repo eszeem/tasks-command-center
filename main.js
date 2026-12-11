@@ -18,8 +18,8 @@
 const obsidian = require('obsidian');
 
 const {
-  Component, Keymap, MarkdownRenderChild, MarkdownRenderer, Modal, Notice,
-  PluginSettingTab, SuggestModal, debounce, getLanguage, moment,
+  Component, Keymap, MarkdownRenderChild, MarkdownRenderer, Modal, Notice, Platform,
+  PluginSettingTab, SuggestModal, debounce, getLanguage, moment, requestUrl,
 } = obsidian;
 
 const TASKS_ID = 'obsidian-tasks-plugin';
@@ -68,6 +68,23 @@ const DEFAULT_SETTINGS = {
   statusStyles: true,
   hideProjectTags: true,
   localizedCounts: true,
+  linkMarker: '🔗',
+  excel: {},
+  excelLogo: '',
+  excelLatest: false,
+  excelAuto: true,
+  excelSourceLabel: '📊 Excel',
+  newTaskHeading: '## Tasks',
+  numberMarker: '',
+  counterFile: '',
+  todoClientId: '',
+  todoTenant: 'organizations',
+  todoLists: {},
+  todoSince: '',
+  todoDryRun: true,
+  todoInterval: 5,
+  todoSourceLabel: '☑️ To Do',
+  todoLegacyState: '',
 };
 
 /* ---------- Texts ---------- */
@@ -214,6 +231,179 @@ const I18N = {
     'set.hideTags.desc': 'Hides the project tag in rendered tasks.',
     'set.counts.name': 'Task count as badge',
     'set.counts.desc': 'Shows the number of tasks of a query as a small badge.',
+    'set.intro.name': "Tasks Command Center",
+    'set.intro.desc': "Turns Tasks into a command center for your projects and meetings: dashboard, owners, history, comments, Microsoft To Do and Excel.",
+    'set.intro.thanks': "Built on the wonderful Tasks plugin by Clare Macrae, Ilyas Landikov and Martin Schenck. Without their work this would not exist. Thank you!",
+    'set.intro.tasks': "Tasks on GitHub",
+    'set.intro.docs': "Tasks documentation",
+    'set.intro.sponsor': "Support Tasks",
+    'set.intro.repo': "Tasks Command Center: help, ideas and bugs",
+    'set.link.name': "Link marker",
+    'set.link.desc': "Marks a link to an outside tool such as Jira or Azure DevOps in the task text, for example 🔗 [DevOps 4711](https://…). Empty turns the field off.",
+    'label.link': "Link",
+    'label.linkPlaceholder': "https://… (Jira, Azure DevOps, GitHub …)",
+    'cmd.setLink': "Set link of task",
+    'menu.setLink': "Set link…",
+    'link.title': "Link to another tool",
+    'link.label': "Paste the address. The label is filled in for Jira, Azure DevOps and GitHub; empty address removes the link.",
+    'link.caption': "Label (optional)",
+    'w.link': "Link",
+    'set.h.excel': "Excel",
+    'set.excel.desc': "One Excel file per project, for your team and your customer: all tasks of the project with a dashboard and charts. Changes made in Excel come back into your notes after you confirm them. Desktop only.",
+    'set.excel.path.desc': "Path of the Excel file (.xlsx), for example in a folder synced with OneDrive or SharePoint. Empty: no Excel for this project.",
+    'set.excel.logo.name': "Logo",
+    'set.excel.logo.desc': "Image in your vault (PNG or JPG) shown at the top of the dashboard sheet, for example your company logo.",
+    'set.excel.logoProject': "Logo for this project (optional, otherwise the logo above)",
+    'set.excel.latest.name': "Column “Latest update”",
+    'set.excel.latest.desc': "Adds the newest history entry of each task. Field changes (✏️, ☑️) are skipped. Check that your comments may be seen by the readers of the file.",
+    'set.excel.auto.name': "Update the file automatically",
+    'set.excel.auto.desc': "Writes the file again after tasks of the project changed, but only if nobody changed it since the last export. The first export is always started by you.",
+    'set.excel.source.name': "Label of changes from Excel",
+    'set.excel.source.desc': "Written after the timestamp of history lines for changes taken over from Excel.",
+    'set.excel.heading.name': "Heading for new tasks",
+    'set.excel.heading.desc': "New rows from Excel become tasks in the project note, under this heading.",
+    'set.excel.number.name': "Number prefix marker",
+    'set.excel.number.desc': "Optional: a line of the project note with this text and the prefix in backticks, for example Prefix for numbers: `K`. New tasks then get the next number (K139).",
+    'set.excel.counter.name': "Number counter file",
+    'set.excel.counter.desc': "Optional: note with lines “PREFIX NUMBER” that holds the last number per prefix. It is read and updated.",
+    'set.excel.desktopOnly': "Excel files can only be written on the desktop.",
+    'cmd.excelExport': "Excel: write project file",
+    'cmd.excelImport': "Excel: take over changes from the project file",
+    'cmd.excelAll': "Excel: check all project files",
+    'excel.pick': "Choose a project with an Excel file",
+    'excel.none': "No project has an Excel file yet. Set the path in the settings of Tasks Command Center.",
+    'excel.written': "Excel written: {file} ({n} tasks).",
+    'excel.notOurs': "{file} was not created by Tasks Command Center and is not overwritten. Choose another file name.",
+    'excel.locked': "{file} is open in Excel on this computer. It is written as soon as you close it.",
+    'excel.changed': "{project}: the Excel file has changes. Click to review them.",
+    'excel.noChanges': "No changes in {file}.",
+    'excel.missingFile': "File not found: {file}",
+    'excel.failed': "Excel: {message}",
+    'excel.applied': "{n} changes taken over from Excel.",
+    'excel.modal.title': "Changes from Excel · {project}",
+    'excel.modal.file': "{file}, saved {time}",
+    'excel.modal.conflict': "also changed in your notes since the last export: {value}",
+    'excel.modal.new': "New task",
+    'excel.modal.newInfo': "Goes into {note}",
+    'excel.modal.missing': "{n} rows are missing in Excel. They come back with the next export.",
+    'excel.modal.notFound': "Not found in your notes: {ids}",
+    'excel.modal.apply': "Take over ({n})",
+    'excel.modal.empty': "Excel has no changes compared to the last export.",
+    'excel.modal.feedback': "Feedback",
+    'excel.modal.unmapped': "“{name}” has no person note and is written as [{name}].",
+    'w.fromFile': "new from “{file}”",
+    'w.feedback': "Feedback {text}",
+    'x.sheet.overview': "Overview",
+    'x.sheet.tasks': "Tasks",
+    'x.sheet.metrics': "Metrics",
+    'x.sheet.info': "Info",
+    'x.title': "{project} · Open items",
+    'x.tasksTitle': "{project} · Tasks",
+    'x.subtitle': "As of {date} · {n} tasks, {open} open · created with Tasks Command Center",
+    'x.legend': "Please change only Status, Owner, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Every change is reviewed and taken over into the task list.",
+    'x.col.nr': "No.",
+    'x.col.task': "Task",
+    'x.col.owner': "Owner",
+    'x.col.status': "Status",
+    'x.col.prio': "Priority",
+    'x.col.due': "Due",
+    'x.col.deadline': "Deadline (text)",
+    'x.col.link': "Link",
+    'x.col.created': "Created",
+    'x.col.closed': "Closed on",
+    'x.col.source': "Source",
+    'x.col.latest': "Latest update",
+    'x.col.feedback': "Feedback",
+    'x.col.id': "ID",
+    'x.kpi.open': "Open",
+    'x.kpi.overdue': "Overdue",
+    'x.kpi.due7': "Due in 7 days",
+    'x.kpi.done30': "Done (30 days)",
+    'x.kpi.age': "Avg. age open (days)",
+    'x.ch.status': "Status of all tasks",
+    'x.ch.owner': "Open tasks per person",
+    'x.ch.flow': "New and done per week",
+    'x.ch.backlog': "Open tasks at the end of each week",
+    'x.ch.prio': "Open tasks by priority",
+    'x.ch.age': "Age of open tasks",
+    'x.s.overdue': "overdue",
+    'x.s.ontrack': "on track",
+    'x.s.new': "new",
+    'x.s.done': "done",
+    'x.s.open': "open",
+    'x.age.1': "up to 7 days",
+    'x.age.2': "8 to 30 days",
+    'x.age.3': "31 to 90 days",
+    'x.age.4': "over 90 days",
+    'x.m.overview': "Overview",
+    'x.m.status': "Status",
+    'x.m.prio': "Priority (open)",
+    'x.m.age': "Age of open tasks",
+    'x.m.owner': "Open per person (top 12)",
+    'x.m.person': "Person",
+    'x.m.weeks': "Per week (last 12 weeks)",
+    'x.m.week': "Week from",
+    'x.metricsNote': "Calculated from the sheet Tasks; Excel updates the numbers and charts with every change.",
+    'x.footer': "Created with Tasks Command Center for Obsidian · github.com/eszeem/tasks-command-center",
+    'x.infoText': "This file is created from Obsidian with the plugin Tasks Command Center. The notes in Obsidian are the source; this file is a shared view of them.\nWhat you can change on the sheet Tasks: Status, Owner, Priority, Due, Deadline (text), Link and Feedback. Feedback is collected as a comment.\nNew items: write them into the first empty row of the table, without a number. They get a number when they are taken over.\nEvery change is reviewed before it is taken over. After that the file is written again; changes to layout, other columns or other sheets are not kept.\nOwners: separate several names with commas. Status and priority have drop-down lists.\nPlugin and help: https://github.com/eszeem/tasks-command-center",
+    'set.h.todo': "Microsoft To Do",
+    'set.todo.desc': "Your own open tasks appear in Microsoft To Do, one list per project. Done, due date and star from To Do come back into your notes. Runs only on devices where you sign in.",
+    'set.todo.client.name': "Application (client) ID",
+    'set.todo.client.desc': "ID of your app registration in Microsoft Entra with the delegated permission Tasks.ReadWrite and public client flows allowed. See the README.",
+    'set.todo.tenant.name': "Tenant",
+    'set.todo.tenant.desc': "Tenant ID or domain of a work account, or “consumers” for a personal Microsoft account.",
+    'set.todo.account': "Account",
+    'set.todo.signedIn': "Signed in as {name} on this device.",
+    'set.todo.signedOut': "Not signed in on this device.",
+    'set.todo.signIn': "Sign in",
+    'set.todo.signOut': "Sign out",
+    'set.todo.dry.name': "Dry run",
+    'set.todo.dry.desc': "Shows what a sync would change, without changing anything. Turn it off when the preview looks right.",
+    'set.todo.since.name': "Tasks created from",
+    'set.todo.since.desc': "Only your tasks created on or after this date (YYYY-MM-DD) go to To Do, plus tasks already linked. Use the command “Send task to To Do” for older ones.",
+    'set.todo.interval.name': "Check To Do every … minutes",
+    'set.todo.interval.desc': "Changes in your notes are sent within about half a minute.",
+    'set.todo.lists': "List in To Do",
+    'set.todo.noList': "not synced",
+    'set.todo.listsHint': "Sign in to choose the lists.",
+    'set.todo.source.name': "Label of changes from To Do",
+    'set.todo.source.desc': "Written after the date of history lines for changes taken over from To Do.",
+    'set.todo.syncNow': "Sync now",
+    'set.todo.last': "Last sync {time}: {summary}",
+    'cmd.todoSync': "To Do: sync now",
+    'cmd.todoSend': "Send task to To Do",
+    'todo.device.title': "Sign in to Microsoft",
+    'todo.device.text': "Open the page below, enter the code and sign in. This window closes by itself.",
+    'todo.device.copy': "Copy code and open page",
+    'todo.device.done': "Signed in to Microsoft To Do as {name}.",
+    'todo.device.failed': "Sign-in failed: {message}",
+    'todo.noClient': "Enter the client ID of your app registration first.",
+    'todo.failed': "To Do: {message}",
+    'todo.summary': "{created} created, {updated} updated, {closed} completed in To Do, {pulled} taken over into notes, {conflicts} conflicts",
+    'todo.dry.title': "To Do dry run",
+    'todo.dry.text': "Nothing has been changed. This is what a sync would do:",
+    'todo.dry.none': "Nothing to do: To Do and your notes agree.",
+    'todo.act.create': "Create in “{list}”",
+    'todo.act.update': "Update in To Do",
+    'todo.act.adopt': "Link existing To Do entry",
+    'todo.act.complete': "Complete in To Do",
+    'todo.act.move': "Move to “{list}”",
+    'todo.act.pull': "Take over into the note",
+    'todo.act.conflict': "Conflict, nothing changed",
+    'todo.act.forget': "Deleted in To Do, link removed",
+    'todo.sent': "Task is now synced with To Do.",
+    'todo.notMapped': "The project of this task has no To Do list.",
+    'todo.noBlock': "The task needs a block ID (^abc) to be synced.",
+    'todo.c.done': "done",
+    'todo.c.reopened': "open again",
+    'todo.c.title': "Title {text}",
+    'todo.note.from': "from {source}",
+    'todo.note.with': "With",
+    'todo.note.until': "Until",
+    'todo.note.status': "Status",
+    'todo.note.link': "Link",
+    'todo.note.history': "History",
+    'todo.note.open': "Open in Obsidian",
   },
   de: {
     'cmd.changeProject': 'Projekt der Aufgabe wechseln',
@@ -356,6 +546,179 @@ const I18N = {
     'set.hideTags.desc': 'Blendet das Projekt-Tag in angezeigten Aufgaben aus.',
     'set.counts.name': 'Anzahl als Plakette',
     'set.counts.desc': 'Zeigt die Anzahl der Aufgaben einer Abfrage als kleine Plakette.',
+    'set.intro.name': "Tasks Command Center",
+    'set.intro.desc': "Macht aus Tasks eine Kommandozentrale für Projekte und Besprechungen: Dashboard, Verantwortliche, Verlauf, Kommentare, Microsoft To Do und Excel.",
+    'set.intro.thanks': "Gebaut auf dem großartigen Plugin Tasks von Clare Macrae, Ilyas Landikov und Martin Schenck. Ohne ihre Arbeit gäbe es das hier nicht. Danke!",
+    'set.intro.tasks': "Tasks auf GitHub",
+    'set.intro.docs': "Tasks-Dokumentation",
+    'set.intro.sponsor': "Tasks unterstützen",
+    'set.intro.repo': "Tasks Command Center: Hilfe, Ideen und Fehler",
+    'set.link.name': "Zeichen für externe Links",
+    'set.link.desc': "Kennzeichnet in der Aufgabe einen Link zu einem anderen Werkzeug wie Jira oder Azure DevOps, z. B. 🔗 [DevOps 4711](https://…). Leer schaltet das Feld ab.",
+    'label.link': "Link",
+    'label.linkPlaceholder': "https://… (Jira, Azure DevOps, GitHub …)",
+    'cmd.setLink': "Link der Aufgabe setzen",
+    'menu.setLink': "Link setzen …",
+    'link.title': "Link zu einem anderen Werkzeug",
+    'link.label': "Adresse einfügen. Für Jira, Azure DevOps und GitHub wird die Beschriftung selbst ergänzt; leere Adresse entfernt den Link.",
+    'link.caption': "Beschriftung (optional)",
+    'w.link': "Link",
+    'set.h.excel': "Excel",
+    'set.excel.desc': "Eine Excel-Datei je Projekt, für Team und Kunde: alle Aufgaben des Projekts mit Dashboard und Diagrammen. Änderungen in Excel kommen nach deiner Bestätigung zurück in die Notizen. Nur am Desktop.",
+    'set.excel.path.desc': "Pfad der Excel-Datei (.xlsx), z. B. in einem Ordner, den OneDrive oder SharePoint abgleicht. Leer: kein Excel für dieses Projekt.",
+    'set.excel.logo.name': "Logo",
+    'set.excel.logo.desc': "Bild im Vault (PNG oder JPG), das oben im Dashboard erscheint, z. B. dein Firmenlogo.",
+    'set.excel.logoProject': "Logo für dieses Projekt (optional, sonst das Logo oben)",
+    'set.excel.latest.name': "Spalte „Letzter Stand“",
+    'set.excel.latest.desc': "Zeigt den neuesten Verlaufseintrag jeder Aufgabe. Feldänderungen (✏️, ☑️) werden übersprungen. Prüfe, ob die Leser der Datei deine Kommentare sehen dürfen.",
+    'set.excel.auto.name': "Datei automatisch aktualisieren",
+    'set.excel.auto.desc': "Schreibt die Datei neu, wenn sich Aufgaben des Projekts geändert haben, aber nur, wenn seit dem letzten Export niemand die Datei geändert hat. Den ersten Export startest immer du.",
+    'set.excel.source.name': "Kennung von Änderungen aus Excel",
+    'set.excel.source.desc': "Steht hinter dem Zeitstempel der Verlaufszeilen für Änderungen aus Excel.",
+    'set.excel.heading.name': "Überschrift für neue Aufgaben",
+    'set.excel.heading.desc': "Neue Zeilen aus Excel werden Aufgaben in der Projektnotiz, unter dieser Überschrift.",
+    'set.excel.number.name': "Kennzeichen des Nummernkürzels",
+    'set.excel.number.desc': "Optional: eine Zeile der Projektnotiz mit diesem Text und dem Kürzel in Backticks, z. B. Kürzel für Nummern: `K`. Neue Aufgaben bekommen dann die nächste Nummer (K139).",
+    'set.excel.counter.name': "Datei mit dem Nummernzähler",
+    'set.excel.counter.desc': "Optional: Notiz mit Zeilen „KÜRZEL NUMMER“, die die zuletzt vergebene Nummer je Kürzel hält. Sie wird gelesen und fortgeschrieben.",
+    'set.excel.desktopOnly': "Excel-Dateien lassen sich nur am Desktop schreiben.",
+    'cmd.excelExport': "Excel: Projektdatei schreiben",
+    'cmd.excelImport': "Excel: Änderungen aus der Projektdatei übernehmen",
+    'cmd.excelAll': "Excel: alle Projektdateien prüfen",
+    'excel.pick': "Projekt mit Excel-Datei wählen",
+    'excel.none': "Noch kein Projekt hat eine Excel-Datei. Den Pfad in den Einstellungen von Tasks Command Center eintragen.",
+    'excel.written': "Excel geschrieben: {file} ({n} Aufgaben).",
+    'excel.notOurs': "{file} stammt nicht von Tasks Command Center und wird nicht überschrieben. Bitte einen anderen Dateinamen wählen.",
+    'excel.locked': "{file} ist auf diesem Rechner in Excel geöffnet. Sie wird geschrieben, sobald du sie schließt.",
+    'excel.changed': "{project}: In der Excel-Datei gibt es Änderungen. Zum Prüfen klicken.",
+    'excel.noChanges': "Keine Änderungen in {file}.",
+    'excel.missingFile': "Datei nicht gefunden: {file}",
+    'excel.failed': "Excel: {message}",
+    'excel.applied': "{n} Änderungen aus Excel übernommen.",
+    'excel.modal.title': "Änderungen aus Excel · {project}",
+    'excel.modal.file': "{file}, gespeichert {time}",
+    'excel.modal.conflict': "seit dem letzten Export auch in den Notizen geändert: {value}",
+    'excel.modal.new': "Neue Aufgabe",
+    'excel.modal.newInfo': "Kommt nach {note}",
+    'excel.modal.missing': "{n} Zeilen fehlen in Excel. Sie kommen mit dem nächsten Export zurück.",
+    'excel.modal.notFound': "In den Notizen nicht gefunden: {ids}",
+    'excel.modal.apply': "Übernehmen ({n})",
+    'excel.modal.empty': "Excel hat gegenüber dem letzten Export keine Änderungen.",
+    'excel.modal.feedback': "Rückmeldung",
+    'excel.modal.unmapped': "„{name}“ hat keine Personennotiz und wird als [{name}] eingetragen.",
+    'w.fromFile': "neu aus „{file}“",
+    'w.feedback': "Rückmeldung {text}",
+    'x.sheet.overview': "Übersicht",
+    'x.sheet.tasks': "Aufgaben",
+    'x.sheet.metrics': "Kennzahlen",
+    'x.sheet.info': "Info",
+    'x.title': "{project} · Offene Punkte",
+    'x.tasksTitle': "{project} · Aufgaben",
+    'x.subtitle': "Stand {date} · {n} Aufgaben, davon {open} offen · erstellt mit Tasks Command Center",
+    'x.legend': "Bitte nur Status, Verantwortlich, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Jede Änderung wird geprüft und in die Aufgabenliste übernommen.",
+    'x.col.nr': "Nr.",
+    'x.col.task': "Aufgabe",
+    'x.col.owner': "Verantwortlich",
+    'x.col.status': "Status",
+    'x.col.prio': "Priorität",
+    'x.col.due': "Fällig",
+    'x.col.deadline': "Bis (Freitext)",
+    'x.col.link': "Link",
+    'x.col.created': "Angelegt",
+    'x.col.closed': "Erledigt am",
+    'x.col.source': "Quelle",
+    'x.col.latest': "Letzter Stand",
+    'x.col.feedback': "Rückmeldung",
+    'x.col.id': "ID",
+    'x.kpi.open': "Offen",
+    'x.kpi.overdue': "Überfällig",
+    'x.kpi.due7': "Fällig in 7 Tagen",
+    'x.kpi.done30': "Erledigt (30 Tage)",
+    'x.kpi.age': "Ø Alter offen (Tage)",
+    'x.ch.status': "Status aller Aufgaben",
+    'x.ch.owner': "Offene Aufgaben je Person",
+    'x.ch.flow': "Neu und erledigt je Woche",
+    'x.ch.backlog': "Offener Bestand am Wochenende",
+    'x.ch.prio': "Offene Aufgaben nach Priorität",
+    'x.ch.age': "Alter offener Aufgaben",
+    'x.s.overdue': "überfällig",
+    'x.s.ontrack': "im Plan",
+    'x.s.new': "neu",
+    'x.s.done': "erledigt",
+    'x.s.open': "offen",
+    'x.age.1': "bis 7 Tage",
+    'x.age.2': "8 bis 30 Tage",
+    'x.age.3': "31 bis 90 Tage",
+    'x.age.4': "über 90 Tage",
+    'x.m.overview': "Überblick",
+    'x.m.status': "Status",
+    'x.m.prio': "Priorität (offen)",
+    'x.m.age': "Alter offener Aufgaben",
+    'x.m.owner': "Offen je Person (Top 12)",
+    'x.m.person': "Person",
+    'x.m.weeks': "Je Woche (letzte 12 Wochen)",
+    'x.m.week': "Woche ab",
+    'x.metricsNote': "Berechnet aus dem Blatt Aufgaben; Excel aktualisiert Zahlen und Diagramme bei jeder Änderung.",
+    'x.footer': "Erstellt mit Tasks Command Center für Obsidian · github.com/eszeem/tasks-command-center",
+    'x.infoText': "Diese Datei wird mit dem Plugin Tasks Command Center aus Obsidian erstellt. Maßgeblich sind die Notizen in Obsidian; die Datei ist eine gemeinsame Sicht darauf.\nWas du im Blatt Aufgaben ändern kannst: Status, Verantwortlich, Priorität, Fällig, Bis (Freitext), Link und Rückmeldung. Rückmeldungen werden als Kommentar übernommen.\nNeue Punkte: in die erste freie Zeile der Tabelle schreiben, ohne Nr. Sie bekommen beim Übernehmen eine Nummer.\nJede Änderung wird vor dem Übernehmen geprüft. Danach wird die Datei neu geschrieben; Änderungen an Layout, anderen Spalten oder anderen Blättern bleiben nicht erhalten.\nVerantwortlich: mehrere Namen mit Komma trennen. Status und Priorität haben Auswahllisten.\nPlugin und Hilfe: https://github.com/eszeem/tasks-command-center",
+    'set.h.todo': "Microsoft To Do",
+    'set.todo.desc': "Deine eigenen offenen Aufgaben erscheinen in Microsoft To Do, eine Liste je Projekt. Erledigt, Fälligkeit und Stern aus To Do kommen zurück in die Notizen. Läuft nur auf Geräten, an denen du angemeldet bist.",
+    'set.todo.client.name': "Anwendungs-ID (Client-ID)",
+    'set.todo.client.desc': "ID deiner App-Registrierung in Microsoft Entra mit der delegierten Berechtigung Tasks.ReadWrite und erlaubten öffentlichen Clientflows. Siehe README.",
+    'set.todo.tenant.name': "Mandant",
+    'set.todo.tenant.desc': "Mandanten-ID oder Domäne eines Geschäftskontos, oder „consumers“ für ein privates Microsoft-Konto.",
+    'set.todo.account': "Konto",
+    'set.todo.signedIn': "Auf diesem Gerät angemeldet als {name}.",
+    'set.todo.signedOut': "Auf diesem Gerät nicht angemeldet.",
+    'set.todo.signIn': "Anmelden",
+    'set.todo.signOut': "Abmelden",
+    'set.todo.dry.name': "Trockenlauf",
+    'set.todo.dry.desc': "Zeigt, was ein Abgleich ändern würde, ohne etwas zu ändern. Ausschalten, wenn die Vorschau stimmt.",
+    'set.todo.since.name': "Aufgaben angelegt ab",
+    'set.todo.since.desc': "Nur deine Aufgaben, die an oder nach diesem Datum (JJJJ-MM-TT) angelegt wurden, kommen nach To Do, dazu bereits verknüpfte. Ältere einzeln mit dem Befehl „Aufgabe nach To Do schicken“.",
+    'set.todo.interval.name': "To Do prüfen alle … Minuten",
+    'set.todo.interval.desc': "Änderungen in den Notizen gehen nach etwa einer halben Minute raus.",
+    'set.todo.lists': "Liste in To Do",
+    'set.todo.noList': "nicht abgleichen",
+    'set.todo.listsHint': "Zum Auswählen der Listen anmelden.",
+    'set.todo.source.name': "Kennung von Änderungen aus To Do",
+    'set.todo.source.desc': "Steht hinter dem Datum der Verlaufszeilen für Änderungen aus To Do.",
+    'set.todo.syncNow': "Jetzt abgleichen",
+    'set.todo.last': "Letzter Abgleich {time}: {summary}",
+    'cmd.todoSync': "To Do: jetzt abgleichen",
+    'cmd.todoSend': "Aufgabe nach To Do schicken",
+    'todo.device.title': "Bei Microsoft anmelden",
+    'todo.device.text': "Öffne die Seite unten, gib den Code ein und melde dich an. Dieses Fenster schließt sich von selbst.",
+    'todo.device.copy': "Code kopieren und Seite öffnen",
+    'todo.device.done': "Bei Microsoft To Do angemeldet als {name}.",
+    'todo.device.failed': "Anmeldung fehlgeschlagen: {message}",
+    'todo.noClient': "Zuerst die Client-ID deiner App-Registrierung eintragen.",
+    'todo.failed': "To Do: {message}",
+    'todo.summary': "{created} angelegt, {updated} geändert, {closed} abgehakt in To Do, {pulled} in die Notizen übernommen, {conflicts} Konflikte",
+    'todo.dry.title': "To Do: Trockenlauf",
+    'todo.dry.text': "Es wurde nichts geändert. Das würde ein Abgleich tun:",
+    'todo.dry.none': "Nichts zu tun: To Do und die Notizen stimmen überein.",
+    'todo.act.create': "In „{list}“ anlegen",
+    'todo.act.update': "In To Do ändern",
+    'todo.act.adopt': "Vorhandenen To-Do-Eintrag verknüpfen",
+    'todo.act.complete': "In To Do abhaken",
+    'todo.act.move': "Nach „{list}“ verschieben",
+    'todo.act.pull': "In die Notiz übernehmen",
+    'todo.act.conflict': "Konflikt, nichts geändert",
+    'todo.act.forget': "In To Do gelöscht, Verknüpfung entfernt",
+    'todo.sent': "Die Aufgabe wird jetzt mit To Do abgeglichen.",
+    'todo.notMapped': "Das Projekt dieser Aufgabe hat keine To-Do-Liste.",
+    'todo.noBlock': "Die Aufgabe braucht eine Block-ID (^abc), um abgeglichen zu werden.",
+    'todo.c.done': "erledigt",
+    'todo.c.reopened': "wieder offen",
+    'todo.c.title': "Titel {text}",
+    'todo.note.from': "aus {source}",
+    'todo.note.with': "Mit",
+    'todo.note.until': "Bis",
+    'todo.note.status': "Status",
+    'todo.note.link': "Link",
+    'todo.note.history': "Verlauf",
+    'todo.note.open': "In Obsidian öffnen",
   },
 };
 
@@ -413,10 +776,12 @@ const compile = (s) => {
   const p = escapeRegExp(C.prefix);
   C.tag = new RegExp(p + TAG_TAIL, 'u');
   C.tagsG = new RegExp('[ \\t]?' + p + TAG_TAIL, 'gu');
+  C.link = String(s.linkMarker ?? '').trim();
   if (C.marker) {
     const m = escapeRegExp(C.marker);
-    C.owners = new RegExp(m + '\\s*(.*?)(?=\\s+#[^\\s#]|\\s*$)', 'u');
-    C.ownerSegment = new RegExp('\\s*' + m + '.*?(?=\\s+#[^\\s#]|\\s*$)', 'u');
+    const stop = '(?=\\s+#[^\\s#]' + (C.link ? '|\\s+' + escapeRegExp(C.link) : '') + '|\\s*$)';
+    C.owners = new RegExp(m + '\\s*(.*?)' + stop, 'u');
+    C.ownerSegment = new RegExp('\\s*' + m + '.*?' + stop, 'u');
     C.ownerTail = new RegExp(m + '.*$', 'u');
   } else {
     C.owners = null;
@@ -564,6 +929,8 @@ const plainTitle = (desc) => {
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/\*+/g, '');
+  const lre = linkSegmentRe();
+  if (lre) s = s.replace(lre, '');
   if (C.ownerTail) s = s.replace(C.ownerTail, '');
   return s.replace(C.tagsG, '').trim();
 };
@@ -588,6 +955,8 @@ const coreText = (desc) => {
   let s = String(desc || '');
   if (C.ownerSegment) s = s.replace(C.ownerSegment, '');
   if (C.deadlineRe) s = s.replace(C.deadlineRe, '');
+  const lre = linkSegmentRe();
+  if (lre) s = s.replace(lre, '');
   return s.replace(C.tagsG, '').replace(/\s+/g, ' ').trim();
 };
 
@@ -851,7 +1220,32 @@ class CommandCenterSettingTab extends PluginSettingTab {
     const text = (key, id) => row(id, { type: 'text', key, placeholder: String(DEFAULT_SETTINGS[key]) });
     const folder = (key, id) => row(id, { type: 'folder', key, placeholder: '' });
     const toggle = (key, id) => row(id, { type: 'toggle', key });
+    const file = (key, id) => row(id, { type: 'file', key, placeholder: '' });
+    const plugin = this.plugin;
+    plugin.refreshSettingData(() => this.update());
+    const projects = plugin.settingProjects || [];
+    const saveSoon = () => plugin.saveSettingsSoon();
     return [
+      {
+        name: t('set.intro.name'),
+        searchable: false,
+        render: (setting) => {
+          setting.settingEl.addClass('tcc-intro');
+          setting.setName(t('set.intro.name')).setDesc(createFragment((f) => {
+            f.createDiv({ text: t('set.intro.desc') });
+            f.createDiv({ cls: 'tcc-intro-thanks', text: t('set.intro.thanks') });
+            const links = f.createDiv({ cls: 'tcc-intro-links' });
+            const add = (href, text) => {
+              if (links.childElementCount) links.appendText(' · ');
+              links.createEl('a', { href, text });
+            };
+            add('https://github.com/obsidian-tasks-group/obsidian-tasks', t('set.intro.tasks'));
+            add('https://publish.obsidian.md/tasks/', t('set.intro.docs'));
+            add('https://github.com/sponsors/claremacrae', t('set.intro.sponsor'));
+            add('https://github.com/eszeem/tasks-command-center', t('set.intro.repo'));
+          }));
+        },
+      },
       {
         // Rendered on every opening, so that it shows the current state of the connection.
         name: t('set.status.name'),
@@ -871,6 +1265,7 @@ class CommandCenterSettingTab extends PluginSettingTab {
           text('everyoneWords', 'everyone'),
           text('unknownOwner', 'unknown'),
           text('uncertainSuffix', 'uncertain'),
+          text('linkMarker', 'link'),
           folder('peopleFolder', 'people'),
         ],
       },
@@ -915,6 +1310,94 @@ class CommandCenterSettingTab extends PluginSettingTab {
           toggle('localizedCounts', 'counts'),
         ],
       },
+      {
+        type: 'group', heading: t('set.h.excel'), items: [
+          { name: t('set.h.excel'), desc: t('set.excel.desc') + (Platform.isDesktop ? '' : ' ' + t('set.excel.desktopOnly')) },
+          file('excelLogo', 'excel.logo'),
+          toggle('excelLatest', 'excel.latest'),
+          toggle('excelAuto', 'excel.auto'),
+          text('excelSourceLabel', 'excel.source'),
+          text('newTaskHeading', 'excel.heading'),
+          text('numberMarker', 'excel.number'),
+          file('counterFile', 'excel.counter'),
+          ...projects.map((p) => ({
+            name: p.name, id: 'excel:' + p.tag, searchable: false,
+            render: (setting) => {
+              const cfg = plugin.settings.excel[p.tag] || {};
+              setting.setName(p.name).setDesc(t('set.excel.path.desc'));
+              setting.addText((c) => {
+                c.inputEl.addClass('tcc-path-input');
+                c.setPlaceholder('~/…/' + p.name + '.xlsx').setValue(cfg.path || '').onChange((v) => {
+                  plugin.settings.excel[p.tag] = { ...(plugin.settings.excel[p.tag] || {}), path: v.trim() };
+                  saveSoon();
+                });
+              });
+              setting.addExtraButton((b) => b.setIcon('upload').setTooltip(t('cmd.excelExport'))
+                .onClick(() => void plugin.excel.exportProject(p.tag)));
+              setting.addExtraButton((b) => b.setIcon('download').setTooltip(t('cmd.excelImport'))
+                .onClick(() => void plugin.excel.importProject(p.tag)));
+            },
+          })),
+        ],
+      },
+      {
+        type: 'group', heading: t('set.h.todo'), items: [
+          { name: t('set.h.todo'), desc: t('set.todo.desc') },
+          text('todoClientId', 'todo.client'),
+          text('todoTenant', 'todo.tenant'),
+          {
+            name: t('set.todo.account'), searchable: false,
+            render: (setting) => {
+              const signed = plugin.todo.signedIn();
+              setting.setName(t('set.todo.account'))
+                .setDesc(signed ? t('set.todo.signedIn', { name: (plugin.todo.secret() || {}).name || '' }) : t('set.todo.signedOut'));
+              setting.addButton((b) => b.setButtonText(signed ? t('set.todo.signOut') : t('set.todo.signIn')).onClick(async () => {
+                if (signed) plugin.todo.signOut();
+                else await plugin.todo.signIn();
+                plugin.settingLoadedAt = 0;
+                this.update();
+              }));
+            },
+          },
+          toggle('todoDryRun', 'todo.dry'),
+          text('todoSince', 'todo.since'),
+          row('todo.interval', { type: 'number', key: 'todoInterval', min: 1 }),
+          text('todoSourceLabel', 'todo.source'),
+          ...projects.map((p) => ({
+            name: p.name, id: 'todo:' + p.tag, searchable: false,
+            render: (setting) => {
+              setting.setName(p.name);
+              const lists = plugin.settingLists;
+              if (!lists) {
+                setting.setDesc(t('set.todo.listsHint'));
+                return;
+              }
+              setting.setDesc(t('set.todo.lists'));
+              setting.addDropdown((d) => {
+                d.addOption('', t('set.todo.noList'));
+                for (const l of lists) d.addOption(l.id, l.name);
+                const cur = plugin.settings.todoLists[p.tag];
+                d.setValue((cur && cur.id) || '');
+                d.onChange(async (v) => {
+                  const l = lists.find((x) => x.id === v);
+                  plugin.settings.todoLists[p.tag] = l ? { id: l.id, name: l.name } : null;
+                  await plugin.saveSettings();
+                });
+              });
+            },
+          })),
+          {
+            name: t('set.todo.syncNow'), searchable: false,
+            render: (setting) => {
+              setting.setName(t('set.todo.syncNow')).setDesc(plugin.todo.last || '');
+              setting.addButton((b) => b.setButtonText(t('set.todo.syncNow')).setCta().onClick(async () => {
+                await plugin.todo.sync({ show: true });
+                this.update();
+              }));
+            },
+          },
+        ],
+      },
     ];
   }
 
@@ -935,9 +1418,2428 @@ class CommandCenterSettingTab extends PluginSettingTab {
   }
 }
 
+/* ---------- Excel: ZIP and XML ---------- */
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+const crc32 = (bytes) => {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+
+const utf8 = (s) => new TextEncoder().encode(s);
+const fromUtf8 = (b) => new TextDecoder('utf-8').decode(b);
+
+const concatBytes = (parts) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+};
+
+const pipeBytes = async (bytes, stream) => {
+  const res = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+  return new Uint8Array(await res.arrayBuffer());
+};
+
+const deflateRaw = async (bytes) => {
+  if (typeof CompressionStream !== 'function') return null;
+  try {
+    return await pipeBytes(bytes, new CompressionStream('deflate-raw'));
+  } catch {
+    return null;
+  }
+};
+
+const inflateRaw = (bytes) => pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+
+// files: [{ name, data: string | Uint8Array }] → bytes of a ZIP archive (deflate if available, otherwise stored).
+const zipFiles = async (files) => {
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  const now = new Date();
+  const time = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+  const date = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+  for (const f of files) {
+    const name = utf8(f.name);
+    const data = typeof f.data === 'string' ? utf8(f.data) : f.data;
+    const crc = crc32(data);
+    let packed = await deflateRaw(data);
+    let method = 8;
+    if (!packed || packed.length >= data.length) {
+      packed = data;
+      method = 0;
+    }
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, method, true);
+    local.setUint16(10, time, true);
+    local.setUint16(12, date, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, packed.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(local.buffer), name, packed);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint16(10, method, true);
+    cen.setUint16(12, time, true);
+    cen.setUint16(14, date, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, packed.length, true);
+    cen.setUint32(24, data.length, true);
+    cen.setUint16(28, name.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + packed.length;
+  }
+  const size = central.reduce((n, p) => n + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, size, true);
+  end.setUint32(16, offset, true);
+  return concatBytes([...parts, ...central, new Uint8Array(end.buffer)]);
+};
+
+// bytes of a ZIP archive → Map(name → Uint8Array)
+const unzipFiles = async (bytes) => {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error('not a ZIP file');
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  const out = new Map();
+  for (let k = 0; k < count; k++) {
+    if (view.getUint32(p, true) !== 0x02014b50) throw new Error('broken ZIP directory');
+    const method = view.getUint16(p + 10, true);
+    const csize = view.getUint32(p + 20, true);
+    const nlen = view.getUint16(p + 28, true);
+    const xlen = view.getUint16(p + 30, true);
+    const clen = view.getUint16(p + 32, true);
+    const loff = view.getUint32(p + 42, true);
+    const name = fromUtf8(bytes.subarray(p + 46, p + 46 + nlen));
+    const start = loff + 30 + view.getUint16(loff + 26, true) + view.getUint16(loff + 28, true);
+    const raw = bytes.subarray(start, start + csize);
+    if (method === 0) out.set(name, raw.slice());
+    else if (method === 8) out.set(name, await inflateRaw(raw));
+    p += 46 + nlen + xlen + clen;
+  }
+  return out;
+};
+
+const xmlChars = (s) => Array.from(String(s ?? '')).filter((ch) => {
+  const c = ch.codePointAt(0);
+  return c >= 32 || c === 9 || c === 10 || c === 13;
+}).join('');
+
+const xesc = (s) => xmlChars(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+
+const xunesc = (s) => String(s).replace(/&(#x[0-9a-f]+|#\d+|lt|gt|quot|apos|amp);/gi, (all, e) => {
+  if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+  return { lt: '<', gt: '>', quot: '"', apos: '\'', amp: '&' }[e.toLowerCase()];
+});
+
+// 0-based column index → letters
+const colName = (n) => {
+  let s = '';
+  for (let x = n + 1; x > 0; x = Math.floor((x - 1) / 26)) s = String.fromCharCode(65 + ((x - 1) % 26)) + s;
+  return s;
+};
+
+const colIndex = (letters) => {
+  let n = 0;
+  for (const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1;
+};
+
+const XL_EPOCH = Date.UTC(1899, 11, 30);
+const toSerial = (iso) => (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - XL_EPOCH) / 86400000;
+const fromSerial = (n, d1904) => new Date(XL_EPOCH + (Math.floor(n) + (d1904 ? 1462 : 0)) * 86400000).toISOString().slice(0, 10);
+const isoDay = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addDays = (iso, n) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + n)).toISOString().slice(0, 10);
+const xq = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+
+/* ---------- Excel: workbook writer ---------- */
+
+// Cell styles (index into cellXfs of XL_STYLES).
+const XS = {
+  def: 0, title: 1, subtitle: 2, band: 3, kpiLabel: 4, kpiValue: 5, kpiRed: 6, head: 7, wrap: 8, text: 9, date: 10,
+  link: 11, input: 12, nr: 13, sheetTitle: 14, legend: 15, section: 16, mLabel: 17, mNum: 18, mDate: 19, info: 20,
+  id: 21, kpiAmber: 22, kpiGreen: 23, mHead: 24,
+};
+// Differential styles for conditional formatting (index into dxfs).
+const XD = { closed: 0, overdue: 1, soon: 2, sTodo: 3, sProgress: 4, sDone: 5, sCancelled: 6, pHigh: 7, pMedium: 8 };
+
+const XL_COLORS = {
+  navy: '1F2A44', ink: '1F2937', grey: '6B7280', faint: '9CA3AF', line: 'E5E7EB', tile: 'F3F4F6',
+  todo: '3B82F6', progress: 'F59E0B', done: '10B981', cancelled: '9CA3AF', red: 'EF4444', amber: 'F59E0B', blue: '3B82F6',
+};
+
+const XL_STYLES = (() => {
+  const font = (sz, color, extra) => '<font>' + (extra || '') + '<sz val="' + sz + '"/><color rgb="FF' + color + '"/><name val="Arial"/><family val="2"/></font>';
+  const fonts = [
+    font(10, XL_COLORS.ink), font(10, XL_COLORS.ink, '<b/>'), font(20, XL_COLORS.navy, '<b/>'), font(10, XL_COLORS.grey),
+    font(9, XL_COLORS.grey, '<b/>'), font(24, XL_COLORS.navy, '<b/>'), font(24, 'DC2626', '<b/>'), font(10, 'FFFFFF', '<b/>'),
+    font(10, '2563EB', '<u/>'), font(9, XL_COLORS.grey, '<i/>'), font(16, XL_COLORS.navy, '<b/>'), font(11, XL_COLORS.navy, '<b/>'),
+    font(8, XL_COLORS.faint), font(24, 'D97706', '<b/>'), font(24, '059669', '<b/>'),
+  ];
+  const fill = (rgb) => '<fill><patternFill patternType="solid"><fgColor rgb="FF' + rgb + '"/><bgColor indexed="64"/></patternFill></fill>';
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>',
+    fill(XL_COLORS.navy), fill(XL_COLORS.tile), fill('FFF9DB')];
+  const side = (n) => '<' + n + ' style="thin"><color rgb="FF' + XL_COLORS.line + '"/></' + n + '>';
+  const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
+    '<border><left/><right/><top/>' + side('bottom') + '<diagonal/></border>',
+    '<border>' + side('left') + side('right') + side('top') + side('bottom') + '<diagonal/></border>'];
+  const xf = (o) => '<xf numFmtId="' + (o.n || 0) + '" fontId="' + (o.f || 0) + '" fillId="' + (o.fi || 0) + '" borderId="' + (o.b || 0)
+    + '" xfId="0"' + (o.n ? ' applyNumberFormat="1"' : '') + (o.f ? ' applyFont="1"' : '') + (o.fi ? ' applyFill="1"' : '')
+    + (o.b ? ' applyBorder="1"' : '') + (o.a ? ' applyAlignment="1"><alignment ' + o.a + '/></xf>' : '/>');
+  const top = 'vertical="top"';
+  const xfs = [
+    xf({}),
+    xf({ f: 2, a: 'vertical="center"' }),
+    xf({ f: 3, a: 'vertical="center"' }),
+    xf({ fi: 2 }),
+    xf({ f: 4, fi: 3, b: 2, a: 'horizontal="center" vertical="center" wrapText="1"' }),
+    xf({ f: 5, fi: 3, b: 2, a: 'horizontal="center" vertical="center"' }),
+    xf({ f: 6, fi: 3, b: 2, a: 'horizontal="center" vertical="center"' }),
+    xf({ f: 7, fi: 2, a: 'vertical="center" wrapText="1"' }),
+    xf({ b: 1, a: top + ' wrapText="1"' }),
+    xf({ b: 1, a: top }),
+    xf({ n: 14, b: 1, a: 'horizontal="center" ' + top }),
+    xf({ f: 8, b: 1, a: top + ' wrapText="1"' }),
+    xf({ fi: 4, b: 1, a: top + ' wrapText="1"' }),
+    xf({ f: 1, b: 1, a: top }),
+    xf({ f: 10, a: 'vertical="center"' }),
+    xf({ f: 9, a: 'vertical="top" wrapText="1"' }),
+    xf({ f: 11, b: 1 }),
+    xf({ b: 1 }),
+    xf({ n: 1, b: 1, a: 'horizontal="right"' }),
+    xf({ n: 165, b: 1, a: 'horizontal="left"' }),
+    xf({ a: 'vertical="top" wrapText="1"' }),
+    xf({ f: 12, a: top }),
+    xf({ f: 13, fi: 3, b: 2, a: 'horizontal="center" vertical="center"' }),
+    xf({ f: 14, fi: 3, b: 2, a: 'horizontal="center" vertical="center"' }),
+    xf({ f: 4, b: 1 }),
+  ];
+  const dxf = (fontPart, fillRgb) => '<dxf>' + (fontPart ? '<font>' + fontPart + '</font>' : '')
+    + (fillRgb ? '<fill><patternFill patternType="solid"><fgColor rgb="FF' + fillRgb + '"/><bgColor rgb="FF' + fillRgb + '"/></patternFill></fill>' : '') + '</dxf>';
+  const dxfs = [
+    dxf('<strike/><color rgb="FF9CA3AF"/>'), dxf('<b/><color rgb="FFB91C1C"/>', 'FEE2E2'), dxf('<b/><color rgb="FFB45309"/>', 'FEF3C7'),
+    dxf('<color rgb="FF1E40AF"/>', 'DBEAFE'), dxf('<color rgb="FF92400E"/>', 'FEF3C7'), dxf('<color rgb="FF065F46"/>', 'D1FAE5'),
+    dxf('<color rgb="FF6B7280"/>', 'F3F4F6'), dxf('<b/><color rgb="FFB91C1C"/>'), dxf('<b/><color rgb="FFB45309"/>'),
+  ];
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<numFmts count="1"><numFmt numFmtId="165" formatCode="d mmm"/></numFmts>'
+    + '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts>'
+    + '<fills count="' + fills.length + '">' + fills.join('') + '</fills>'
+    + '<borders count="' + borders.length + '">' + borders.join('') + '</borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>'
+    + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    + '<dxfs count="' + dxfs.length + '">' + dxfs.join('') + '</dxfs>'
+    + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>'
+    + '</styleSheet>';
+})();
+
+const XL_THEME = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+  + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Tasks Command Center"><a:themeElements>'
+  + '<a:clrScheme name="TCC"><a:dk1><a:srgbClr val="1F2937"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>'
+  + '<a:dk2><a:srgbClr val="1F2A44"/></a:dk2><a:lt2><a:srgbClr val="F3F4F6"/></a:lt2>'
+  + '<a:accent1><a:srgbClr val="3B82F6"/></a:accent1><a:accent2><a:srgbClr val="10B981"/></a:accent2>'
+  + '<a:accent3><a:srgbClr val="F59E0B"/></a:accent3><a:accent4><a:srgbClr val="EF4444"/></a:accent4>'
+  + '<a:accent5><a:srgbClr val="8B5CF6"/></a:accent5><a:accent6><a:srgbClr val="14B8A6"/></a:accent6>'
+  + '<a:hlink><a:srgbClr val="2563EB"/></a:hlink><a:folHlink><a:srgbClr val="7C3AED"/></a:folHlink></a:clrScheme>'
+  + '<a:fontScheme name="TCC"><a:majorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>'
+  + '<a:minorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>'
+  + '<a:fmtScheme name="TCC"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>'
+  + '<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>'
+  + '<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>'
+  + '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>'
+  + '</a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>';
+
+class XSheet {
+  constructor() {
+    this.rows = new Map();
+    this.heights = new Map();
+    this.merges = [];
+  }
+  put(col, row, xml) {
+    if (!this.rows.has(row)) this.rows.set(row, new Map());
+    this.rows.get(row).set(col, xml);
+  }
+  ref(col, row) {
+    return colName(col) + row;
+  }
+  str(col, row, text, s) {
+    if (text === null || text === undefined || text === '') return this.blank(col, row, s);
+    this.put(col, row, '<c r="' + this.ref(col, row) + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + xesc(text) + '</t></is></c>');
+  }
+  num(col, row, n, s) {
+    this.put(col, row, '<c r="' + this.ref(col, row) + '" s="' + s + '"><v>' + n + '</v></c>');
+  }
+  fx(col, row, formula, cached, s) {
+    const isText = typeof cached === 'string';
+    this.put(col, row, '<c r="' + this.ref(col, row) + '" s="' + s + '"' + (isText ? ' t="str"' : '') + '><f>' + xesc(formula) + '</f>'
+      + (cached === null || cached === undefined ? '' : '<v>' + xesc(cached) + '</v>') + '</c>');
+  }
+  blank(col, row, s) {
+    this.put(col, row, '<c r="' + this.ref(col, row) + '" s="' + s + '"/>');
+  }
+  merge(c1, r1, c2, r2, s) {
+    for (let r = r1; r <= r2; r++) {
+      for (let c = c1; c <= c2; c++) if (!(r === r1 && c === c1)) this.blank(c, r, s);
+    }
+    this.merges.push(this.ref(c1, r1) + ':' + this.ref(c2, r2));
+  }
+  height(row, pt) {
+    this.heights.set(row, pt);
+  }
+  xml(o) {
+    const rows = Array.from(new Set([...this.rows.keys(), ...this.heights.keys()])).sort((a, b) => a - b);
+    const data = rows.map((r) => {
+      const cells = this.rows.get(r) || new Map();
+      const h = this.heights.get(r);
+      return '<row r="' + r + '"' + (h ? ' ht="' + h + '" customHeight="1"' : '') + '>'
+        + Array.from(cells.keys()).sort((a, b) => a - b).map((c) => cells.get(c)).join('') + '</row>';
+    }).join('');
+    const pane = o.freeze
+      ? '<pane' + (o.freeze.col ? ' xSplit="' + o.freeze.col + '"' : '') + ' ySplit="' + o.freeze.row + '" topLeftCell="' + colName(o.freeze.col || 0) + (o.freeze.row + 1)
+        + '" activePane="' + (o.freeze.col ? 'bottomRight' : 'bottomLeft') + '" state="frozen"/>'
+      : '';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+      + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<sheetPr>' + (o.tab ? '<tabColor rgb="FF' + o.tab + '"/>' : '') + '<pageSetUpPr fitToPage="1"/></sheetPr>'
+      + '<sheetViews><sheetView workbookViewId="0"' + (o.grid === false ? ' showGridLines="0"' : '') + (o.selected ? ' tabSelected="1"' : '') + (o.zoom ? ' zoomScale="' + o.zoom + '" zoomScaleNormal="' + o.zoom + '"' : '') + '>' + pane + '</sheetView></sheetViews>'
+      + '<sheetFormatPr defaultRowHeight="15"/>'
+      + (o.cols && o.cols.length ? '<cols>' + o.cols.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w < 0 ? 9 : w) + '"'
+        + (w < 0 ? ' hidden="1"' : '') + ' customWidth="1"/>').join('') + '</cols>' : '')
+      + '<sheetData>' + data + '</sheetData>'
+      + (this.merges.length ? '<mergeCells count="' + this.merges.length + '">' + this.merges.map((m) => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' : '')
+      + (o.cf || '') + (o.dv || '')
+      + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
+      + '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+      + (o.drawing ? '<drawing r:id="' + o.drawing + '"/>' : '')
+      + (o.table ? '<tableParts count="1"><tablePart r:id="' + o.table + '"/></tableParts>' : '')
+      + '</worksheet>';
+  }
+}
+
+const xlRels = (rels) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+  + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+  + rels.map((r, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + r[0] + '" Target="' + xesc(r[1]) + '"/>').join('') + '</Relationships>';
+
+const XR = {
+  doc: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument',
+  core: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
+  app: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties',
+  sheet: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet',
+  styles: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles',
+  theme: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme',
+  drawing: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing',
+  chart: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart',
+  image: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image',
+  table: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/table',
+};
+
+/* ---------- Excel: charts ---------- */
+
+const chartText = (sz, color, bold) => '<a:defRPr sz="' + sz + '"' + (bold ? ' b="1"' : ' b="0"') + '><a:solidFill><a:srgbClr val="' + color + '"/></a:solidFill>'
+  + '<a:latin typeface="Arial"/></a:defRPr>';
+
+const chartTitle = (text) => '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + chartText(1200, XL_COLORS.navy, true) + '</a:pPr>'
+  + '<a:r><a:rPr lang="de-DE" sz="1200" b="1"><a:solidFill><a:srgbClr val="' + XL_COLORS.navy + '"/></a:solidFill><a:latin typeface="Arial"/></a:rPr><a:t>'
+  + xesc(text) + '</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>';
+
+const chartRef = (kind, ref, values, fmt) => {
+  const tag = kind === 'str' ? 'strRef' : 'numRef';
+  const cache = kind === 'str' ? 'strCache' : 'numCache';
+  return '<c:' + tag + '><c:f>' + xesc(ref) + '</c:f><c:' + cache + '>' + (kind === 'num' ? '<c:formatCode>' + xesc(fmt || 'General') + '</c:formatCode>' : '')
+    + '<c:ptCount val="' + values.length + '"/>' + values.map((v, i) => '<c:pt idx="' + i + '"><c:v>' + xesc(v) + '</c:v></c:pt>').join('')
+    + '</c:' + cache + '></c:' + tag + '>';
+};
+
+const solid = (rgb) => '<c:spPr><a:solidFill><a:srgbClr val="' + rgb + '"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>';
+
+const dataLabels = (pos) => '<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>'
+  + chartText(900, XL_COLORS.ink, true) + '</a:pPr><a:endParaRPr lang="de-DE"/></a:p></c:txPr>' + (pos ? '<c:dLblPos val="' + pos + '"/>' : '')
+  + '<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>';
+
+const axisText = () => '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + chartText(900, XL_COLORS.grey, false) + '</a:pPr><a:endParaRPr lang="de-DE"/></a:p></c:txPr>';
+
+const chartAxes = (dateFormat, horizontal) => '<c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="' + (horizontal ? 'l' : 'b') + '"/>'
+  + (dateFormat ? '<c:numFmt formatCode="' + dateFormat + '" sourceLinked="0"/>' : '')
+  + '<c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>'
+  + '<c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="' + XL_COLORS.line + '"/></a:solidFill></a:ln></c:spPr>' + axisText()
+  + '<c:crossAx val="222"/><c:crosses val="autoZero"/><c:auto val="0"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'
+  + '<c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="' + (horizontal ? 'b' : 'l') + '"/>'
+  + '<c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="' + XL_COLORS.line + '"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>'
+  + '<c:numFmt formatCode="0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>'
+  + '<c:spPr><a:ln><a:noFill/></a:ln></c:spPr>' + axisText() + '<c:crossAx val="111"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>';
+
+const chartLegend = (pos) => '<c:legend><c:legendPos val="' + pos + '"/><c:overlay val="0"/>' + axisText() + '</c:legend>';
+
+const chartSpace = (title, plot, legend) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+  + '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+  + '<c:date1904 val="0"/><c:roundedCorners val="0"/><c:chart>' + chartTitle(title) + '<c:plotArea><c:layout/>' + plot + '</c:plotArea>'
+  + (legend ? chartLegend(legend) : '') + '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
+  + '<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="9525"><a:solidFill><a:srgbClr val="' + XL_COLORS.line + '"/></a:solidFill></a:ln></c:spPr>'
+  + '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + chartText(900, XL_COLORS.ink, false) + '</a:pPr><a:endParaRPr lang="de-DE"/></a:p></c:txPr></c:chartSpace>';
+
+// o: { title, cat: { ref, values }, val: { ref, values }, colors: [] }
+const doughnutChart = (o) => chartSpace(o.title, '<c:doughnutChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/>'
+  + o.colors.map((rgb, i) => '<c:dPt><c:idx val="' + i + '"/><c:bubble3D val="0"/><c:spPr><a:solidFill><a:srgbClr val="' + rgb
+    + '"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:dPt>').join('')
+  + dataLabels('') + '<c:cat>' + chartRef('str', o.cat.ref, o.cat.values) + '</c:cat><c:val>' + chartRef('num', o.val.ref, o.val.values) + '</c:val></c:ser>'
+  + '<c:firstSliceAng val="0"/><c:holeSize val="58"/></c:doughnutChart>', 'r');
+
+// o: { title, dir: 'bar' | 'col', stacked, cat: { ref, values, kind }, series: [{ name, ref, values, color }], pointColors, dateFormat }
+const barChart = (o) => {
+  const sers = o.series.map((s, i) => '<c:ser><c:idx val="' + i + '"/><c:order val="' + i + '"/><c:tx><c:v>' + xesc(s.name) + '</c:v></c:tx>'
+    + solid(s.color) + '<c:invertIfNegative val="0"/>'
+    + (o.pointColors ? o.pointColors.map((rgb, k) => '<c:dPt><c:idx val="' + k + '"/><c:invertIfNegative val="0"/><c:bubble3D val="0"/>' + solid(rgb) + '</c:dPt>').join('') : '')
+    + dataLabels(o.stacked ? 'ctr' : 'outEnd') + '<c:cat>' + chartRef(o.cat.kind || 'str', o.cat.ref, o.cat.values, o.dateFormat) + '</c:cat><c:val>'
+    + chartRef('num', s.ref, s.values) + '</c:val></c:ser>').join('');
+  return chartSpace(o.title, '<c:barChart><c:barDir val="' + o.dir + '"/><c:grouping val="' + (o.stacked ? 'stacked' : 'clustered') + '"/><c:varyColors val="0"/>'
+    + sers + '<c:gapWidth val="' + (o.gap || 60) + '"/>' + (o.stacked ? '<c:overlap val="100"/>' : '<c:overlap val="-10"/>')
+    + '<c:axId val="111"/><c:axId val="222"/></c:barChart>' + chartAxes(o.dateFormat, o.dir === 'bar'), o.series.length > 1 ? 'b' : null);
+};
+
+// o: { title, cat: { ref, values, kind }, series: [{ name, ref, values, color }], dateFormat }
+const lineChart = (o) => chartSpace(o.title, '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>'
+  + o.series.map((s, i) => '<c:ser><c:idx val="' + i + '"/><c:order val="' + i + '"/><c:tx><c:v>' + xesc(s.name) + '</c:v></c:tx>'
+    + '<c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="' + s.color + '"/></a:solidFill><a:round/></a:ln></c:spPr>'
+    + '<c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="'
+    + s.color + '"/></a:solidFill></a:ln></c:spPr></c:marker>' + dataLabels('t')
+    + '<c:cat>' + chartRef(o.cat.kind || 'str', o.cat.ref, o.cat.values, o.dateFormat) + '</c:cat><c:val>' + chartRef('num', s.ref, s.values) + '</c:val><c:smooth val="0"/></c:ser>').join('')
+  + '<c:marker val="1"/><c:axId val="111"/><c:axId val="222"/></c:lineChart>' + chartAxes(o.dateFormat), null);
+
+/* ---------- Excel: the workbook ---------- */
+
+const pngSize = (b) => (b.length > 24 && b[0] === 0x89 && b[1] === 0x50
+  ? { w: (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) >>> 0, h: (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) >>> 0 } : null);
+
+const jpegSize = (b) => {
+  if (!(b[0] === 0xff && b[1] === 0xd8)) return null;
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) return null;
+    const marker = b[i + 1];
+    const len = (b[i + 2] << 8) | b[i + 3];
+    if (marker >= 0xc0 && marker <= 0xc3) return { h: (b[i + 5] << 8) | b[i + 6], w: (b[i + 7] << 8) | b[i + 8] };
+    i += 2 + len;
+  }
+  return null;
+};
+
+// Column definitions of the task table, in order. `latest` is optional.
+const excelColumns = (includeLatest) => [
+  ['nr', 9], ['task', 58], ['owner', 26], ['status', 15], ['prio', 11], ['due', 12], ['deadline', 18], ['link', 18],
+  ['created', 12], ['closed', 12], ['source', 30], ...(includeLatest ? [['latest', 48]] : []), ['feedback', 40], ['id', -1],
+].map(([key, width]) => ({ key, width }));
+
+const BASELINE_KEYS = ['id', 'status', 'owner', 'prio', 'due', 'deadline', 'link', 'task', 'feedback'];
+const EXCEL_MAX_ROW = 5000;
+
+/*
+ * model: {
+ *   project, tag, exportedAt (Date), today ('YYYY-MM-DD'), includeLatest, version,
+ *   status: { todo, progress, done, cancelled } (display names), prios: [names, highest first], prioNormal,
+ *   rows: [{ id, nr, task, owner, owners: [], status, statusType, prio, due, deadline, link: { url, label }, created, closed, source, latest, feedback }],
+ *   extraRows: [rows typed in Excel that were not taken over, same shape, without id],
+ *   logo: { bytes, ext, w, h } | null,
+ * }
+ * Returns [{ name, data }] for zipFiles.
+ */
+const buildWorkbook = (model) => {
+  const L = (k, v) => t('x.' + k, v);
+  const cols = excelColumns(model.includeLatest);
+  const colOf = (key) => cols.findIndex((c) => c.key === key);
+  const letter = (key) => colName(colOf(key));
+  const sh = { overview: L('sheet.overview'), tasks: L('sheet.tasks'), metrics: L('sheet.metrics'), info: L('sheet.info'), meta: '_tcc' };
+  const q = (name) => '\'' + name.replace(/'/g, '\'\'') + '\'';
+  const rng = (key) => q(sh.tasks) + '!$' + letter(key) + '$5:$' + letter(key) + '$' + EXCEL_MAX_ROW;
+  const S = model.status;
+  const rows = model.rows.concat(model.extraRows || []);
+  const today = model.today;
+  const isOpen = (r) => r.statusType === 'TODO' || r.statusType === 'IN_PROGRESS';
+  const files = [];
+
+  /* --- Task sheet --- */
+  const ts = new XSheet();
+  ts.str(0, 1, L('tasksTitle', { project: model.project }), XS.sheetTitle);
+  ts.height(1, 28);
+  ts.str(0, 2, L('legend'), XS.legend);
+  ts.merge(0, 2, cols.length - 2, 2, XS.legend);
+  ts.height(2, 42);
+  cols.forEach((c, i) => ts.str(i, 4, L('col.' + c.key), XS.head));
+  ts.height(4, 30);
+  rows.forEach((r, k) => {
+    const y = 5 + k;
+    for (const [i, c] of cols.entries()) {
+      const v = r[c.key];
+      if (c.key === 'nr') ts.str(i, y, v, XS.nr);
+      else if (c.key === 'due' || c.key === 'created' || c.key === 'closed') {
+        if (v) ts.num(i, y, toSerial(v), XS.date);
+        else ts.blank(i, y, XS.date);
+      } else if (c.key === 'link') {
+        if (r.link && r.link.url) ts.fx(i, y, 'HYPERLINK(' + xq(r.link.url) + ',' + xq(r.link.label || r.link.url) + ')', r.link.label || r.link.url, XS.link);
+        else ts.blank(i, y, XS.link);
+      } else if (c.key === 'feedback') ts.str(i, y, v, XS.input);
+      else if (c.key === 'id') ts.str(i, y, v, XS.id);
+      else if (c.key === 'task' || c.key === 'owner' || c.key === 'deadline' || c.key === 'source' || c.key === 'latest') ts.str(i, y, v, XS.wrap);
+      else ts.str(i, y, v, XS.text);
+    }
+  });
+  const lastRow = Math.max(5, 4 + rows.length);
+  const lastCol = colName(cols.length - 1);
+  const area = 'A5:' + colName(cols.length - 2) + EXCEL_MAX_ROW;
+  const st = '$' + letter('status') + '5';
+  const due = '$' + letter('due') + '5';
+  const closedSt = 'OR(' + st + '=' + xq(S.done) + ',' + st + '=' + xq(S.cancelled) + ')';
+  let prio = 1;
+  const rule = (sqref, dxf, formula) => '<conditionalFormatting sqref="' + sqref + '"><cfRule type="expression" dxfId="' + dxf + '" priority="' + (prio++)
+    + '"><formula>' + xesc(formula) + '</formula></cfRule></conditionalFormatting>';
+  const dueCol = letter('due') + '5:' + letter('due') + EXCEL_MAX_ROW;
+  const stCol = letter('status') + '5:' + letter('status') + EXCEL_MAX_ROW;
+  const prCol = letter('prio') + '5:' + letter('prio') + EXCEL_MAX_ROW;
+  const pr = '$' + letter('prio') + '5';
+  const cf = [
+    rule(stCol, XD.sTodo, st + '=' + xq(S.todo)), rule(stCol, XD.sProgress, st + '=' + xq(S.progress)),
+    rule(stCol, XD.sDone, st + '=' + xq(S.done)), rule(stCol, XD.sCancelled, st + '=' + xq(S.cancelled)),
+    rule(dueCol, XD.overdue, 'AND(ISNUMBER(' + due + '),' + due + '<TODAY(),NOT(' + closedSt + '))'),
+    rule(dueCol, XD.soon, 'AND(ISNUMBER(' + due + '),' + due + '>=TODAY(),' + due + '<=TODAY()+7,NOT(' + closedSt + '))'),
+    rule(prCol, XD.pHigh, 'OR(' + pr + '=' + xq(model.prios[0]) + ',' + pr + '=' + xq(model.prios[1]) + ')'),
+    rule(prCol, XD.pMedium, pr + '=' + xq(model.prios[2])),
+    rule(area, XD.closed, closedSt),
+  ].join('');
+  const listRef = (c, n) => q(sh.info) + '!$' + c + '$5:$' + c + '$' + (4 + n);
+  const dv = '<dataValidations count="2">'
+    + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + stCol + '"><formula1>' + xesc(listRef('H', 4)) + '</formula1></dataValidation>'
+    + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + prCol + '"><formula1>' + xesc(listRef('I', model.prios.length)) + '</formula1></dataValidation>'
+    + '</dataValidations>';
+  const tasksXml = ts.xml({
+    tab: XL_COLORS.blue, grid: false, freeze: { row: 4, col: 2 }, cols: cols.map((c) => c.width), cf, dv, table: 'rId1',
+  });
+  const tableXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="TCC_Tasks" displayName="TCC_Tasks" ref="A4:' + lastCol + lastRow
+    + '" totalsRowShown="0"><autoFilter ref="A4:' + lastCol + lastRow + '"/><tableColumns count="' + cols.length + '">'
+    + cols.map((c, i) => '<tableColumn id="' + (i + 1) + '" name="' + xesc(L('col.' + c.key)) + '"/>').join('')
+    + '</tableColumns><tableStyleInfo name="TableStyleLight1" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>';
+
+  /* --- Metrics (formulas with cached values computed here) --- */
+  const ms = new XSheet();
+  const M = q(sh.metrics);
+  const open = (r) => isOpen(r);
+  const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const R = { st: rng('status'), due: rng('due'), cr: rng('created'), cl: rng('closed'), own: rng('owner'), pr: rng('prio') };
+  const both = (crit) => 'COUNTIFS(' + R.st + ',' + xq(S.todo) + crit + ')+COUNTIFS(' + R.st + ',' + xq(S.progress) + crit + ')';
+  ms.str(0, 1, L('sheet.metrics'), XS.sheetTitle);
+  ms.height(1, 28);
+  ms.str(0, 2, L('metricsNote'), XS.legend);
+  ms.merge(0, 2, 10, 2, XS.legend);
+  // Overview block A4:B10
+  ms.str(0, 4, L('m.overview'), XS.section);
+  ms.blank(1, 4, XS.section);
+  const openRows = rows.filter(open);
+  const kpi = [
+    ['kpi.open', both(''), openRows.length],
+    ['kpi.overdue', both(',' + R.due + ',"<"&TODAY()'), openRows.filter((r) => r.due && r.due < today).length],
+    ['kpi.due7', both(',' + R.due + ',">="&TODAY(),' + R.due + ',"<="&TODAY()+7'), openRows.filter((r) => r.due && r.due >= today && r.due <= addDays(today, 7)).length],
+    ['kpi.progress', 'COUNTIF(' + R.st + ',' + xq(S.progress) + ')', rows.filter((r) => r.statusType === 'IN_PROGRESS').length],
+    ['kpi.done30', 'COUNTIFS(' + R.st + ',' + xq(S.done) + ',' + R.cl + ',">="&TODAY()-30)', rows.filter((r) => r.statusType === 'DONE' && r.closed && r.closed >= addDays(today, -30)).length],
+  ];
+  const aged = openRows.filter((r) => r.created);
+  const openArr = '((' + R.st + '=' + xq(S.todo) + ')+(' + R.st + '=' + xq(S.progress) + '))*(' + R.cr + '<>"")';
+  kpi.push(['kpi.age', 'IFERROR(ROUND(SUMPRODUCT(' + openArr + '*(TODAY()-' + R.cr + '))/SUMPRODUCT(' + openArr + '),0),0)',
+    aged.length ? Math.round(aged.reduce((n, r) => n + days(r.created, today), 0) / aged.length) : 0]);
+  kpi.forEach(([key, f, v], i) => {
+    ms.str(0, 5 + i, key === 'kpi.progress' ? S.progress : L(key), XS.mLabel);
+    ms.fx(1, 5 + i, f, v, XS.mNum);
+  });
+  // Status A12:B16
+  ms.str(0, 12, L('m.status'), XS.section);
+  ms.blank(1, 12, XS.section);
+  const statusNames = [S.todo, S.progress, S.done, S.cancelled];
+  const statusTypes = ['TODO', 'IN_PROGRESS', 'DONE', 'CANCELLED'];
+  const statusVals = statusTypes.map((ty) => rows.filter((r) => r.statusType === ty).length);
+  statusNames.forEach((n, i) => {
+    ms.str(0, 13 + i, n, XS.mLabel);
+    ms.fx(1, 13 + i, 'COUNTIF(' + R.st + ',A' + (13 + i) + ')', statusVals[i], XS.mNum);
+  });
+  // Priority (open) A18:B22
+  ms.str(0, 18, L('m.prio'), XS.section);
+  ms.blank(1, 18, XS.section);
+  const prioMain = [model.prios[1], model.prios[2], model.prios[3], model.prios[4]];
+  const prioVals = prioMain.map((p) => openRows.filter((r) => r.prio === p).length);
+  prioMain.forEach((p, i) => {
+    ms.str(0, 19 + i, p, XS.mLabel);
+    ms.fx(1, 19 + i, both(',' + R.pr + ',A' + (19 + i)), prioVals[i], XS.mNum);
+  });
+  // Age of open tasks A24:B28
+  ms.str(0, 24, L('m.age'), XS.section);
+  ms.blank(1, 24, XS.section);
+  const ageDefs = [
+    ['age.1', ',' + R.cr + ',">="&TODAY()-7', (d) => d <= 7],
+    ['age.2', ',' + R.cr + ',"<"&TODAY()-7,' + R.cr + ',">="&TODAY()-30', (d) => d > 7 && d <= 30],
+    ['age.3', ',' + R.cr + ',"<"&TODAY()-30,' + R.cr + ',">="&TODAY()-90', (d) => d > 30 && d <= 90],
+    ['age.4', ',' + R.cr + ',"<"&TODAY()-90', (d) => d > 90],
+  ];
+  const ageVals = ageDefs.map(([, , test]) => aged.filter((r) => test(days(r.created, today))).length);
+  ageDefs.forEach(([key, crit], i) => {
+    ms.str(0, 25 + i, L(key), XS.mLabel);
+    ms.fx(1, 25 + i, both(crit), ageVals[i], XS.mNum);
+  });
+  // Open per person D4:F…: ascending, so that the largest bar is on top
+  ms.str(3, 4, L('m.owner'), XS.section);
+  ms.blank(4, 4, XS.section);
+  ms.blank(5, 4, XS.section);
+  ms.str(3, 5, L('m.person'), XS.mHead);
+  ms.str(4, 5, L('s.overdue'), XS.mHead);
+  ms.str(5, 5, L('s.ontrack'), XS.mHead);
+  const per = new Map();
+  for (const r of openRows) {
+    for (const o of r.owners) {
+      const e = per.get(o) || { name: o, all: 0, late: 0 };
+      e.all++;
+      if (r.due && r.due < today) e.late++;
+      per.set(o, e);
+    }
+  }
+  let people = Array.from(per.values()).sort((a, b) => b.all - a.all || a.name.localeCompare(b.name)).slice(0, 12).reverse();
+  if (!people.length) people = [{ name: '–', all: 0, late: 0 }];
+  people.forEach((p, i) => {
+    const y = 6 + i;
+    const who = ',' + R.own + ',"*"&D' + y + '&"*"';
+    ms.str(3, y, p.name, XS.mLabel);
+    ms.fx(4, y, both(who + ',' + R.due + ',"<"&TODAY()'), p.late, XS.mNum);
+    ms.fx(5, y, both(who) + '-E' + y, p.all - p.late, XS.mNum);
+  });
+  const pEnd = 5 + people.length;
+  // Weeks H4:K17
+  ms.str(7, 4, L('m.weeks'), XS.section);
+  for (const c of [8, 9, 10]) ms.blank(c, 4, XS.section);
+  ms.str(7, 5, L('m.week'), XS.mHead);
+  ms.str(8, 5, L('s.new'), XS.mHead);
+  ms.str(9, 5, L('s.done'), XS.mHead);
+  ms.str(10, 5, L('s.open'), XS.mHead);
+  const dow = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const weeks = [];
+  for (let k = 0; k < 12; k++) {
+    const start = addDays(today, -dow - 7 * (11 - k));
+    const end = addDays(start, 7);
+    const y = 6 + k;
+    const w = {
+      start,
+      created: rows.filter((r) => r.created && r.created >= start && r.created < end).length,
+      done: rows.filter((r) => r.statusType === 'DONE' && r.closed && r.closed >= start && r.closed < end).length,
+      open: rows.filter((r) => r.created && r.created < end).length - rows.filter((r) => r.created && r.created < end && r.closed && r.closed < end).length,
+    };
+    weeks.push(w);
+    ms.fx(7, y, 'TODAY()-WEEKDAY(TODAY(),3)-' + (7 * (11 - k)), toSerial(start), XS.mDate);
+    ms.fx(8, y, 'COUNTIFS(' + R.cr + ',">="&H' + y + ',' + R.cr + ',"<"&H' + y + '+7)', w.created, XS.mNum);
+    ms.fx(9, y, 'COUNTIFS(' + R.cl + ',">="&H' + y + ',' + R.cl + ',"<"&H' + y + '+7,' + R.st + ',' + xq(S.done) + ')', w.done, XS.mNum);
+    ms.fx(10, y, 'COUNTIFS(' + R.cr + ',"<"&H' + y + '+7)-COUNTIFS(' + R.cr + ',"<"&H' + y + '+7,' + R.cl + ',"<"&H' + y + '+7)', w.open, XS.mNum);
+  }
+  const metricsXml = ms.xml({ tab: XL_COLORS.faint, grid: false, cols: [30, 10, 3, 30, 12, 12, 3, 14, 10, 10, 10] });
+
+  /* --- Overview --- */
+  const ov = new XSheet();
+  const ovCols = [2, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 2];
+  for (let c = 1; c <= 12; c++) ov.blank(c, 4, XS.band);
+  ov.str(1, 2, L('title', { project: model.project }), XS.title);
+  ov.merge(1, 2, 8, 2, XS.title);
+  const pad = (n) => String(n).padStart(2, '0');
+  const at = model.exportedAt;
+  const stamp = pad(at.getDate()) + '.' + pad(at.getMonth() + 1) + '.' + at.getFullYear() + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes());
+  ov.str(1, 3, L('subtitle', { date: stamp, n: rows.length, open: openRows.length }), XS.subtitle);
+  ov.merge(1, 3, 8, 3, XS.subtitle);
+  ov.height(1, 8);
+  ov.height(2, 38);
+  ov.height(3, 22);
+  ov.height(4, 4);
+  const tiles = [
+    ['kpi.open', XS.kpiValue], ['kpi.overdue', XS.kpiRed], ['kpi.due7', XS.kpiAmber], ['kpi.progress', XS.kpiValue], ['kpi.done30', XS.kpiGreen], ['kpi.age', XS.kpiValue],
+  ];
+  tiles.forEach(([key, style], i) => {
+    const c = 1 + 2 * i;
+    ov.str(c, 5, key === 'kpi.progress' ? S.progress : L(key), XS.kpiLabel);
+    ov.merge(c, 5, c + 1, 5, XS.kpiLabel);
+    ov.fx(c, 6, M + '!B' + (5 + i), kpi[i][2], style);
+    ov.merge(c, 6, c + 1, 6, style);
+  });
+  ov.height(5, 22);
+  ov.height(6, 44);
+  ov.str(1, 60, L('footer'), XS.legend);
+  ov.merge(1, 60, 12, 60, XS.legend);
+  const overviewXml = ov.xml({ tab: XL_COLORS.navy, grid: false, selected: true, cols: ovCols, drawing: 'rId1' });
+
+  /* --- Info --- */
+  const info = new XSheet();
+  info.str(0, 1, L('sheet.info'), XS.sheetTitle);
+  info.height(1, 28);
+  const lines = L('infoText').split('\n');
+  lines.forEach((line, i) => {
+    info.str(0, 3 + i, line, XS.info);
+    info.merge(0, 3 + i, 5, 3 + i, XS.info);
+    info.height(3 + i, line.length > 110 ? 30 : 16);
+  });
+  info.str(7, 4, L('col.status'), XS.section);
+  statusNames.forEach((n, i) => info.str(7, 5 + i, n, XS.mLabel));
+  info.str(8, 4, L('col.prio'), XS.section);
+  model.prios.forEach((n, i) => info.str(8, 5 + i, n, XS.mLabel));
+  const infoXml = info.xml({ tab: XL_COLORS.faint, grid: false, cols: [24, 24, 24, 24, 24, 24, 3, 18, 14] });
+
+  /* --- Meta (very hidden): what was exported, to detect changes made in Excel --- */
+  const meta = new XSheet();
+  const metaPairs = [['tasks-command-center', model.version], ['project', model.tag], ['exported', model.exportedAt.toISOString()],
+    ['sheet', sh.tasks], ['columns', cols.map((c) => c.key).join(',')], ['lang', C.lang]];
+  metaPairs.forEach(([k, v], i) => {
+    meta.str(0, 1 + i, k, XS.def);
+    meta.str(1, 1 + i, v, XS.def);
+  });
+  BASELINE_KEYS.forEach((k, i) => meta.str(i, 9, k, XS.def));
+  model.rows.forEach((r, n) => BASELINE_KEYS.forEach((k, i) => meta.str(i, 10 + n, k === 'link' ? (r.link && r.link.url) || '' : r[k] || '', XS.def)));
+  const metaXml = meta.xml({});
+
+  /* --- Charts --- */
+  const MR = (c, r1, r2) => M + '!$' + c + '$' + r1 + ':$' + c + '$' + r2;
+  const weekLabels = weeks.map((w) => toSerial(w.start));
+  const charts = [
+    doughnutChart({
+      title: L('ch.status'), cat: { ref: MR('A', 13, 16), values: statusNames }, val: { ref: MR('B', 13, 16), values: statusVals },
+      colors: [XL_COLORS.todo, XL_COLORS.progress, XL_COLORS.done, XL_COLORS.cancelled],
+    }),
+    barChart({
+      title: L('ch.owner'), dir: 'bar', stacked: true, gap: 40, cat: { ref: MR('D', 6, pEnd), values: people.map((p) => p.name) },
+      series: [
+        { name: L('s.overdue'), ref: MR('E', 6, pEnd), values: people.map((p) => p.late), color: XL_COLORS.red },
+        { name: L('s.ontrack'), ref: MR('F', 6, pEnd), values: people.map((p) => p.all - p.late), color: XL_COLORS.blue },
+      ],
+    }),
+    barChart({
+      title: L('ch.flow'), dir: 'col', cat: { ref: MR('H', 6, 17), values: weekLabels, kind: 'num' }, dateFormat: 'd mmm', gap: 80,
+      series: [
+        { name: L('s.new'), ref: MR('I', 6, 17), values: weeks.map((w) => w.created), color: XL_COLORS.blue },
+        { name: L('s.done'), ref: MR('J', 6, 17), values: weeks.map((w) => w.done), color: XL_COLORS.done },
+      ],
+    }),
+    lineChart({
+      title: L('ch.backlog'), cat: { ref: MR('H', 6, 17), values: weekLabels, kind: 'num' }, dateFormat: 'd mmm',
+      series: [{ name: L('s.open'), ref: MR('K', 6, 17), values: weeks.map((w) => w.open), color: XL_COLORS.navy }],
+    }),
+    barChart({
+      title: L('ch.prio'), dir: 'col', cat: { ref: MR('A', 19, 22), values: prioMain },
+      series: [{ name: L('s.open'), ref: MR('B', 19, 22), values: prioVals, color: XL_COLORS.blue }],
+      pointColors: [XL_COLORS.red, XL_COLORS.amber, XL_COLORS.blue, XL_COLORS.faint],
+    }),
+    barChart({
+      title: L('ch.age'), dir: 'col', cat: { ref: MR('A', 25, 28), values: ageDefs.map(([key]) => L(key)) },
+      series: [{ name: L('s.open'), ref: MR('B', 25, 28), values: ageVals, color: XL_COLORS.blue }],
+      pointColors: ['10B981', '84CC16', 'F59E0B', 'EF4444'],
+    }),
+  ];
+  const anchors = [[1, 8, 7, 25], [7, 8, 13, 25], [1, 26, 7, 42], [7, 26, 13, 42], [1, 43, 7, 59], [7, 43, 13, 59]];
+  const frame = (i, a) => '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>' + a[0] + '</xdr:col><xdr:colOff>' + (a[0] === 7 ? 76200 : 0)
+    + '</xdr:colOff><xdr:row>' + a[1] + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>' + a[2] + '</xdr:col><xdr:colOff>' + 0
+    + '</xdr:colOff><xdr:row>' + a[3] + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="'
+    + (i + 2) + '" name="Chart ' + (i + 1) + '"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>'
+    + '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId'
+    + (i + 1) + '"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>';
+  let picture = '';
+  const drawingRels = charts.map((c, i) => [XR.chart, '../charts/chart' + (i + 1) + '.xml']);
+  if (model.logo) {
+    const maxW = 1800000;
+    const maxH = 440000;
+    const scale = Math.min(maxW / model.logo.w, maxH / model.logo.h);
+    const cx = Math.round(model.logo.w * scale);
+    const cy = Math.round(model.logo.h * scale);
+    drawingRels.push([XR.image, '../media/logo.' + model.logo.ext]);
+    picture = '<xdr:absoluteAnchor><xdr:pos x="' + Math.max(0, 10250000 - cx) + '" y="' + Math.round(101600 + (482600 + 279400 - cy) / 2) + '"/><xdr:ext cx="' + cx + '" cy="' + cy + '"/>'
+      + '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="20" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
+      + '<xdr:blipFill><a:blip r:embed="rId' + drawingRels.length + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
+      + '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'
+      + '<xdr:clientData/></xdr:absoluteAnchor>';
+  }
+  const drawingXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + charts.map((c, i) => frame(i, anchors[i])).join('') + picture + '</xdr:wsDr>';
+
+  /* --- Package --- */
+  const sheets = [[sh.overview, overviewXml], [sh.tasks, tasksXml], [sh.metrics, metricsXml], [sh.info, infoXml], [sh.meta, metaXml]];
+  const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+    + '<Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/>'
+    + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+    + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')
+    + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+    + '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'
+    + '<Override PartName="/xl/tables/table1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>'
+    + '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'
+    + charts.map((c, i) => '<Override PartName="/xl/charts/chart' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>').join('')
+    + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+    + '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>';
+  const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + '<workbookPr defaultThemeVersion="164011"/><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="16000" activeTab="0"/></bookViews><sheets>'
+    + sheets.map((s, i) => '<sheet name="' + xesc(s[0]) + '" sheetId="' + (i + 1) + '"' + (s[0] === sh.meta ? ' state="veryHidden"' : '') + ' r:id="rId' + (i + 1) + '"/>').join('')
+    + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+  const wbRels = xlRels([...sheets.map((s, i) => [XR.sheet, 'worksheets/sheet' + (i + 1) + '.xml']), [XR.styles, 'styles.xml'], [XR.theme, 'theme/theme1.xml']]);
+  const iso = model.exportedAt.toISOString().replace(/\.\d+Z$/, 'Z');
+  const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+    + '<dc:title>' + xesc(L('title', { project: model.project })) + '</dc:title><dc:creator>Tasks Command Center</dc:creator>'
+    + '<dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:modified></cp:coreProperties>';
+  const app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Tasks Command Center</Application></Properties>';
+  files.push({ name: '[Content_Types].xml', data: ct });
+  files.push({ name: '_rels/.rels', data: xlRels([[XR.doc, 'xl/workbook.xml'], [XR.core, 'docProps/core.xml'], [XR.app, 'docProps/app.xml']]) });
+  files.push({ name: 'docProps/core.xml', data: core }, { name: 'docProps/app.xml', data: app });
+  files.push({ name: 'xl/workbook.xml', data: workbook }, { name: 'xl/_rels/workbook.xml.rels', data: wbRels });
+  files.push({ name: 'xl/styles.xml', data: XL_STYLES }, { name: 'xl/theme/theme1.xml', data: XL_THEME });
+  sheets.forEach((s, i) => files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: s[1] }));
+  files.push({ name: 'xl/worksheets/_rels/sheet1.xml.rels', data: xlRels([[XR.drawing, '../drawings/drawing1.xml']]) });
+  files.push({ name: 'xl/worksheets/_rels/sheet2.xml.rels', data: xlRels([[XR.table, '../tables/table1.xml']]) });
+  files.push({ name: 'xl/tables/table1.xml', data: tableXml });
+  files.push({ name: 'xl/drawings/drawing1.xml', data: drawingXml }, { name: 'xl/drawings/_rels/drawing1.xml.rels', data: xlRels(drawingRels) });
+  charts.forEach((c, i) => files.push({ name: 'xl/charts/chart' + (i + 1) + '.xml', data: c }));
+  if (model.logo) files.push({ name: 'xl/media/logo.' + model.logo.ext, data: model.logo.bytes });
+  return files;
+};
+
+/* ---------- Excel: reading a workbook back ---------- */
+
+const xmlAttr = (tag, name) => {
+  const m = new RegExp('\\s' + name + '="([^"]*)"').exec(tag);
+  return m ? xunesc(m[1]) : null;
+};
+
+const xmlTexts = (xml) => {
+  const parts = [];
+  const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g;
+  let m;
+  const clean = xml.replace(/<rPh[\s\S]*?<\/rPh>/g, '');
+  while ((m = re.exec(clean))) parts.push(m[1] ? xunesc(m[1]) : '');
+  return parts.join('');
+};
+
+// files: Map from unzipFiles. Returns { sheets: Map(name → { rows: Map(row → Map(col → { v, f, s })) }), date1904 }
+const readWorkbook = (files) => {
+  const text = (name) => (files.has(name) ? fromUtf8(files.get(name)) : '');
+  const wb = text('xl/workbook.xml');
+  if (!wb) throw new Error('no workbook');
+  const date1904 = /date1904="(1|true)"/.test(wb);
+  const rels = new Map();
+  for (const m of text('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\b[^>]*>/g)) rels.set(xmlAttr(m[0], 'Id'), xmlAttr(m[0], 'Target'));
+  const shared = [];
+  const sst = text('xl/sharedStrings.xml');
+  for (const m of sst.matchAll(/<si>([\s\S]*?)<\/si>/g)) shared.push(xmlTexts(m[1]));
+  const sheets = new Map();
+  for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) {
+    const name = xmlAttr(m[0], 'name');
+    const target = rels.get(xmlAttr(m[0], 'r:id')) || '';
+    const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+    const xml = text(path);
+    const rows = new Map();
+    for (const c of xml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const attrs = c[1];
+      const ref = /\br="([A-Z]+)(\d+)"/.exec(attrs);
+      if (!ref) continue;
+      const type = xmlAttr(' ' + attrs, 't');
+      const body = c[2] || '';
+      const fm = /<f(?:\s[^>]*)?>([\s\S]*?)<\/f>/.exec(body);
+      const vm = /<v>([\s\S]*?)<\/v>/.exec(body);
+      let v = null;
+      if (type === 's') v = vm ? shared[+vm[1]] ?? '' : '';
+      else if (type === 'inlineStr') v = xmlTexts(body);
+      else if (type === 'str' || type === 'e') v = vm ? xunesc(vm[1]) : '';
+      else if (type === 'b') v = vm ? vm[1] === '1' : null;
+      else if (vm) v = Number(vm[1]);
+      const row = +ref[2];
+      if (!rows.has(row)) rows.set(row, new Map());
+      rows.get(row).set(colIndex(ref[1]), { v, f: fm ? xunesc(fm[1]) : null, s: xmlAttr(' ' + attrs, 's') });
+    }
+    sheets.set(name, { rows, hidden: xmlAttr(m[0], 'state') });
+  }
+  return { sheets, date1904 };
+};
+
+/* ---------- Task text: link, number, deadline, owners ---------- */
+
+const linkSegmentRe = () => (C.link ? new RegExp('\\s*' + escapeRegExp(C.link) + '\\s*(\\[([^\\]]*)\\]\\(([^)\\s]+)\\)|(https?:\\/\\/[^\\s)]+))', 'u') : null);
+
+const linkOf = (desc) => {
+  const re = linkSegmentRe();
+  const m = re && re.exec(desc || '');
+  if (!m) return null;
+  return m[3] ? { url: m[3], label: m[2] || m[3] } : { url: m[4], label: m[4] };
+};
+
+const autoLabel = (url) => {
+  const u = String(url || '').trim();
+  let m = /\/_workitems\/edit\/(\d+)/.exec(u);
+  if (m) return 'DevOps ' + m[1];
+  m = /\/browse\/([A-Z][A-Z0-9_]*-\d+)/.exec(u);
+  if (m) return m[1];
+  m = /github\.com\/[^/]+\/[^/]+\/(?:issues|pull)\/(\d+)/.exec(u);
+  if (m) return 'GitHub #' + m[1];
+  m = /^https?:\/\/([^/]+)/.exec(u);
+  return m ? m[1].replace(/^www\./, '') : u;
+};
+
+const linkSegment = (url, label) => C.link + ' [' + String(label || autoLabel(url)).replace(/[[\]]/g, '') + '](' + String(url).trim().replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29') + ')';
+
+// Inserts the link before the owners, or before trailing tags, or at the end. Empty url removes it.
+const setLinkInDescription = (desc, url, label) => {
+  const re = linkSegmentRe();
+  if (!re) return desc;
+  const base = desc.replace(re, '');
+  if (!url) return base;
+  const seg = linkSegment(url, label);
+  if (C.marker) {
+    const at = base.indexOf(C.marker);
+    if (at >= 0) return base.slice(0, at).replace(/\s+$/, '') + ' ' + seg + ' ' + base.slice(at);
+  }
+  const tail = /(?:\s+#[^\s#]+)+\s*$/u.exec(base);
+  if (tail) return base.slice(0, tail.index).replace(/\s+$/, '') + ' ' + seg + base.slice(tail.index);
+  return base.replace(/\s+$/, '') + ' ' + seg;
+};
+
+const numberOf = (desc) => {
+  const m = /^\s*\*\*([A-Z]{1,4}\d+)\b/.exec(desc || '');
+  return m ? m[1] : '';
+};
+
+const numberSortKey = (nr) => {
+  const m = /^([A-Z]+)(\d+)$/.exec(nr || '');
+  return m ? m[1] + String(m[2]).padStart(8, '0') : '~' + (nr || '');
+};
+
+// Replaces the text of the task (inside the bold part, after the number).
+const setTaskText = (desc, text) => {
+  const m = /^(\s*\*\*)([A-Z]{1,4}\d+\s+)?([\s\S]*?)(\*\*)/.exec(desc);
+  if (m) return m[1] + (m[2] || '') + text.replace(/\*/g, '') + m[4] + desc.slice(m[0].length);
+  const cut = /\s(?:\*\(|👤|#|🔗)/u.exec(desc);
+  return text + (cut ? desc.slice(cut.index) : '');
+};
+
+const setDeadline = (desc, text) => {
+  if (!C.deadlineRe) return desc;
+  const seg = text ? '*(' + C.deadline + ' ' + text + ')*' : '';
+  if (C.deadlineRe.test(desc)) return desc.replace(C.deadlineRe, seg).replace(/\s{2,}/g, ' ').trim();
+  if (!seg) return desc;
+  const bold = /^\s*\*\*[\s\S]*?\*\*/.exec(desc);
+  if (bold) return desc.slice(0, bold[0].length) + ' ' + seg + desc.slice(bold[0].length);
+  return seg + ' ' + desc;
+};
+
+// Replaces the owners with the given owner segment parts (wikilinks or [placeholders]).
+const setOwnersInDescription = (desc, parts) => {
+  if (!C.owners) return desc;
+  const seg = parts.length ? C.marker + ' ' + parts.join(', ') : '';
+  const m = C.owners.exec(desc);
+  if (m) {
+    const before = desc.slice(0, m.index).replace(/\s+$/, '');
+    const after = desc.slice(m.index + m[0].length);
+    return (seg ? before + ' ' + seg : before) + after;
+  }
+  if (!seg) return desc;
+  const tail = /(?:\s+#[^\s#]+)+\s*$/u.exec(desc);
+  if (tail) return desc.slice(0, tail.index).replace(/\s+$/, '') + ' ' + seg + desc.slice(tail.index);
+  return desc.replace(/\s+$/, '') + ' ' + seg;
+};
+
+const blockIdOf = (task) => String(task.blockLink || '').trim().replace(/^\^/, '');
+
+const childLines = (lines, i) => lines.slice(i + 1, notePosition(lines, i).index);
+
+const sourceTitle = (path) => {
+  const base = String(path).split('/').pop().replace(/\.md$/, '');
+  const m = /^(\d{4})-(\d{2})-(\d{2})_[^_]+_(.+)$/.exec(base);
+  return m ? m[4] + ' (' + m[3] + '.' + m[2] + '.' + m[1] + ')' : base;
+};
+
+const plainLinks = (s) => String(s).replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)');
+
+const STATUS_WORDS = {
+  TODO: ['offen', 'open', 'todo', 'to do', 'neu', 'new', 'on hold', 'wartet', 'waiting', 'geplant', 'planned'],
+  IN_PROGRESS: ['in bearbeitung', 'in arbeit', 'in progress', 'läuft', 'laeuft', 'doing', 'wip', 'begonnen', 'started'],
+  DONE: ['erledigt', 'done', 'fertig', 'abgeschlossen', 'closed', 'completed', 'complete', 'ok'],
+  CANCELLED: ['verworfen', 'obsolet', 'obsolete', 'cancelled', 'canceled', 'gestrichen', 'abgebrochen', 'nicht mehr relevant', 'entfällt', 'entfaellt'],
+};
+
+const PRIO_WORDS = {
+  0: ['höchste', 'hoechste', 'highest', 'kritisch', 'critical', 'prio 0'],
+  1: ['hoch', 'high', 'wichtig', 'prio 1', 'dringend', 'urgent'],
+  2: ['mittel', 'medium', 'prio 2'],
+  3: ['normal', '', 'prio 3'],
+  4: ['niedrig', 'low', 'prio 4'],
+  5: ['niedrigste', 'lowest', 'prio 5'],
+};
+
+const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const normKey = (s) => norm(s).toLowerCase();
+
+const splitNames = (s) => norm(s).split(/\s*(?:[,;/&+]|\bund\b|\band\b)\s*/i).map((x) => x.trim()).filter(Boolean);
+
+/* ---------- Excel: modals ---------- */
+
+class ExcelImportModal extends Modal {
+  constructor(app, data, done) {
+    super(app);
+    this.data = data;
+    this.done = done;
+    this.result = null;
+  }
+  onOpen() {
+    const { contentEl, data } = this;
+    this.modalEl.addClass('tcc-excel-modal');
+    this.titleEl.setText(t('excel.modal.title', { project: data.project }));
+    contentEl.createDiv({ cls: 'tcc-excel-file', text: t('excel.modal.file', { file: data.file, time: data.time }) });
+    const checks = [];
+    if (!data.items.length) contentEl.createDiv({ cls: 'tcc-excel-empty', text: t('excel.modal.empty') });
+    const list = contentEl.createDiv({ cls: 'tcc-excel-list' });
+    for (const item of data.items) {
+      const box = list.createDiv({ cls: 'tcc-excel-item' + (item.conflict ? ' is-conflict' : '') });
+      const head = box.createEl('label', { cls: 'tcc-excel-head' });
+      const cb = head.createEl('input', { attr: { type: 'checkbox' } });
+      cb.checked = !item.conflict;
+      checks.push([cb, item]);
+      head.createSpan({ cls: 'tcc-excel-title', text: item.type === 'new' ? t('excel.modal.new') + ': ' + item.title : item.title });
+      const ul = box.createEl('ul');
+      for (const line of item.lines) ul.createEl('li', { cls: line.warn ? 'is-warn' : '', text: line.text });
+    }
+    if (data.missing) contentEl.createDiv({ cls: 'tcc-excel-note', text: t('excel.modal.missing', { n: data.missing }) });
+    if (data.notFound.length) contentEl.createDiv({ cls: 'tcc-excel-note', text: t('excel.modal.notFound', { ids: data.notFound.join(', ') }) });
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    const ok = bar.createEl('button', { cls: 'mod-cta' });
+    const count = () => ok.setText(t('excel.modal.apply', { n: checks.filter(([c]) => c.checked).length }));
+    count();
+    for (const [c] of checks) c.addEventListener('change', count);
+    ok.addEventListener('click', () => {
+      this.result = checks.filter(([c]) => c.checked).map(([, item]) => item);
+      this.close();
+    });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.done(this.result);
+  }
+}
+
+class LinkModal extends Modal {
+  constructor(app, current, done) {
+    super(app);
+    this.current = current;
+    this.done = done;
+    this.result = null;
+  }
+  onOpen() {
+    const { contentEl } = this;
+    this.titleEl.setText(t('link.title'));
+    contentEl.createDiv({ cls: 'tcc-note-label', text: t('link.label') });
+    const url = contentEl.createEl('input', { cls: 'tcc-link-input', attr: { type: 'text', placeholder: t('label.linkPlaceholder') } });
+    url.value = (this.current && this.current.url) || '';
+    const cap = contentEl.createEl('input', { cls: 'tcc-link-input', attr: { type: 'text', placeholder: t('link.caption') } });
+    cap.value = this.current && this.current.label !== this.current.url ? this.current.label : '';
+    const finish = () => {
+      this.result = { url: url.value.trim(), label: cap.value.trim() };
+      this.close();
+    };
+    for (const el of [url, cap]) {
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' && !ev.isComposing) {
+          ev.preventDefault();
+          finish();
+        }
+      });
+    }
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    bar.createEl('button', { cls: 'mod-cta', text: t('modal.save') }).addEventListener('click', finish);
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+    window.setTimeout(() => url.focus(), 0);
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.done(this.result);
+  }
+}
+
+/* ---------- Excel: sync with the project files ---------- */
+
+const nodeModule = (name) => {
+  if (!Platform.isDesktop) return null;
+  return require(name);
+};
+
+class ExcelSync {
+  constructor(plugin) {
+    this.plugin = plugin;
+    this.app = plugin.app;
+    this.state = null;
+    this.busy = new Set();
+    this.notified = new Map();
+  }
+
+  get fs() {
+    return nodeModule('fs');
+  }
+
+  stateFile() {
+    return this.plugin.manifest.dir + '/excel-state.json';
+  }
+
+  async loadState() {
+    if (this.state) return this.state;
+    try {
+      this.state = JSON.parse(await this.app.vault.adapter.read(this.stateFile()));
+    } catch {
+      this.state = {};
+    }
+    return this.state;
+  }
+
+  async saveState() {
+    await this.app.vault.adapter.write(this.stateFile(), JSON.stringify(this.state || {}, null, 1));
+  }
+
+  configured() {
+    const map = this.plugin.settings.excel || {};
+    return Object.keys(map).filter((tag) => map[tag] && String(map[tag].path || '').trim());
+  }
+
+  resolvePath(p) {
+    const os = nodeModule('os');
+    const s = String(p || '').trim();
+    return os && (s === '~' || s.startsWith('~/')) ? os.homedir() + s.slice(1) : s;
+  }
+
+  fileName(p) {
+    return String(p).split(/[\\/]/).pop();
+  }
+
+  async project(tag) {
+    return (await this.plugin.projectEntries()).find((p) => p.tag === tag) || null;
+  }
+
+  /* --- rows from the vault --- */
+
+  async rows(tag) {
+    const tasks = this.plugin.tasksOf(this.plugin.tasksPlugin()).filter((x) => (x.tags || []).includes(tag));
+    const byFile = new Map();
+    for (const x of tasks) {
+      if (!byFile.has(x.path)) byFile.set(x.path, []);
+      byFile.get(x.path).push(x);
+    }
+    const rows = [];
+    for (const [path, list] of byFile) {
+      const file = this.app.vault.getFileByPath(path);
+      const lines = file ? (await this.app.vault.cachedRead(file)).split(/\r?\n/) : [];
+      for (const task of list) {
+        const i = findTaskLine(lines, task);
+        rows.push(this.rowOf(task, i >= 0 ? childLines(lines, i) : []));
+      }
+    }
+    rows.sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr)) || a.task.localeCompare(b.task));
+    return rows;
+  }
+
+  rowOf(task, history) {
+    const desc = task.description || '';
+    const nr = numberOf(desc);
+    const day = (m) => (m && typeof m.isValid === 'function' && m.isValid() ? m.format('YYYY-MM-DD') : '');
+    const owners = ownerTokens(desc).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
+    const base = (o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o);
+    const skip = [C.source, this.plugin.settings.todoSourceLabel].filter(Boolean);
+    const latest = history.map((l) => l.replace(/^\s*[-*+]\s+/, '').trim())
+      .filter((l) => l && !skip.some((s) => l.includes(' ' + s + ':'))).pop() || '';
+    const id = blockIdOf(task) || 'h:' + crc32(utf8(task.path + '|' + (task.originalMarkdown || ''))).toString(36);
+    const link = linkOf(desc);
+    return {
+      id, nr,
+      task: plainLinks(plainTitle(coreText(desc)).replace(/^[A-Z]{1,4}\d+\s+/, '')).replace(/\s+/g, ' ').trim(),
+      owner: owners.join(', '),
+      owners: owners.map(base).filter(Boolean),
+      status: task.status.name, statusType: task.status.type,
+      prio: t('prio.' + (PRIO[task.priority] || PRIO['3'])[0]),
+      due: day(task.dueDate), deadline: deadlineOf(desc), link: link || null,
+      created: day(task.createdDate), closed: day(task.doneDate) || day(task.cancelledDate),
+      source: sourceTitle(task.path),
+      latest: plainLinks(latest).slice(0, 400), feedback: '',
+      path: task.path,
+    };
+  }
+
+  async statusNames() {
+    const out = { todo: 'Todo', progress: 'In Progress', done: 'Done', cancelled: 'Cancelled', list: [] };
+    try {
+      const raw = await this.app.vault.adapter.read(this.app.vault.configDir + '/plugins/' + TASKS_ID + '/data.json');
+      const s = JSON.parse(raw).statusSettings || {};
+      out.list = [].concat(s.coreStatuses || [], s.customStatuses || []);
+    } catch {
+      out.list = [];
+    }
+    if (!out.list.length) {
+      out.list = [{ symbol: ' ', name: 'Todo', type: 'TODO' }, { symbol: 'x', name: 'Done', type: 'DONE' },
+        { symbol: '/', name: 'In Progress', type: 'IN_PROGRESS' }, { symbol: '-', name: 'Cancelled', type: 'CANCELLED' }];
+    }
+    const first = (type, def) => (out.list.find((x) => x.type === type) || { name: def }).name;
+    out.todo = first('TODO', 'Todo');
+    out.progress = first('IN_PROGRESS', 'In Progress');
+    out.done = first('DONE', 'Done');
+    out.cancelled = first('CANCELLED', 'Cancelled');
+    return out;
+  }
+
+  async logo(tag) {
+    const cfg = (this.plugin.settings.excel || {})[tag] || {};
+    const path = String(cfg.logo || this.plugin.settings.excelLogo || '').trim();
+    if (!path) return null;
+    const file = this.app.vault.getFileByPath(path);
+    if (!file) return null;
+    const bytes = new Uint8Array(await this.app.vault.readBinary(file));
+    const png = pngSize(bytes);
+    const jpg = png ? null : jpegSize(bytes);
+    const size = png || jpg;
+    return size ? { bytes, ext: png ? 'png' : 'jpeg', w: size.w, h: size.h } : null;
+  }
+
+  /* --- reading the file --- */
+
+  async readFile(path) {
+    const fs = this.fs;
+    if (!fs || !fs.existsSync(path)) return null;
+    const stat = fs.statSync(path);
+    const bytes = new Uint8Array(fs.readFileSync(path));
+    let parsed;
+    try {
+      parsed = this.parse(readWorkbook(await unzipFiles(bytes)));
+    } catch {
+      parsed = null;
+    }
+    return { mtime: stat.mtimeMs, size: stat.size, parsed };
+  }
+
+  // Our workbook → { meta, rows: [{ row, values }], baseline: Map(id → values) }, or null if the file is not ours.
+  parse(wb) {
+    const meta = wb.sheets.get('_tcc');
+    if (!meta) return null;
+    const cell = (sheet, r, c) => {
+      const row = sheet.rows.get(r);
+      const x = row && row.get(c);
+      return x ? x.v : null;
+    };
+    const info = {};
+    for (let r = 1; r <= 8; r++) {
+      const k = cell(meta, r, 0);
+      if (k) info[k] = String(cell(meta, r, 1) ?? '');
+    }
+    if (!('tasks-command-center' in info)) return null;
+    const labels = new Map();
+    for (const lang of ['en', 'de']) {
+      for (const key of ['nr', 'task', 'owner', 'status', 'prio', 'due', 'deadline', 'link', 'created', 'closed', 'source', 'latest', 'feedback', 'id']) {
+        labels.set(normKey(I18N[lang]['x.col.' + key]), key);
+      }
+    }
+    let sheet = wb.sheets.get(info.sheet);
+    let headRow = 0;
+    const findHead = (sh) => {
+      for (let r = 1; r <= 12; r++) {
+        const row = sh.rows.get(r);
+        if (!row) continue;
+        const hits = Array.from(row.values()).filter((c) => labels.has(normKey(c.v))).length;
+        if (hits >= 5) return r;
+      }
+      return 0;
+    };
+    if (sheet) headRow = findHead(sheet);
+    if (!headRow) {
+      for (const sh of wb.sheets.values()) {
+        headRow = findHead(sh);
+        if (headRow) {
+          sheet = sh;
+          break;
+        }
+      }
+    }
+    if (!sheet || !headRow) return null;
+    const head = new Map();
+    for (const [c, x] of sheet.rows.get(headRow)) if (labels.has(normKey(x.v))) head.set(c, labels.get(normKey(x.v)));
+    const value = (key, x) => {
+      if (!x) return '';
+      if (key === 'due' || key === 'created' || key === 'closed') {
+        if (typeof x.v === 'number') return fromSerial(x.v, wb.date1904);
+        const s = norm(x.v);
+        let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+        if (m) return m[0];
+        m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(s);
+        if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+        return s ? '?' + s : '';
+      }
+      if (key === 'link') {
+        const f = x.f && /HYPERLINK\(\s*"((?:[^"]|"")*)"/i.exec(x.f);
+        if (f) return f[1].replace(/""/g, '"');
+        const s = norm(x.v);
+        return /^https?:\/\//i.test(s) ? s : '';
+      }
+      return x.v === null || x.v === undefined ? '' : norm(typeof x.v === 'number' ? String(x.v) : x.v);
+    };
+    const rows = [];
+    for (const r of Array.from(sheet.rows.keys()).filter((r) => r > headRow).sort((a, b) => a - b)) {
+      const cells = sheet.rows.get(r);
+      const values = {};
+      for (const [c, key] of head) values[key] = value(key, cells.get(c));
+      if (Object.entries(values).some(([k, v]) => v && k !== 'id')) rows.push({ row: r, values });
+    }
+    const baseline = new Map();
+    for (let r = 10; r < 10 + 20000; r++) {
+      if (!meta.rows.has(r)) break;
+      const v = {};
+      BASELINE_KEYS.forEach((k, i) => {
+        v[k] = norm(cell(meta, r, i) ?? '');
+      });
+      if (v.id) baseline.set(v.id, v);
+    }
+    return { meta: info, rows, baseline };
+  }
+
+  /* --- changes in Excel compared to the last export --- */
+
+  statusType(name, statuses) {
+    const k = normKey(name);
+    const own = statuses.list.find((x) => normKey(x.name) === k);
+    if (own) return own.type;
+    for (const [type, words] of Object.entries(STATUS_WORDS)) if (words.includes(k)) return type;
+    return null;
+  }
+
+  prioCode(name) {
+    const k = normKey(name);
+    for (const [code, words] of Object.entries(PRIO_WORDS)) {
+      if (words.includes(k) || normKey(t('prio.' + PRIO[code][0])) === k) return code;
+    }
+    return null;
+  }
+
+  ownerSet(s) {
+    const base = (o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o);
+    return splitNames(s).map((x) => normKey(base(x.replace(/^\[([^\]]*)\]$/, '$1')))).sort().join('|');
+  }
+
+  same(key, a, b, statuses) {
+    if (key === 'status') return (this.statusType(a, statuses) || normKey(a)) === (this.statusType(b, statuses) || normKey(b));
+    if (key === 'prio') return (this.prioCode(a) || normKey(a)) === (this.prioCode(b) || normKey(b));
+    if (key === 'owner') return this.ownerSet(a) === this.ownerSet(b);
+    return norm(a) === norm(b);
+  }
+
+  async proposals(tag, file) {
+    const statuses = await this.statusNames();
+    const parsed = file.parsed;
+    const current = new Map((await this.rows(tag)).map((r) => [r.id, r]));
+    const items = [];
+    const notFound = [];
+    const seen = new Set();
+    const fields = ['status', 'owner', 'prio', 'due', 'deadline', 'link', 'task'];
+    const label = { status: 'x.col.status', owner: 'x.col.owner', prio: 'x.col.prio', due: 'x.col.due', deadline: 'x.col.deadline', link: 'x.col.link', task: 'x.col.task', created: 'x.col.created' };
+    const show = (key, v) => ((key === 'due' || key === 'created') && v && v[0] !== '?' ? moment(v).format(C.dateFmt) : v) || '–';
+    const people = await this.plugin.people(tag, (await this.project(tag) || {}).name);
+    for (const { values } of parsed.rows) {
+      const id = values.id;
+      if (id && parsed.baseline.has(id)) {
+        seen.add(id);
+        const base = parsed.baseline.get(id);
+        const vault = current.get(id);
+        if (!vault) {
+          notFound.push(base.id);
+          continue;
+        }
+        const vaultValues = { ...vault, link: vault.link ? vault.link.url : '' };
+        const changes = [];
+        for (const key of fields) {
+          const to = values[key] ?? '';
+          if (this.same(key, to, base[key], statuses)) continue;
+          if (key === 'due' && to && to[0] === '?') continue;
+          if (key === 'status' && !this.statusType(to, statuses)) continue;
+          if (key === 'prio' && !this.prioCode(to)) continue;
+          if (key === 'deadline' && !C.deadline) continue;
+          if (key === 'link' && !C.link) continue;
+          if (key === 'owner' && !C.marker) continue;
+          const conflict = !this.same(key, vaultValues[key], base[key], statuses) && !this.same(key, vaultValues[key], to, statuses);
+          changes.push({ key, from: base[key], to, conflict, vault: vaultValues[key] });
+        }
+        const fb = norm(values.feedback);
+        if (fb && fb !== norm(base.feedback)) changes.push({ key: 'feedback', to: fb });
+        if (!changes.length) continue;
+        const lines = changes.map((c) => ({
+          text: c.key === 'feedback' ? t('excel.modal.feedback') + ': ' + c.to
+            : t(label[c.key]) + ': ' + show(c.key, c.from) + ' → ' + show(c.key, c.to)
+              + (c.conflict ? ' ⚠ ' + t('excel.modal.conflict', { value: show(c.key, c.vault) }) : ''),
+          warn: !!c.conflict,
+        }));
+        for (const c of changes.filter((x) => x.key === 'owner')) {
+          for (const n of this.mapOwners(c.to, people).unmapped) lines.push({ text: t('excel.modal.unmapped', { name: n }), warn: true });
+        }
+        items.push({ type: 'update', id, title: (vault.nr ? vault.nr + ' ' : '') + vault.task, changes, lines, conflict: changes.some((c) => c.conflict) });
+      } else if (!id && values.task) {
+        const lines = [];
+        for (const key of ['owner', 'status', 'prio', 'due', 'deadline', 'link', 'created']) {
+          if (values[key] && !(key === 'due' && values[key][0] === '?')) lines.push({ text: t(label[key]) + ': ' + show(key, values[key]) });
+        }
+        if (values.feedback) lines.push({ text: t('excel.modal.feedback') + ': ' + values.feedback });
+        for (const n of this.mapOwners(values.owner, people).unmapped) lines.push({ text: t('excel.modal.unmapped', { name: n }), warn: true });
+        items.push({ type: 'new', values, title: values.task, lines, conflict: false });
+      }
+    }
+    const missing = Array.from(parsed.baseline.keys()).filter((id) => !seen.has(id) && current.has(id)).length;
+    return { items, notFound, missing };
+  }
+
+  // Names typed in Excel → owner parts for the task line.
+  mapOwners(text, people) {
+    const parts = [];
+    const unmapped = [];
+    const placeholders = ['owner offen', 'offen', 'tbd', '?', 'unklar', 'unclear', 'n/a', '-', '–'];
+    for (const raw of splitNames(text)) {
+      const guess = C.uncertainRe && C.uncertainRe.test(raw);
+      const name = (C.uncertainRe ? raw.replace(C.uncertainRe, '') : raw).replace(/^\[([^\]]*)\]$/, '$1').trim();
+      if (!name) continue;
+      if (placeholders.includes(name.toLowerCase())) {
+        parts.push(C.unknown);
+        continue;
+      }
+      const k = name.toLowerCase();
+      let hit = people.find((p) => p.name.toLowerCase() === k)
+        || people.find((p) => (p.aliases || []).some((a) => String(a).toLowerCase() === k));
+      if (!hit) {
+        const first = people.filter((p) => p.name.toLowerCase().split(' ')[0] === k);
+        const inProject = first.filter((p) => p.inProject);
+        hit = inProject.length === 1 ? inProject[0] : first.length === 1 ? first[0] : null;
+      }
+      if (hit) parts.push('[[' + hit.name + ']]' + (guess ? ' ' + C.uncertain : ''));
+      else {
+        parts.push('[' + name + ']');
+        unmapped.push(name);
+      }
+    }
+    return { parts: Array.from(new Set(parts)), unmapped };
+  }
+
+  /* --- export --- */
+
+  lockFile(path) {
+    const fs = this.fs;
+    const i = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+    const lock = path.slice(0, i + 1) + '~$' + path.slice(i + 1);
+    return fs && fs.existsSync(lock);
+  }
+
+  async exportProject(tag, opts) {
+    const o = opts || {};
+    const fs = this.fs;
+    if (!fs) {
+      new Notice(t('set.excel.desktopOnly'));
+      return false;
+    }
+    if (this.busy.has(tag)) return false;
+    this.busy.add(tag);
+    try {
+      const cfg = (this.plugin.settings.excel || {})[tag] || {};
+      const path = this.resolvePath(cfg.path);
+      if (!path) return false;
+      const name = this.fileName(path);
+      const state = await this.loadState();
+      const st = state[tag] || {};
+      const existing = await this.readFile(path);
+      let carry = new Map();
+      let extra = [];
+      if (existing) {
+        if (!existing.parsed) {
+          new Notice(t('excel.notOurs', { file: name }), 12000);
+          return false;
+        }
+        const changedOutside = !st.mtime || Math.abs(existing.mtime - st.mtime) > 1;
+        if (changedOutside && !o.afterImport) {
+          const prop = await this.proposals(tag, existing);
+          if (prop.items.length) {
+            if (o.auto) this.notifyChanges(tag, existing.mtime);
+            else await this.review(tag, existing, prop);
+            return false;
+          }
+        }
+        carry = new Map(existing.parsed.rows.filter((r) => r.values.id).map((r) => [r.values.id, r.values.feedback || '']));
+        extra = existing.parsed.rows.filter((r) => !r.values.id && r.values.task && !(o.taken || new Set()).has(r.row)).map((r) => r.values);
+      } else if (o.auto) return false;
+      if (this.lockFile(path)) {
+        if (!o.auto) new Notice(t('excel.locked', { file: name }), 10000);
+        return false;
+      }
+      const project = await this.project(tag);
+      const rows = await this.rows(tag);
+      for (const r of rows) r.feedback = carry.get(r.id) || '';
+      const statuses = await this.statusNames();
+      const extraRows = extra.map((v) => ({
+        id: '', nr: '', task: v.task, owner: v.owner || '', owners: splitNames(v.owner), status: v.status || statuses.todo,
+        statusType: this.statusType(v.status, statuses) || 'TODO', prio: v.prio || '', due: v.due && v.due[0] !== '?' ? v.due : '',
+        deadline: v.deadline || '', link: v.link ? { url: v.link, label: autoLabel(v.link) } : null, created: '', closed: '', source: '', latest: '', feedback: v.feedback || '',
+      }));
+      const now = new Date();
+      const model = {
+        project: project ? project.name : tag, tag, exportedAt: now, today: isoDay(now), includeLatest: !!this.plugin.settings.excelLatest,
+        version: this.plugin.manifest.version, status: statuses,
+        prios: ['0', '1', '2', '3', '4', '5'].map((p) => t('prio.' + PRIO[p][0])), rows, extraRows, logo: await this.logo(tag),
+      };
+      const bytes = await zipFiles(buildWorkbook(model));
+      const tmp = path + '.tcc-tmp';
+      fs.writeFileSync(tmp, bytes);
+      fs.renameSync(tmp, path);
+      const stat = fs.statSync(path);
+      state[tag] = { mtime: stat.mtimeMs, hash: this.hashRows(rows), exportedAt: now.toISOString() };
+      await this.saveState();
+      this.notified.delete(tag);
+      if (!o.auto) new Notice(t('excel.written', { file: name, n: rows.length }));
+      return true;
+    } catch (e) {
+      console.error('[Tasks Command Center] Excel', e);
+      new Notice(t('excel.failed', { message: String((e && e.message) || e) }), 10000);
+      return false;
+    } finally {
+      this.busy.delete(tag);
+    }
+  }
+
+  hashRows(rows) {
+    return crc32(utf8(JSON.stringify(rows.map((r) => [r.id, r.nr, r.task, r.owner, r.status, r.prio, r.due, r.deadline, r.link && r.link.url, r.closed, r.latest])))).toString(36);
+  }
+
+  /* --- import --- */
+
+  async importProject(tag) {
+    const cfg = (this.plugin.settings.excel || {})[tag] || {};
+    const path = this.resolvePath(cfg.path);
+    const name = this.fileName(path);
+    const file = await this.readFile(path);
+    if (!file) {
+      new Notice(t('excel.missingFile', { file: path }));
+      return;
+    }
+    if (!file.parsed) {
+      new Notice(t('excel.notOurs', { file: name }), 12000);
+      return;
+    }
+    const prop = await this.proposals(tag, file);
+    if (!prop.items.length) {
+      new Notice(t('excel.noChanges', { file: name }));
+      const state = await this.loadState();
+      if (state[tag]) {
+        state[tag].mtime = file.mtime;
+        await this.saveState();
+      }
+      return;
+    }
+    await this.review(tag, file, prop);
+  }
+
+  async review(tag, file, prop) {
+    const cfg = (this.plugin.settings.excel || {})[tag] || {};
+    const project = await this.project(tag);
+    const chosen = await new Promise((resolve) => new ExcelImportModal(this.app, {
+      project: project ? project.name : tag, file: this.fileName(this.resolvePath(cfg.path)),
+      time: moment(file.mtime).format(C.dateFmt + ' ' + C.timeFmt), ...prop,
+    }, resolve).open());
+    if (!chosen) return;
+    const taken = new Set();
+    let n = 0;
+    for (const item of chosen) {
+      try {
+        if (item.type === 'update') n += (await this.applyUpdate(tag, item, file.mtime)) ? 1 : 0;
+        else if (await this.createTask(tag, item.values, file.mtime, this.fileName(this.resolvePath(cfg.path)))) {
+          n++;
+          const row = file.parsed.rows.find((r) => r.values === item.values);
+          if (row) taken.add(row.row);
+        }
+      } catch (e) {
+        console.error('[Tasks Command Center] Excel import', e);
+        new Notice(t('excel.failed', { message: String((e && e.message) || e) }), 10000);
+      }
+    }
+    if (n) new Notice(t('excel.applied', { n }));
+    // Let Tasks pick up the changed lines, then write the file again.
+    window.setTimeout(() => void this.exportProject(tag, { afterImport: true, taken }), 2500);
+  }
+
+  stampAt(ms) {
+    return moment(ms).format(C.dateFmt + ' ' + C.timeFmt);
+  }
+
+  async applyUpdate(tag, item, mtime) {
+    const p = this.plugin;
+    const task = p.tasksOf(p.tasksPlugin()).find((x) => blockIdOf(x) === item.id);
+    if (!task) return false;
+    const file = this.app.vault.getFileByPath(task.path);
+    if (!file) return false;
+    const T = task.constructor;
+    const statuses = await this.statusNames();
+    const people = await p.people(tag, (await this.project(tag) || {}).name);
+    const data = await this.app.vault.read(file);
+    const lines = data.split(/\r?\n/);
+    const i = findTaskLine(lines, task);
+    if (i < 0) return false;
+    const original = lines[i];
+    const parse = (line) => (typeof T.fromLine === 'function' && T.fromLine({ line, taskLocation: task.taskLocation, fallbackDate: null })) || task;
+    const cur = parse(original);
+    let next = cur;
+    const today = moment().startOf('day');
+    let feedback = '';
+    for (const c of item.changes) {
+      if (c.key === 'feedback') {
+        feedback = c.to;
+        continue;
+      }
+      if (c.key === 'status') {
+        const type = this.statusType(c.to, statuses);
+        const sym = (statuses.list.find((x) => normKey(x.name) === normKey(c.to)) || statuses.list.find((x) => x.type === type) || {}).symbol;
+        const status = (p.tasksOf(p.tasksPlugin()).find((x) => x.status.symbol === sym) || {}).status;
+        if (!status) continue;
+        next = p.withChanges(next, {
+          status,
+          doneDate: type === 'DONE' ? (next.doneDate || today) : null,
+          cancelledDate: type === 'CANCELLED' ? (next.cancelledDate || today) : null,
+        });
+      } else if (c.key === 'prio') {
+        next = p.withChanges(next, { priority: this.prioCode(c.to) || '3' });
+      } else if (c.key === 'due') {
+        next = p.withChanges(next, { dueDate: c.to ? moment(c.to, 'YYYY-MM-DD') : null });
+      } else {
+        let d = next.description;
+        if (c.key === 'owner') d = setOwnersInDescription(d, this.mapOwners(c.to, people).parts);
+        else if (c.key === 'deadline') d = setDeadline(d, c.to);
+        else if (c.key === 'link') d = setLinkInDescription(d, c.to, c.to ? autoLabel(c.to) : '');
+        else if (c.key === 'task') d = setTaskText(d, c.to);
+        next = p.withChanges(next, { description: d });
+      }
+    }
+    const newLine = next === cur ? original : next.toFileLineString();
+    const text = newLine === original ? '' : await p.describe(cur, parse(newLine));
+    const stamp = this.stampAt(mtime);
+    const label = this.plugin.settings.excelSourceLabel || '📊 Excel';
+    const notes = [];
+    if (text) notes.push(noteText(text, label, stamp));
+    if (feedback) notes.push(noteText(t('w.feedback', { text: quote(feedback) }), label, stamp));
+    if (!notes.length) return false;
+    p.forgetPending(task);
+    let ok = false;
+    await this.app.vault.process(file, (cur2) => {
+      const eol = cur2.includes('\r\n') ? '\r\n' : '\n';
+      const ls = cur2.split(eol);
+      const k = ls[i] === original ? i : ls.indexOf(original);
+      if (k < 0) return cur2;
+      ls[k] = newLine;
+      const at = notePosition(ls, k);
+      ls.splice(at.index, 0, ...notes.map((n) => at.indent + '- ' + n));
+      ok = true;
+      return ls.join(eol);
+    });
+    return ok;
+  }
+
+  async projectPrefix(project) {
+    const marker = String(this.plugin.settings.numberMarker || '').trim();
+    if (!marker || !project) return '';
+    const file = this.app.vault.getFileByPath(project.path);
+    if (!file) return '';
+    const m = new RegExp(escapeRegExp(marker) + '[^`\\n]*`([A-Za-z]{1,4})`').exec(await this.app.vault.cachedRead(file));
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  async nextNumber(prefix) {
+    let max = 0;
+    const lower = prefix.toLowerCase();
+    for (const f of this.app.vault.getMarkdownFiles()) {
+      const blocks = (this.app.metadataCache.getFileCache(f) || {}).blocks || {};
+      for (const id of Object.keys(blocks)) {
+        const m = /^([a-z]+)(\d+)$/.exec(id);
+        if (m && m[1] === lower) max = Math.max(max, +m[2]);
+      }
+    }
+    for (const x of this.plugin.tasksOf(this.plugin.tasksPlugin())) {
+      const m = /^\s*\*\*([A-Z]+)(\d+)\b/.exec(x.description || '');
+      if (m && m[1] === prefix) max = Math.max(max, +m[2]);
+    }
+    const counter = String(this.plugin.settings.counterFile || '').trim();
+    const cfile = counter ? this.app.vault.getFileByPath(counter) : null;
+    if (cfile) {
+      await this.app.vault.process(cfile, (data) => {
+        const lines = data.split('\n');
+        let found = false;
+        for (const [k, l] of lines.entries()) {
+          const m = /^(\S+)\s+(\d+)\s*$/.exec(l);
+          if (m && m[1] === prefix) {
+            max = Math.max(max, +m[2]);
+            lines[k] = prefix + ' ' + (max + 1);
+            found = true;
+          }
+        }
+        if (!found) {
+          const end = lines.length && lines[lines.length - 1] === '' ? lines.length - 1 : lines.length;
+          lines.splice(end, 0, prefix + ' ' + (max + 1));
+        }
+        return lines.join('\n');
+      });
+    }
+    return prefix + (max + 1);
+  }
+
+  async createTask(tag, v, mtime, fileName) {
+    const p = this.plugin;
+    const project = await this.project(tag);
+    if (!project) return false;
+    const note = this.app.vault.getFileByPath(project.path);
+    if (!note) return false;
+    const statuses = await this.statusNames();
+    const people = await p.people(tag, project.name);
+    const prefix = await this.projectPrefix(project);
+    const nr = prefix ? await this.nextNumber(prefix) : '';
+    const type = this.statusType(v.status, statuses) || 'TODO';
+    const sym = (statuses.list.find((x) => normKey(x.name) === normKey(v.status)) || statuses.list.find((x) => x.type === type) || { symbol: ' ' }).symbol;
+    const text = String(v.task).replace(/\*/g, '').trim();
+    const today = isoDay(new Date());
+    const parts = ['- [' + sym + '] ' + (nr ? '**' + nr + ' ' + text + '**' : text)];
+    if (v.deadline && C.deadline) parts.push('*(' + C.deadline + ' ' + v.deadline + ')*');
+    if (v.link && C.link) parts.push(linkSegment(v.link, autoLabel(v.link)));
+    const owners = this.mapOwners(v.owner, people).parts;
+    if (owners.length && C.marker) parts.push(C.marker + ' ' + owners.join(', '));
+    parts.push(tag);
+    const code = this.prioCode(v.prio);
+    if (code && code !== '3') parts.push({ 0: '🔺', 1: '⏫', 2: '🔼', 4: '🔽', 5: '⏬' }[code]);
+    const day = (x) => (x && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : '');
+    parts.push('➕ ' + (day(v.created) || today));
+    if (day(v.due)) parts.push('📅 ' + v.due);
+    if (type === 'CANCELLED') parts.push('❌ ' + (day(v.closed) || today));
+    if (type === 'DONE') parts.push('✅ ' + (day(v.closed) || today));
+    if (nr) parts.push('^' + nr.toLowerCase());
+    const stamp = this.stampAt(mtime);
+    const label = p.settings.excelSourceLabel || '📊 Excel';
+    const notes = [noteText(t('w.fromFile', { file: fileName }), label, stamp)];
+    if (v.feedback) notes.push(noteText(t('w.feedback', { text: quote(v.feedback) }), label, stamp));
+    const heading = String(p.settings.newTaskHeading || '').trim();
+    const block = [parts.join(' ')].concat(notes.map((n) => '    - ' + n));
+    await this.app.vault.process(note, (data) => {
+      const eol = data.includes('\r\n') ? '\r\n' : '\n';
+      const lines = data.split(eol);
+      let at = -1;
+      if (heading) {
+        const h = lines.findIndex((l) => l.trim() === heading);
+        if (h >= 0) {
+          const level = (/^#+/.exec(heading) || ['#'])[0].length;
+          let end = lines.length;
+          for (let k = h + 1; k < lines.length; k++) {
+            const m = /^(#+)\s/.exec(lines[k]);
+            if (m && m[1].length <= level) {
+              end = k;
+              break;
+            }
+          }
+          at = end;
+          while (at > h + 1 && lines[at - 1].trim() === '') at--;
+        }
+      }
+      if (at < 0) {
+        while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+        lines.push('');
+        if (heading) lines.push(heading, '');
+        at = lines.length;
+      }
+      lines.splice(at, 0, ...block);
+      return lines.join(eol);
+    });
+    return true;
+  }
+
+  /* --- automatic checks --- */
+
+  notifyChanges(tag, mtime) {
+    if (this.notified.get(tag) === mtime) return;
+    this.notified.set(tag, mtime);
+    void this.project(tag).then((p) => {
+      const n = new Notice(t('excel.changed', { project: p ? p.name : tag }), 0);
+      n.noticeEl.addClass('tcc-clickable-notice');
+      n.noticeEl.addEventListener('click', () => {
+        n.hide();
+        void this.importProject(tag);
+      });
+    });
+  }
+
+  async tick() {
+    if (!this.fs) return;
+    const state = await this.loadState();
+    for (const tag of this.configured()) {
+      const path = this.resolvePath(this.plugin.settings.excel[tag].path);
+      const st = state[tag];
+      if (!st || !this.fs.existsSync(path)) continue;
+      const mtime = this.fs.statSync(path).mtimeMs;
+      if (Math.abs(mtime - st.mtime) > 1) {
+        const file = await this.readFile(path);
+        if (file && file.parsed) {
+          const prop = await this.proposals(tag, file);
+          if (prop.items.length) this.notifyChanges(tag, mtime);
+          else {
+            st.mtime = mtime;
+            await this.saveState();
+          }
+        }
+        continue;
+      }
+      if (this.plugin.settings.excelAuto && this.hashRows(await this.rows(tag)) !== st.hash) await this.exportProject(tag, { auto: true });
+    }
+  }
+}
+
+/* ---------- Microsoft To Do ---------- */
+
+const GRAPH = 'https://graph.microsoft.com/v1.0';
+const TODO_SECRET = 'tasks-command-center-todo';
+const TODO_SCOPE = 'Tasks.ReadWrite User.Read offline_access';
+
+const pause = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+// Whether a task belongs to you: no owners, you as owner, or one of the words for everyone.
+const isMine = (desc) => {
+  if (!C.owners) return true;
+  const m = C.owners.exec(desc || '');
+  if (!m) return true;
+  if (C.me && m[1].includes('[[' + C.me + ']]')) return true;
+  return C.everyone.some((w) => new RegExp('(^|[^\\p{L}])' + escapeRegExp(w) + '([^\\p{L}]|$)', 'u').test(m[1]));
+};
+
+// Due date of a To Do task as YYYY-MM-DD. To Do stores midnight in some time zone; round to the nearest day.
+const todoDue = (x) => {
+  const d = x && x.dueDateTime;
+  if (!d || !d.dateTime) return '';
+  const tz = String(d.timeZone || 'UTC');
+  const ms = Date.parse(d.dateTime.replace(/(\.\d+)?$/, '') + (tz.toUpperCase() === 'UTC' ? 'Z' : ''));
+  return Number.isNaN(ms) ? d.dateTime.slice(0, 10) : new Date(ms + 12 * 3600000).toISOString().slice(0, 10);
+};
+
+const todoDone = (x) => (x && x.completedDateTime && x.completedDateTime.dateTime ? todoDue({ dueDateTime: x.completedDateTime }) : '');
+
+class DeviceCodeModal extends Modal {
+  constructor(app, info, onCancel) {
+    super(app);
+    this.info = info;
+    this.onCancel = onCancel;
+    this.finished = false;
+  }
+  onOpen() {
+    const { contentEl, info } = this;
+    this.titleEl.setText(t('todo.device.title'));
+    contentEl.createDiv({ cls: 'tcc-note-label', text: t('todo.device.text') });
+    contentEl.createDiv({ cls: 'tcc-device-code', text: info.user_code });
+    contentEl.createDiv({ cls: 'tcc-device-url', text: info.verification_uri });
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    bar.createEl('button', { cls: 'mod-cta', text: t('todo.device.copy') }).addEventListener('click', () => {
+      void navigator.clipboard.writeText(info.user_code);
+      window.open(info.verification_uri);
+    });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+  }
+  finish() {
+    this.finished = true;
+    this.close();
+  }
+  onClose() {
+    this.contentEl.empty();
+    if (!this.finished) this.onCancel();
+  }
+}
+
+class TodoPlanModal extends Modal {
+  constructor(app, plan) {
+    super(app);
+    this.plan = plan;
+  }
+  onOpen() {
+    const { contentEl, plan } = this;
+    this.modalEl.addClass('tcc-excel-modal');
+    this.titleEl.setText(t('todo.dry.title'));
+    contentEl.createDiv({ cls: 'tcc-excel-file', text: plan.length ? t('todo.dry.text') : t('todo.dry.none') });
+    const list = contentEl.createDiv({ cls: 'tcc-excel-list' });
+    for (const a of plan) {
+      const box = list.createDiv({ cls: 'tcc-excel-item' + (a.kind === 'conflict' ? ' is-conflict' : '') });
+      box.createDiv({ cls: 'tcc-excel-title', text: a.label + ': ' + a.title });
+      if (a.details && a.details.length) {
+        const ul = box.createEl('ul');
+        for (const d of a.details) ul.createEl('li', { text: d });
+      }
+    }
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    bar.createEl('button', { cls: 'mod-cta', text: 'OK' }).addEventListener('click', () => this.close());
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+}
+
+class TodoSync {
+  constructor(plugin) {
+    this.plugin = plugin;
+    this.app = plugin.app;
+    this.token = null;
+    this.lists = null;
+    this.state = null;
+    this.busy = false;
+    this.again = false;
+    this.last = '';
+  }
+
+  get s() {
+    return this.plugin.settings;
+  }
+
+  tenant() {
+    return String(this.s.todoTenant || '').trim() || 'organizations';
+  }
+
+  secret() {
+    try {
+      const raw = this.app.secretStorage.getSecret(TODO_SECRET);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  setSecret(v) {
+    this.app.secretStorage.setSecret(TODO_SECRET, v ? JSON.stringify(v) : '');
+  }
+
+  signedIn() {
+    const s = this.secret();
+    return !!(s && s.refresh);
+  }
+
+  async form(url, body) {
+    const res = await requestUrl({
+      url, method: 'POST', contentType: 'application/x-www-form-urlencoded', body: new URLSearchParams(body).toString(), throw: false,
+    });
+    let json;
+    try {
+      json = res.json || {};
+    } catch {
+      json = {};
+    }
+    return { status: res.status, json };
+  }
+
+  async signIn() {
+    const client = String(this.s.todoClientId || '').trim();
+    if (!client) {
+      new Notice(t('todo.noClient'));
+      return false;
+    }
+    const base = 'https://login.microsoftonline.com/' + encodeURIComponent(this.tenant()) + '/oauth2/v2.0/';
+    try {
+      const start = await this.form(base + 'devicecode', { client_id: client, scope: TODO_SCOPE });
+      if (start.status !== 200) throw new Error(start.json.error_description || start.json.error || 'devicecode ' + start.status);
+      const info = start.json;
+      let cancelled = false;
+      const modal = new DeviceCodeModal(this.app, info, () => {
+        cancelled = true;
+      });
+      modal.open();
+      const until = Date.now() + (info.expires_in || 900) * 1000;
+      let wait = (info.interval || 5) * 1000;
+      while (!cancelled && Date.now() < until) {
+        await pause(wait);
+        if (cancelled) break;
+        const r = await this.form(base + 'token', { grant_type: 'urn:ietf:params:oauth:grant-type:device_code', client_id: client, device_code: info.device_code });
+        if (r.status === 200) {
+          this.token = { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 };
+          this.setSecret({ refresh: r.json.refresh_token, client, tenant: this.tenant() });
+          const me = await this.graph('GET', '/me?$select=displayName,userPrincipalName');
+          this.setSecret({ refresh: (this.secret() || {}).refresh || r.json.refresh_token, client, tenant: this.tenant(), name: me.displayName || me.userPrincipalName || '' });
+          modal.finish();
+          this.lists = null;
+          new Notice(t('todo.device.done', { name: me.displayName || me.userPrincipalName || '' }));
+          return true;
+        }
+        if (r.json.error === 'authorization_pending') continue;
+        if (r.json.error === 'slow_down') {
+          wait += 5000;
+          continue;
+        }
+        modal.finish();
+        throw new Error(r.json.error_description || r.json.error || String(r.status));
+      }
+      modal.finish();
+      return false;
+    } catch (e) {
+      new Notice(t('todo.device.failed', { message: String((e && e.message) || e) }), 12000);
+      return false;
+    }
+  }
+
+  signOut() {
+    this.setSecret(null);
+    this.token = null;
+    this.lists = null;
+  }
+
+  async accessToken() {
+    if (this.token && Date.now() < this.token.until) return this.token.access;
+    const s = this.secret();
+    if (!s || !s.refresh) throw new Error('not signed in');
+    const url = 'https://login.microsoftonline.com/' + encodeURIComponent(s.tenant || this.tenant()) + '/oauth2/v2.0/token';
+    const r = await this.form(url, { grant_type: 'refresh_token', client_id: s.client || this.s.todoClientId, refresh_token: s.refresh, scope: TODO_SCOPE });
+    if (r.status !== 200) throw new Error(r.json.error_description || r.json.error || 'token ' + r.status);
+    this.token = { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 };
+    if (r.json.refresh_token && r.json.refresh_token !== s.refresh) this.setSecret({ ...s, refresh: r.json.refresh_token });
+    return this.token.access;
+  }
+
+  async graph(method, path, body) {
+    const token = await this.accessToken();
+    const res = await requestUrl({
+      url: path.startsWith('http') ? path : GRAPH + path, method, throw: false,
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 204) return {};
+    let json;
+    try {
+      json = res.json || {};
+    } catch {
+      json = {};
+    }
+    if (res.status >= 400) {
+      const e = new Error(((json.error && json.error.message) || 'Microsoft Graph') + ' (' + res.status + ')');
+      e.status = res.status;
+      throw e;
+    }
+    return json;
+  }
+
+  async pages(path) {
+    const out = [];
+    let url = path;
+    while (url) {
+      const r = await this.graph('GET', url);
+      out.push(...(r.value || []));
+      url = r['@odata.nextLink'] || null;
+    }
+    return out;
+  }
+
+  async loadLists(force) {
+    if (this.lists && !force) return this.lists;
+    this.lists = (await this.pages('/me/todo/lists')).map((l) => ({ id: l.id, name: l.displayName }));
+    return this.lists;
+  }
+
+  /* --- state --- */
+
+  stateFile() {
+    return this.plugin.manifest.dir + '/todo-state.json';
+  }
+
+  async loadState() {
+    if (this.state) return this.state;
+    try {
+      this.state = JSON.parse(await this.app.vault.adapter.read(this.stateFile()));
+    } catch {
+      this.state = {};
+    }
+    this.state.links = this.state.links || {};
+    this.state.tombstones = this.state.tombstones || [];
+    this.state.forced = this.state.forced || [];
+    return this.state;
+  }
+
+  async saveState() {
+    await this.app.vault.adapter.write(this.stateFile(), JSON.stringify(this.state, null, 1));
+  }
+
+  // Baseline from an older sync of the same lists: "<path>#^<id> | <list> | <title> | <due or -> | <star ja/nein> | <offen/erledigt>".
+  async legacy() {
+    const path = String(this.s.todoLegacyState || '').trim();
+    const file = path ? this.app.vault.getFileByPath(path) : null;
+    const out = new Map();
+    if (!file) return out;
+    for (const line of (await this.app.vault.cachedRead(file)).split('\n')) {
+      const p = line.split(' | ');
+      const m = p.length >= 6 && /#\^([\w-]+)$/.exec(p[0].trim());
+      if (!m) continue;
+      out.set(m[1].toLowerCase(), {
+        title: p[2].trim(), due: p[3].trim() === '-' ? '' : p[3].trim(),
+        star: /^(ja|yes)$/i.test(p[4].trim()), done: /^(erledigt|done)$/i.test(p[5].trim()),
+      });
+    }
+    return out;
+  }
+
+  /* --- what the vault wants To Do to look like --- */
+
+  listFor(tag) {
+    const m = (this.s.todoLists || {})[tag];
+    return m && m.id ? m : null;
+  }
+
+  async desired(task, history, project) {
+    const desc = task.description || '';
+    const nr = numberOf(desc);
+    const text = plainLinks(plainTitle(coreText(desc)).replace(/^[A-Z]{1,4}\d+\s+/, '')).replace(/\s+/g, ' ').trim();
+    const others = ownerTokens(desc).filter((o) => !C.me || !o.startsWith(C.me)).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'));
+    const link = linkOf(desc);
+    const skip = [C.source, this.s.todoSourceLabel].filter(Boolean);
+    const hist = history.map((l) => plainLinks(l.replace(/^\s*[-*+]\s+/, '').trim())).filter((l) => l && !skip.some((s) => l.includes(' ' + s + ':')));
+    const vault = this.app.vault.getName();
+    const lines = [(project ? project + ' · ' : '') + t('todo.note.from', { source: sourceTitle(task.path) })];
+    if (others.length) lines.push(t('todo.note.with') + ': ' + others.join(', '));
+    const dl = deadlineOf(desc);
+    if (dl) lines.push(t('todo.note.until') + ': ' + dl);
+    if (task.status.type === 'IN_PROGRESS') lines.push(t('todo.note.status') + ': ' + task.status.name);
+    if (link) lines.push(t('todo.note.link') + ': ' + (link.label !== link.url ? link.label + ' ' : '') + link.url);
+    if (hist.length) {
+      lines.push(t('todo.note.history') + ':');
+      for (const h of hist) lines.push('- ' + h);
+    }
+    lines.push(t('todo.note.open') + ': obsidian://open?vault=' + encodeURIComponent(vault) + '&file=' + encodeURIComponent(task.path));
+    const day = (m) => (m && typeof m.isValid === 'function' && m.isValid() ? m.format('YYYY-MM-DD') : '');
+    return {
+      title: ((nr ? nr + ' ' : '') + text).slice(0, 250),
+      due: day(task.dueDate),
+      star: task.priority === '0' || task.priority === '1',
+      done: task.status.type === 'DONE' || task.status.type === 'CANCELLED',
+      body: lines.join('\n'),
+    };
+  }
+
+  // Keeps the text you wrote yourself below the line "Open in Obsidian".
+  mergeBody(managed, remoteBody) {
+    const raw = String(remoteBody || '').replace(/\r\n/g, '\n');
+    const markers = [I18N.de['todo.note.open'], I18N.en['todo.note.open']].map((m) => m + ':');
+    const lines = raw.split('\n');
+    const i = lines.findIndex((l) => markers.some((m) => l.trim().startsWith(m)));
+    const own = i >= 0 ? lines.slice(i + 1).join('\n').replace(/^\n+/, '') : '';
+    return own.trim() ? managed + '\n' + own : managed;
+  }
+
+  remoteOf(x) {
+    return { title: x.title || '', due: todoDue(x), star: x.importance === 'high', done: x.status === 'completed' };
+  }
+
+  body(x) {
+    const b = x && x.body;
+    if (!b) return '';
+    return b.contentType === 'html' ? String(b.content || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ') : String(b.content || '');
+  }
+
+  patchFor(want, remote, remoteBody, fields) {
+    const patch = {};
+    if (fields.includes('title') && want.title !== remote.title) patch.title = want.title;
+    if (fields.includes('due') && want.due !== remote.due) patch.dueDateTime = want.due ? { dateTime: want.due + 'T00:00:00', timeZone: 'UTC' } : null;
+    if (fields.includes('star') && want.star !== remote.star) patch.importance = want.star ? 'high' : 'normal';
+    if (fields.includes('done') && want.done !== remote.done) patch.status = want.done ? 'completed' : 'notStarted';
+    if (fields.includes('body')) {
+      const merged = this.mergeBody(want.body, remoteBody);
+      if (merged.trim() !== String(remoteBody || '').replace(/\r\n/g, '\n').trim()) patch.body = { content: merged, contentType: 'text' };
+    }
+    return patch;
+  }
+
+  /* --- sync --- */
+
+  candidates() {
+    const out = new Map();
+    for (const x of this.plugin.tasksOf(this.plugin.tasksPlugin())) {
+      const id = blockIdOf(x).toLowerCase();
+      if (!id) continue;
+      const tag = (x.tags || []).find((g) => g.startsWith(C.prefix)) || '';
+      out.set(id, { task: x, tag, mine: isMine(x.description), list: this.listFor(tag) });
+    }
+    return out;
+  }
+
+  async history(task) {
+    const file = this.app.vault.getFileByPath(task.path);
+    if (!file) return [];
+    const lines = (await this.app.vault.cachedRead(file)).split(/\r?\n/);
+    const i = findTaskLine(lines, task);
+    return i >= 0 ? childLines(lines, i) : [];
+  }
+
+  async sync(opts) {
+    const o = opts || {};
+    if (!this.signedIn() || !String(this.s.todoClientId || '').trim()) return null;
+    if (this.busy) {
+      this.again = true;
+      return null;
+    }
+    this.busy = true;
+    const dry = !!this.s.todoDryRun;
+    if (dry && !o.show) {
+      this.busy = false;
+      return null;
+    }
+    try {
+      const state = await this.loadState();
+      const lists = Array.from(new Set(Object.values(this.s.todoLists || {}).filter((m) => m && m.id).map((m) => m.id)));
+      if (!lists.length) return null;
+      const remote = new Map();
+      for (const id of lists) {
+        for (const x of await this.pages('/me/todo/lists/' + encodeURIComponent(id) + '/tasks?$top=100')) remote.set(x.id, { x, list: id });
+      }
+      const cand = this.candidates();
+      const projects = new Map((await this.plugin.projectEntries()).map((p) => [p.tag, p.name]));
+      const since = String(this.s.todoSince || '').trim();
+      const plan = [];
+      const counts = { created: 0, updated: 0, closed: 0, pulled: 0, conflicts: 0 };
+      const now = Date.now();
+      const legacy = await this.legacy();
+
+      // Adopt entries that already exist in To Do (same number at the start of the title).
+      const byNumber = new Map();
+      for (const [id, r] of remote) {
+        const m = /^([A-Z]{1,4}\d+)\b/.exec(r.x.title || '');
+        if (m && !Object.values(state.links).some((l) => l.todo === id)) byNumber.set(m[1].toLowerCase(), r);
+      }
+
+      const ids = new Set([...Object.keys(state.links)]);
+      for (const [id, c] of cand) {
+        if (!c.mine || !c.list || state.tombstones.includes(id)) continue;
+        const open = c.task.status.type === 'TODO' || c.task.status.type === 'IN_PROGRESS';
+        const created = c.task.createdDate && c.task.createdDate.isValid() ? c.task.createdDate.format('YYYY-MM-DD') : '';
+        if (state.links[id] || (open && (byNumber.has(id) || state.forced.includes(id) || !since || (created && created >= since)))) ids.add(id);
+      }
+
+      for (const id of ids) {
+        const c = cand.get(id);
+        const link = state.links[id];
+        const title = c ? (numberOf(c.task.description) || id) + ' ' + plainTitle(coreText(c.task.description)).replace(/^[A-Z]{1,4}\d+\s+/, '').slice(0, 70) : (link && link.vault && link.vault.title) || id;
+        // The task vanished from the vault: complete it in To Do after ten minutes.
+        if (!c) {
+          if (!link) continue;
+          link.missingSince = link.missingSince || now;
+          if (now - link.missingSince < 600000) continue;
+          const r = remote.get(link.todo);
+          plan.push({ kind: 'complete', label: t('todo.act.complete'), title, run: async () => {
+            if (r && r.x.status !== 'completed') await this.graph('PATCH', '/me/todo/lists/' + encodeURIComponent(r.list) + '/tasks/' + encodeURIComponent(r.x.id), { status: 'completed' });
+            state.tombstones.push(id);
+            delete state.links[id];
+            counts.closed++;
+          } });
+          continue;
+        }
+        if (link) link.missingSince = 0;
+        const history = await this.history(c.task);
+        const want = await this.desired(c.task, history, projects.get(c.tag) || '');
+        const inScope = c.mine && c.list;
+        if (!link) {
+          if (!inScope) continue;
+          const found = byNumber.get(id);
+          if (found && found.list === c.list.id) {
+            // Adopt: baseline from the older sync state if there is one, otherwise from To Do as it is now.
+            const remoteNow = this.remoteOf(found.x);
+            const base = legacy.get(id) || remoteNow;
+            plan.push({ kind: 'adopt', label: t('todo.act.adopt'), title: found.x.title, run: async () => {
+              state.links[id] = { list: found.list, todo: found.x.id, remote: base, vault: { ...want, body: '' } };
+            } });
+            continue;
+          }
+          plan.push({ kind: 'create', label: t('todo.act.create', { list: c.list.name }), title: want.title, run: async () => {
+            const body = { title: want.title, importance: want.star ? 'high' : 'normal', status: want.done ? 'completed' : 'notStarted', body: { content: want.body, contentType: 'text' } };
+            if (want.due) body.dueDateTime = { dateTime: want.due + 'T00:00:00', timeZone: 'UTC' };
+            const x = await this.graph('POST', '/me/todo/lists/' + encodeURIComponent(c.list.id) + '/tasks', body);
+            state.links[id] = { list: c.list.id, todo: x.id, remote: this.remoteOf(x), vault: want };
+            state.forced = state.forced.filter((f) => f !== id);
+            counts.created++;
+          } });
+          continue;
+        }
+        const r = remote.get(link.todo);
+        if (!r) {
+          plan.push({ kind: 'forget', label: t('todo.act.forget'), title, run: async () => {
+            state.tombstones.push(id);
+            delete state.links[id];
+          } });
+          continue;
+        }
+        if (!inScope || r.list !== c.list.id) {
+          if (inScope) {
+            // Project changed: create in the new list, delete in the old one, keep your own notes.
+            plan.push({ kind: 'move', label: t('todo.act.move', { list: c.list.name }), title, run: async () => {
+              const body = { title: r.x.title, importance: want.star ? 'high' : 'normal', status: want.done ? 'completed' : 'notStarted', body: { content: this.mergeBody(want.body, this.body(r.x)), contentType: 'text' } };
+              if (want.due) body.dueDateTime = { dateTime: want.due + 'T00:00:00', timeZone: 'UTC' };
+              const x = await this.graph('POST', '/me/todo/lists/' + encodeURIComponent(c.list.id) + '/tasks', body);
+              await this.graph('DELETE', '/me/todo/lists/' + encodeURIComponent(r.list) + '/tasks/' + encodeURIComponent(r.x.id));
+              state.links[id] = { list: c.list.id, todo: x.id, remote: this.remoteOf(x), vault: want };
+              counts.updated++;
+            } });
+          } else {
+            plan.push({ kind: 'complete', label: t('todo.act.complete'), title, run: async () => {
+              if (r.x.status !== 'completed') await this.graph('PATCH', '/me/todo/lists/' + encodeURIComponent(r.list) + '/tasks/' + encodeURIComponent(r.x.id), { status: 'completed' });
+              delete state.links[id];
+              counts.closed++;
+            } });
+          }
+          continue;
+        }
+        // Linked and in scope: first take over what you changed in To Do, then align To Do with the vault.
+        const remoteNow = this.remoteOf(r.x);
+        const rb = link.remote || remoteNow;
+        const vb = link.vault || want;
+        const pulls = [];
+        const conflicts = [];
+        for (const f of ['done', 'due', 'star', 'title']) {
+          if (remoteNow[f] === rb[f]) continue;
+          if (f !== 'title' && want[f] !== vb[f] && want[f] !== remoteNow[f]) {
+            conflicts.push(f);
+            continue;
+          }
+          if (f === 'title' || want[f] !== remoteNow[f]) pulls.push(f);
+        }
+        const fields = ['due', 'star', 'done', 'body'].filter((f) => !conflicts.includes(f) && !pulls.includes(f));
+        if (want.title !== vb.title && !pulls.includes('title')) fields.push('title');
+        const after = { ...want };
+        for (const f of pulls) if (f !== 'title') after[f] = remoteNow[f];
+        const patch = this.patchFor(after, remoteNow, this.body(r.x), fields);
+        if (conflicts.length) {
+          counts.conflicts++;
+          plan.push({ kind: 'conflict', label: t('todo.act.conflict'), title, details: conflicts.map((f) => f + ': To Do ' + JSON.stringify(remoteNow[f]) + ' / Obsidian ' + JSON.stringify(want[f])) });
+        }
+        if (pulls.length) {
+          const details = pulls.map((f) => this.pullText(f, remoteNow, want, r.x));
+          plan.push({ kind: 'pull', label: t('todo.act.pull'), title, details, run: async () => {
+            await this.pull(c.task, pulls, remoteNow, r.x);
+            counts.pulled++;
+          } });
+        }
+        if (Object.keys(patch).length) {
+          plan.push({ kind: 'update', label: patch.status === 'completed' ? t('todo.act.complete') : t('todo.act.update'), title,
+            details: Object.keys(patch).map((k) => (k === 'body' ? t('todo.note.history') + ' / ' + t('todo.note.open') : k)), run: async () => {
+              const x = await this.graph('PATCH', '/me/todo/lists/' + encodeURIComponent(r.list) + '/tasks/' + encodeURIComponent(r.x.id), patch);
+              link.remote = this.remoteOf(x.id ? x : { ...r.x, ...patch });
+              if (patch.status === 'completed') counts.closed++;
+              else counts.updated++;
+            } });
+        }
+        plan.push({ kind: 'baseline', run: async () => {
+          const keep = link.remote && Object.keys(patch).length ? link.remote : remoteNow;
+          link.remote = { ...keep };
+          for (const f of conflicts) link.remote[f] = rb[f];
+          link.vault = { ...after, body: want.body };
+          for (const f of conflicts) link.vault[f] = vb[f];
+        } });
+      }
+
+      const visible = plan.filter((a) => a.kind !== 'baseline');
+      if (dry) {
+        if (o.show) new TodoPlanModal(this.app, plan.filter((a) => a.kind !== 'baseline')).open();
+        this.last = moment().format(C.timeFmt) + ' · ' + t('todo.dry.title') + ': ' + visible.length;
+        return plan;
+      }
+      for (const a of plan) {
+        if (!a.run) continue;
+        try {
+          await a.run();
+        } catch (e) {
+          console.warn('[Tasks Command Center] To Do', a.kind, a.title, e);
+        }
+      }
+      await this.saveState();
+      this.last = moment().format(C.dateFmt + ' ' + C.timeFmt) + ': ' + t('todo.summary', counts);
+      if (o.show || counts.pulled || counts.conflicts) new Notice('To Do: ' + t('todo.summary', counts));
+      return plan;
+    } catch (e) {
+      console.error('[Tasks Command Center] To Do', e);
+      this.last = moment().format(C.timeFmt) + ': ' + String((e && e.message) || e);
+      if (o.show) new Notice(t('todo.failed', { message: String((e && e.message) || e) }), 12000);
+      return null;
+    } finally {
+      this.busy = false;
+      if (this.again) {
+        this.again = false;
+        window.setTimeout(() => void this.sync(), 1000);
+      }
+    }
+  }
+
+  pullText(f, remoteNow, want, x) {
+    const label = this.s.todoSourceLabel || '☑️ To Do';
+    const prio = (code) => t('prio.' + PRIO[code][0]);
+    if (f === 'done') return label + ': ' + (remoteNow.done ? t('todo.c.done') + (todoDone(x) ? ' (' + moment(todoDone(x)).format(C.dateFmt) + ')' : '') : t('todo.c.reopened'));
+    if (f === 'due') return label + ': 📅 ' + (want.due ? moment(want.due).format(C.shortFmt) : '–') + ' → ' + (remoteNow.due ? moment(remoteNow.due).format(C.shortFmt) : '–');
+    if (f === 'star') return label + ': ' + t('w.priority', { from: prio(remoteNow.star ? '3' : '1'), to: prio(remoteNow.star ? '1' : '3') });
+    return label + ': ' + t('todo.c.title', { text: quote(remoteNow.title) });
+  }
+
+  // Takes changes made in To Do over into the task line, with one history line each.
+  async pull(task, fields, remoteNow, x) {
+    const p = this.plugin;
+    const label = this.s.todoSourceLabel || '☑️ To Do';
+    const today = moment().format(C.dateFmt);
+    const doneDay = todoDone(x);
+    const statuses = await p.excel.statusNames();
+    await p.editTask(task, (cur) => {
+      let next = cur;
+      for (const f of fields) {
+        if (f === 'done') {
+          const type = remoteNow.done ? 'DONE' : 'TODO';
+          const sym = (statuses.list.find((s) => s.type === type) || {}).symbol;
+          const status = (p.tasksOf(p.tasksPlugin()).find((y) => y.status.symbol === sym) || {}).status;
+          if (status) next = p.withChanges(next, { status, doneDate: remoteNow.done ? moment(doneDay || undefined) : null, cancelledDate: null });
+        } else if (f === 'due') next = p.withChanges(next, { dueDate: remoteNow.due ? moment(remoteNow.due, 'YYYY-MM-DD') : null });
+        else if (f === 'star') {
+          if (remoteNow.star) next = p.withChanges(next, { priority: '1' });
+          else if (next.priority === '1' || next.priority === '0') next = p.withChanges(next, { priority: '3' });
+        }
+      }
+      return next;
+    }, (cur, next) => fields.map((f) => {
+      const day = f === 'done' && remoteNow.done && doneDay ? moment(doneDay).format(C.dateFmt) : today;
+      const prio = (code) => t('prio.' + (PRIO[code] || PRIO['3'])[0]);
+      let text;
+      if (f === 'done') text = remoteNow.done ? t('todo.c.done') : t('todo.c.reopened');
+      else if (f === 'due') text = '📅 ' + (fmtDate(cur.dueDate) || '–') + ' → ' + (fmtDate(next.dueDate) || '–');
+      else if (f === 'star') text = cur.priority === next.priority ? '' : t('w.priority', { from: prio(cur.priority), to: prio(next.priority) });
+      else text = t('todo.c.title', { text: quote(remoteNow.title) });
+      return text ? day + ' ' + label + ': ' + text : null;
+    }));
+  }
+}
+
 /* ---------- Plugin ---------- */
 
-module.exports = class TasksCommandCenter extends obsidian.Plugin {
+class TasksCommandCenter extends obsidian.Plugin {
   async onload() {
     this.taskOf = new WeakMap();
     this.lastLine = new WeakMap();
@@ -949,6 +3851,8 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
     this.dashboards = new Set();
     this.settingsVersion = 0;
     await this.loadSettings();
+    this.excel = new ExcelSync(this);
+    this.todo = new TodoSync(this);
     this.helpers = {
       setTagInLine, setTagInDescription, splitOwners, ownersOf, removeOwner, addOwner, notePosition,
       findTaskLine, noteText, plainTitle, deadlineOf, coreText, ownerTokens, ownerChanges, mineFilter, othersFilter,
@@ -990,6 +3894,62 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
       },
     });
     this.addCommand({
+      id: 'set-link',
+      name: t('cmd.setLink'),
+      editorCheckCallback: (checking, editor, ctx) => {
+        const line = editor.getCursor().line;
+        if (checking) return !!C.link && TASK_LINE.test(editor.getLine(line));
+        this.setLinkInEditor(editor, line, ctx && ctx.file);
+        return true;
+      },
+    });
+    this.addCommand({
+      id: 'excel-export',
+      name: t('cmd.excelExport'),
+      checkCallback: (checking) => {
+        if (checking) return Platform.isDesktop && this.excel.configured().length > 0;
+        void this.pickExcelProject((tag) => this.excel.exportProject(tag));
+        return true;
+      },
+    });
+    this.addCommand({
+      id: 'excel-import',
+      name: t('cmd.excelImport'),
+      checkCallback: (checking) => {
+        if (checking) return Platform.isDesktop && this.excel.configured().length > 0;
+        void this.pickExcelProject((tag) => this.excel.importProject(tag));
+        return true;
+      },
+    });
+    this.addCommand({
+      id: 'excel-check',
+      name: t('cmd.excelAll'),
+      checkCallback: (checking) => {
+        if (checking) return Platform.isDesktop && this.excel.configured().length > 0;
+        void this.excel.tick();
+        return true;
+      },
+    });
+    this.addCommand({
+      id: 'todo-sync',
+      name: t('cmd.todoSync'),
+      checkCallback: (checking) => {
+        if (checking) return this.todo.signedIn();
+        void this.todo.sync({ show: true });
+        return true;
+      },
+    });
+    this.addCommand({
+      id: 'todo-send',
+      name: t('cmd.todoSend'),
+      editorCheckCallback: (checking, editor, ctx) => {
+        const line = editor.getCursor().line;
+        if (checking) return this.todo.signedIn() && TASK_LINE.test(editor.getLine(line));
+        void this.sendToTodo(editor, line, ctx && ctx.file);
+        return true;
+      },
+    });
+    this.addCommand({
       id: 'insert-dashboard',
       name: t('cmd.insertDashboard'),
       editorCallback: (editor) => {
@@ -1020,6 +3980,12 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
           .setTitle(t('menu.addComment'))
           .setIcon('message-square')
           .onClick(() => void this.commentInEditor(editor, lines[0])));
+        if (C.link) {
+          menu.addItem((item) => item
+            .setTitle(t('menu.setLink'))
+            .setIcon('link')
+            .onClick(() => this.setLinkInEditor(editor, lines[0], info && info.file)));
+        }
       }
     }));
     this.registerDomEvent(activeDocument, 'mousedown', (ev) => this.onPointer(ev, false), true);
@@ -1047,12 +4013,30 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
       refreshDashboards();
     });
     this.registerInterval(window.setInterval(() => void this.ensurePatched(), 5000));
+
+    // Excel: check the project files every two minutes (desktop only).
+    if (Platform.isDesktop) this.registerInterval(window.setInterval(() => void this.excel.tick(), 120000));
+    // To Do: after changes in the vault (30 seconds of quiet) and every few minutes.
+    const todoSoon = debounce(() => void this.todo.sync(), 30000, true);
+    this.registerEvent(this.app.workspace.on('obsidian-tasks-plugin:cache-update', () => {
+      if (this.todo.signedIn()) todoSoon();
+    }));
+    this.registerInterval(window.setInterval(() => {
+      if (!this.todo.signedIn()) return;
+      const every = Math.max(1, Number(this.settings.todoInterval) || 5) * 60000;
+      if (!this.todoRun || Date.now() - this.todoRun >= every) {
+        this.todoRun = Date.now();
+        void this.todo.sync();
+      }
+    }, 60000));
   }
 
   /* --- Settings --- */
 
   async loadSettings() {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    this.settings.excel = { ...(this.settings.excel || {}) };
+    this.settings.todoLists = { ...(this.settings.todoLists || {}) };
     compile(this.settings);
   }
 
@@ -1211,6 +4195,7 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
       prio.setAttribute('aria-label', t('aria.priority'));
     }
     if (C.marker) this.decorateOwners(task, text);
+    if (C.link) this.decorateLink(text);
     if (!li.querySelector(':scope > .tcc-comment')) {
       li.append(createSpan({ cls: 'tcc-comment', text: '💬', attr: { 'aria-label': t('aria.comment') } }));
     }
@@ -1240,6 +4225,22 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
     back.dataset.tcc = '1';
     for (const n of Array.from(back.childNodes)) {
       if (n.nodeType === Node.TEXT_NODE) n.nodeValue = n.nodeValue.replace(/[()]/g, '').trim();
+    }
+  }
+
+  decorateLink(text) {
+    const descEl = text.querySelector(':scope > .task-description');
+    if (!descEl || descEl.querySelector('.tcc-link-line')) return;
+    const holder = descEl.querySelector(':scope > span') || descEl;
+    for (const n of Array.from(holder.childNodes)) {
+      if (n.nodeType !== Node.TEXT_NODE || !n.nodeValue.includes(C.link)) continue;
+      const a = n.nextSibling;
+      if (!(a instanceof HTMLElement) || a.tagName !== 'A') continue;
+      n.nodeValue = n.nodeValue.slice(0, n.nodeValue.indexOf(C.link));
+      const line = createSpan({ cls: 'tcc-link-line', text: C.link + ' ' });
+      a.before(line);
+      line.append(a);
+      break;
     }
   }
 
@@ -1609,6 +4610,11 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
     const da = deadlineOf(a.description);
     const db = deadlineOf(b.description);
     if (da !== db) parts.push(C.deadline + ' ' + (db ? quote(db) : t('w.removed')));
+    const la = linkOf(a.description);
+    const lb = linkOf(b.description);
+    if ((la && la.url) !== (lb && lb.url)) {
+      parts.push(C.link + ' ' + (lb ? (la ? la.label + ' → ' : t('w.new') + ' ') + lb.label : t('w.removed') + (la ? ' (' + la.label + ')' : '')));
+    }
     const ca = coreText(a.description);
     const cb = coreText(b.description);
     if (ca !== cb) parts.push(t('w.text') + ' ' + quote(shorten(plainTitle(cb), 80)));
@@ -1689,6 +4695,123 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
       const d = addOwner(cur.description, name);
       return d == null ? null : this.withChanges(cur, { description: d }).toFileLineString();
     })).open();
+  }
+
+  // Pending ✏️ entries of a task are dropped before a sync writes it, so that the change is not logged as yours.
+  forgetPending(task) {
+    const bl = (task.blockLink || '').trim();
+    this.pending = this.pending.filter((p) => !(p.path === task.path && (bl ? p.blockLink === bl : p.lineNumber === task.taskLocation.lineNumber)));
+  }
+
+  // Changes a task line with mutate(cur) → Task, and appends the history lines notes(cur, next, changed) returns.
+  async editTask(task, mutate, notes) {
+    const file = this.app.vault.getFileByPath(task.path);
+    if (!file) return false;
+    const T = task.constructor;
+    const lines = (await this.app.vault.read(file)).split(/\r?\n/);
+    const i = findTaskLine(lines, task);
+    if (i < 0) return false;
+    const original = lines[i];
+    const parse = (line) => (typeof T.fromLine === 'function' && T.fromLine({ line, taskLocation: task.taskLocation, fallbackDate: null })) || task;
+    const cur = parse(original);
+    const next = mutate(cur);
+    const newLine = next && next !== cur ? next.toFileLineString() : original;
+    const add = (notes ? notes(cur, parse(newLine), newLine !== original) : []).filter(Boolean);
+    if (newLine === original && !add.length) return false;
+    this.forgetPending(task);
+    let ok = false;
+    await this.app.vault.process(file, (data) => {
+      const eol = data.includes('\r\n') ? '\r\n' : '\n';
+      const ls = data.split(eol);
+      const k = ls[i] === original ? i : ls.indexOf(original);
+      if (k < 0) return data;
+      ls[k] = newLine;
+      const at = notePosition(ls, k);
+      ls.splice(at.index, 0, ...add.map((n) => at.indent + '- ' + n));
+      ok = true;
+      return ls.join(eol);
+    });
+    return ok;
+  }
+
+  taskAt(path, line) {
+    return this.tasksOf(this.tasksPlugin()).find((x) => x.path === path && x.taskLocation.lineNumber === line) || null;
+  }
+
+  setLinkInEditor(editor, lineNo, file) {
+    const path = file ? file.path : (this.app.workspace.getActiveFile() || {}).path;
+    const original = editor.getLine(lineNo);
+    new LinkModal(this.app, linkOf(original), (res) => {
+      if (!res) return;
+      const task = this.taskAt(path, lineNo);
+      if (!task || editor.getLine(lineNo) !== original) return;
+      const desc = setLinkInDescription(task.description, res.url, res.url ? res.label || autoLabel(res.url) : '');
+      if (desc === task.description) return;
+      this.expect(task, null, lineNo);
+      editor.setLine(lineNo, this.withChanges(task, { description: desc }).toFileLineString());
+    }).open();
+  }
+
+  async sendToTodo(editor, lineNo, file) {
+    const path = file ? file.path : (this.app.workspace.getActiveFile() || {}).path;
+    const task = this.taskAt(path, lineNo);
+    const id = task ? blockIdOf(task).toLowerCase() : '';
+    if (!id) {
+      new Notice(t('todo.noBlock'));
+      return;
+    }
+    const tag = (task.tags || []).find((g) => g.startsWith(C.prefix)) || '';
+    if (!this.todo.listFor(tag)) {
+      new Notice(t('todo.notMapped'));
+      return;
+    }
+    const state = await this.todo.loadState();
+    if (!state.forced.includes(id)) state.forced.push(id);
+    state.tombstones = state.tombstones.filter((x) => x !== id);
+    await this.todo.saveState();
+    new Notice(t('todo.sent'));
+    void this.todo.sync({ show: !!this.settings.todoDryRun });
+  }
+
+  async pickExcelProject(run) {
+    const tags = this.excel.configured();
+    if (!tags.length) {
+      new Notice(t('excel.none'));
+      return;
+    }
+    const all = await this.projectEntries();
+    const items = tags.map((tag) => ({ name: (all.find((p) => p.tag === tag) || {}).name || tag, tag }));
+    if (items.length === 1) {
+      await run(items[0].tag);
+      return;
+    }
+    new ProjectModal(this.app, items, '', (p) => void run(p.tag)).open();
+  }
+
+  // Projects and To Do lists for the settings tab; loaded in the background, then the tab is redrawn.
+  refreshSettingData(update) {
+    if (this.settingLoading || (this.settingLoadedAt && Date.now() - this.settingLoadedAt < 10000)) return;
+    this.settingLoading = true;
+    void (async () => {
+      try {
+        const projects = (await this.dashboardModel()).groups.flatMap((g) => g.projects.map((p) => ({ name: p.name, tag: p.tag })));
+        let lists = this.settingLists || null;
+        if (this.todo.signedIn()) {
+          try {
+            lists = await this.todo.loadLists(true);
+          } catch {
+            lists = null;
+          }
+        } else lists = null;
+        const changed = JSON.stringify([projects, lists]) !== JSON.stringify([this.settingProjects || [], this.settingLists || null]);
+        this.settingProjects = projects;
+        this.settingLists = lists;
+        this.settingLoadedAt = Date.now();
+        if (changed) update();
+      } finally {
+        this.settingLoading = false;
+      }
+    })();
   }
 
   withChanges(task, changes) {
@@ -1834,6 +4957,7 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
       map.set(f.basename, {
         name: f.basename,
         org: linkTarget(fm.org) || '',
+        aliases: asList(fm.aliases).map((a) => String(a)),
         inProject: !!project && asList(fm.projects).some((v) => linkTarget(v) === project),
       });
     }
@@ -1930,5 +5054,31 @@ module.exports = class TasksCommandCenter extends obsidian.Plugin {
         ta.dispatchEvent(new Event('input', { bubbles: true }));
       });
     });
+    if (!C.link) return;
+    const ls = createEl('section', { cls: 'tasks-modal-tcc-link' });
+    ls.createEl('label', { text: t('label.link'), attr: { for: 'tcc-link' } });
+    const inp = ls.createEl('input', { cls: 'tcc-link-field', attr: { id: 'tcc-link', type: 'text', placeholder: t('label.linkPlaceholder') } });
+    section.after(ls);
+    const syncLink = () => {
+      if (activeDocument.activeElement === inp) return;
+      const l = linkOf(ta.value);
+      inp.value = l ? l.url : '';
+    };
+    syncLink();
+    ta.addEventListener('input', syncLink);
+    inp.addEventListener('change', () => {
+      const cur = linkOf(ta.value);
+      const url = inp.value.trim();
+      ta.value = setLinkInDescription(ta.value, url, url && cur && cur.url === url ? cur.label : autoLabel(url));
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   }
+}
+
+// Pure functions, for tests outside Obsidian.
+TasksCommandCenter.internals = {
+  compile, buildWorkbook, zipFiles, unzipFiles, readWorkbook, linkOf, autoLabel, setLinkInDescription, setOwnersInDescription,
+  setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C,
 };
+
+module.exports = TasksCommandCenter;
