@@ -355,7 +355,7 @@ const I18N = {
     'x.col.outlook': "Outlook",
     'x.outlook.yes': "Yes",
     'x.outlook.done': "created",
-    'x.legendAuto': "Please change only Status, Owner, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Changes are taken over into the task list automatically.",
+    'x.legendAuto': "Please change only Status, Owner, Contributors, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Changes are taken over into the task list automatically.",
     'x.legendOutlook': "Outlook “Yes” creates an event at the time in the column Meeting.",
     'x.info.review': "Every change is reviewed before it is taken over.",
     'x.info.auto': "Changes are taken over automatically as soon as the file is saved.",
@@ -402,7 +402,7 @@ const I18N = {
     'x.title': "{project} · Open items",
     'x.tasksTitle': "{project} · Tasks",
     'x.subtitle': "As of {date} · {n} tasks, {open} open · created with Tasks Command Center",
-    'x.legend': "Please change only Status, Owner, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Every change is reviewed and taken over into the task list.",
+    'x.legend': "Please change only Status, Owner, Contributors, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Every change is reviewed and taken over into the task list.",
     'x.col.nr': "No.",
     'x.col.task': "Task",
     'x.col.owner': "Owner",
@@ -1389,7 +1389,7 @@ const I18N = {
     'x.col.outlook': "Outlook",
     'x.outlook.yes': "Ja",
     'x.outlook.done': "angelegt",
-    'x.legendAuto': "Bitte nur Status, Verantwortlich, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Änderungen werden automatisch in die Aufgabenliste übernommen.",
+    'x.legendAuto': "Bitte nur Status, Verantwortlich, Zuarbeit, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Änderungen werden automatisch in die Aufgabenliste übernommen.",
     'x.legendOutlook': "„Ja“ in der Spalte Outlook legt einen Termin zur Zeit in der Spalte Termin an.",
     'x.info.review': "Jede Änderung wird vor dem Übernehmen geprüft.",
     'x.info.auto': "Änderungen werden automatisch übernommen, sobald die Datei gespeichert ist.",
@@ -1436,7 +1436,7 @@ const I18N = {
     'x.title': "{project} · Offene Punkte",
     'x.tasksTitle': "{project} · Aufgaben",
     'x.subtitle': "Stand {date} · {n} Aufgaben, davon {open} offen · erstellt mit Tasks Command Center",
-    'x.legend': "Bitte nur Status, Verantwortlich, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Jede Änderung wird geprüft und in die Aufgabenliste übernommen.",
+    'x.legend': "Bitte nur Status, Verantwortlich, Zuarbeit, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Jede Änderung wird geprüft und in die Aufgabenliste übernommen.",
     'x.col.nr': "Nr.",
     'x.col.task': "Aufgabe",
     'x.col.owner': "Verantwortlich",
@@ -4305,7 +4305,9 @@ class ExcelSync {
   /* --- rows from the vault --- */
 
   async rows(tag) {
-    const tasks = this.plugin.tasksOf(this.plugin.tasksPlugin()).filter((x) => (x.tags || []).includes(tag));
+    // Items of a checklist (a sub-task without number) are not rows of their own: the column Checklist counts them.
+    const tasks = this.plugin.tasksOf(this.plugin.tasksPlugin()).filter((x) => (x.tags || []).includes(tag)
+      && !(x.parent && x.parent.status && !numberOf(x.description)));
     const byFile = new Map();
     for (const x of tasks) {
       if (!byFile.has(x.path)) byFile.set(x.path, []);
