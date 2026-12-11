@@ -1,0 +1,39 @@
+name: Report a problem / Problem melden
+description: Something does not work as expected. Englisch oder Deutsch, beides ist willkommen.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time! Every report makes Tasks Command Center better.
+        Danke, dass du dir die Zeit nimmst! Jede Meldung macht Tasks Command Center besser.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Was ist passiert?
+      description: What did you do, what did you expect, what happened instead? / Was hast du gemacht, was hast du erwartet, was ist stattdessen passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Schritte zum Nachstellen
+      placeholder: |
+        1. Open the view Tasks Command Center
+        2. …
+  - type: textarea
+    id: line
+    attributes:
+      label: Task line (optional) / Aufgabenzeile (optional)
+      description: The line from your note, without private data. / Die Zeile aus deiner Notiz, ohne private Daten.
+      render: markdown
+  - type: input
+    id: versions
+    attributes:
+      label: Versions / Versionen
+      description: Tasks Command Center, Tasks, Obsidian, operating system / Betriebssystem
+      placeholder: TCC 1.4.0, Tasks 8.7.0, Obsidian 1.15.1, macOS 26
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or console output (optional) / Screenshots oder Konsolenausgabe (optional)

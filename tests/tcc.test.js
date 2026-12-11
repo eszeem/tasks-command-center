@@ -184,3 +184,221 @@ test('sorting: Tasks lines and the order of the views', () => {
   assert.equal(order({ key: 'status' }), 'A2 A1 A10', 'in progress first, then by number');
   assert.equal(order({ key: 'created', reverse: true }), 'A1 A2 A10');
 });
+
+/* ---------- 1.4 ---------- */
+
+test('reminders in the task text', () => {
+  const d = '**A6 Confirm the freeze** 👤 [[Jane Doe]] #project/acme';
+  const r = I.setReminderInDescription(d, '2026-12-12 09:00');
+  assert.equal(r, '**A6 Confirm the freeze** 🔔 2026-12-12 09:00 👤 [[Jane Doe]] #project/acme', 'before the owners');
+  assert.equal(I.reminderOf(r), '2026-12-12 09:00');
+  assert.deepEqual(I.ownersOf(r), ['Jane Doe']);
+  assert.equal(I.plainTitle(r), 'A6 Confirm the freeze');
+  assert.equal(I.coreText(r), '**A6 Confirm the freeze**');
+  assert.equal(I.setReminderInDescription(r, ''), d, 'removed again');
+  assert.equal(I.setReminderInDescription('**A1 Mine** #project/acme', '2026-12-12 14:30'), '**A1 Mine** 🔔 2026-12-12 14:30 #project/acme', 'before the tag');
+  assert.equal(I.setReminderInDescription('Plain task', '2026-12-12 14:30'), 'Plain task 🔔 2026-12-12 14:30');
+  assert.equal(I.reminderOf('Call back 🔔 2026-12-20'), '2026-12-20 09:00', 'without time: 9:00');
+  assert.equal(I.reminderOf('No reminder'), '');
+});
+
+test('templates: relative dates, tree, lines', () => {
+  assert.equal(I.relDate('+3d', '2026-12-14'), '2026-12-17');
+  assert.equal(I.relDate('+2t', '2026-12-14'), '2026-12-16');
+  assert.equal(I.relDate('+1w', '2026-12-14'), '2026-12-21');
+  assert.equal(I.relDate('+1m', '2026-12-14'), '2027-01-14');
+  assert.equal(I.relDate('-1d', '2026-12-14'), '2026-12-13');
+  assert.equal(I.relDate('0', '2026-12-14'), '2026-12-14');
+  assert.equal(I.relDate('2027-02-01', '2026-12-14'), '2027-02-01');
+  assert.equal(I.relDate('soon', '2026-12-14'), '');
+  const nodes = I.parseTemplate([
+    '# Monthly close',
+    '- [ ] Fill in the time sheet 📅 +2d',
+    '- [x] Write the invoices ⏫ ⏳ +1d 📅 +5d ✅ 2026-01-01 ^old1',
+    '    - [ ] Export the hours',
+    '    - [ ] Create the invoices 📅 +4d',
+    '- [ ] Book the travel expenses 👤 [[Jane Doe]] 📅 +1w',
+    'Some text that is not a task',
+  ].join('\n'), '2026-12-14');
+  assert.equal(nodes.length, 3);
+  assert.deepEqual(nodes.map((n) => n.text), ['Fill in the time sheet', 'Write the invoices', 'Book the travel expenses 👤 [[Jane Doe]]']);
+  assert.equal(nodes[0].due, '2026-12-16');
+  assert.equal(nodes[1].status, ' ', 'a ticked template task starts open');
+  assert.equal(nodes[1].prio, '⏫');
+  assert.equal(nodes[1].sch, '2026-12-15');
+  assert.equal(nodes[1].due, '2026-12-19');
+  assert.deepEqual(nodes[1].children.map((n) => [n.text, n.due]), [['Export the hours', ''], ['Create the invoices', '2026-12-18']]);
+  const line = I.templateLine(nodes[2], { nr: 'A13', tag: '#project/acme', today: '2026-12-11' });
+  assert.equal(line, '- [ ] **A13 Book the travel expenses** 👤 [[Jane Doe]] #project/acme ➕ 2026-12-11 📅 2026-12-21 ^a13');
+  const sub = I.templateLine(nodes[1].children[1], { nr: '', tag: '#project/acme', today: '2026-12-11' });
+  assert.equal(sub, '- [ ] Create the invoices #project/acme ➕ 2026-12-11 📅 2026-12-18');
+  assert.equal(I.templateLine(nodes[1], { nr: 'A12', tag: '', today: '2026-12-11' }), '- [ ] **A12 Write the invoices** ⏫ ➕ 2026-12-11 ⏳ 2026-12-15 📅 2026-12-19 ^a12');
+});
+
+test('Eisenhower matrix: quadrants and moves', () => {
+  const today = '2026-12-11';
+  const it = (prio, due, sch) => ({ prio, due: due || '', sch: sch || '' });
+  assert.equal(I.matrixQuadrant(it('1', '2026-12-12'), today), 1);
+  assert.equal(I.matrixQuadrant(it('1', '2026-12-30'), today), 2);
+  assert.equal(I.matrixQuadrant(it('3', '2026-12-10'), today), 3, 'overdue is urgent');
+  assert.equal(I.matrixQuadrant(it('3', '', '2026-12-11'), today), 3, 'scheduled for today is urgent');
+  assert.equal(I.matrixQuadrant(it('3'), today), 4);
+  assert.equal(I.matrixQuadrant(it('2', '2026-12-30'), today), 4, 'medium is not important by default');
+  assert.equal(I.matrixQuadrant(it('2', '2026-12-30'), today, { medium: true }), 2);
+  assert.equal(I.matrixQuadrant(it('1', '2026-12-14'), today, { urgentDays: 3 }), 1);
+  assert.deepEqual(I.matrixMove(it('3'), 1, today), { priority: '1', due: today });
+  assert.deepEqual(I.matrixMove(it('1', '2026-12-12'), 2, today), { due: '2026-12-18' });
+  assert.deepEqual(I.matrixMove(it('1', '2026-12-30'), 4, today), { priority: '3' });
+  assert.deepEqual(I.matrixMove(it('3', '', '2026-12-11'), 4, today), { sch: '2026-12-18' });
+  assert.deepEqual(I.matrixMove(it('3'), 4, today), {});
+});
+
+test('workload per person and week', () => {
+  const today = '2026-12-11';
+  const it = (owners, due, sch, open = true) => ({ owners, due: due || '', sch: sch || '', open });
+  const wl = I.workload([
+    it([], '2026-12-10'), it([], '2026-12-12'), it([], '2026-12-15'), it(['Jane Doe'], '2026-12-16'),
+    it(['Jane Doe', 'John Roe (assumed)'], '2027-03-01'), it(['John Roe'], ''), it(['John Roe'], '', '2026-12-01'),
+    it(['Jane Doe'], '2026-12-15', '', false),
+  ], today, 4, 'Sam Taylor');
+  assert.deepEqual(wl.columns, ['overdue', 'w0', 'w1', 'w2', 'w3', 'later', 'none']);
+  assert.equal(wl.start, '2026-12-07');
+  assert.deepEqual(wl.rows.map((r) => [r.name, r.total]), [['Sam Taylor', 3], ['John Roe', 3], ['Jane Doe', 2]], 'yourself first, then by number');
+  const me = wl.rows[0].cells;
+  assert.equal(me.overdue.length, 1);
+  assert.equal(me.w0.length, 1);
+  assert.equal(me.w1.length, 1);
+  const john = wl.rows[1].cells;
+  assert.equal(john.later.length, 1, 'assumed owner counts without the mark');
+  assert.equal(john.none.length, 1);
+  assert.equal(john.w0.length, 1, 'a past scheduled date counts for this week');
+});
+
+test('project figures and trend', () => {
+  const today = '2026-12-11';
+  const it = (tag, o) => ({ tag, open: o.open !== false, type: o.type || (o.open === false ? 'DONE' : 'TODO'), due: o.due || '', created: o.created || '', closed: o.closed || '', overdue: !!o.overdue, nr: o.nr || '', text: 't' });
+  const s = I.projectStats([
+    it('#p/a', { created: '2026-11-01', due: '2026-12-01', overdue: true }),
+    it('#p/a', { created: '2026-11-20', due: '2026-12-20', nr: 'A2' }),
+    it('#p/a', { created: '2026-12-02', due: '2026-12-15', nr: 'A3', type: 'IN_PROGRESS' }),
+    it('#p/a', { created: '2026-10-01', open: false, closed: '2026-12-08' }),
+    it('#p/a', { created: '2026-10-01', open: false, closed: '2026-11-03' }),
+    it('', { created: '2026-12-10' }),
+  ], today, 8);
+  const a = s.get('#p/a');
+  assert.equal(a.open, 3);
+  assert.equal(a.overdue, 1);
+  assert.equal(a.inProgress, 1);
+  assert.equal(a.done, 2);
+  assert.equal(a.doneWeek, 1);
+  assert.equal(a.share, 40);
+  assert.equal(a.next.nr, 'A3', 'the next due date from today on');
+  assert.equal(a.trend.length, 8);
+  assert.equal(a.trend[7], 3, 'open today');
+  assert.equal(a.trend[6], 4, 'end of last week: A1, A2, A3 and the task done this week');
+  assert.equal(I.projectHealth(a), 'yellow');
+  assert.equal(I.projectHealth({ open: 4, overdue: 3 }), 'red');
+  assert.equal(I.projectHealth({ open: 4, overdue: 0 }), 'green');
+  assert.equal(s.get('').open, 1);
+});
+
+test('dependencies: blocked, blocking, IDs and filters', () => {
+  const dep = (desc, o, id, on) => ({ ...task(desc, o), id: id || '', dependsOn: on || [] });
+  const a4 = dep('**A4 Fix the mapping**', { line: 4 }, 'a4');
+  const a3 = dep('**A3 Align the tests**', { line: 3 }, '', ['a4']);
+  const b1 = dep('**B1 Analyse**', { line: 1, type: 'DONE' }, 'b1');
+  const b2 = dep('**B2 Concept**', { line: 2 }, '', ['b1']);
+  const map = I.dependencyMap([a4, a3, b1, b2]);
+  const key = (x) => x.path + '|' + x.taskLocation.lineNumber;
+  assert.deepEqual(map.get(key(a3)).by.map((x) => x.id), ['a4']);
+  assert.deepEqual(map.get(key(a4)).blocks.map((x) => x.description), ['**A3 Align the tests**']);
+  assert.equal(map.get(key(b2)).by.length, 0, 'a finished task blocks nothing');
+  assert.equal(map.get(key(b2)).done.length, 1);
+  assert.equal(I.newDependencyId(a3, new Set(['a4'])), 'a3');
+  assert.match(I.newDependencyId(a3, new Set(['a3'])), /^[a-z0-9]{6}$/);
+  assert.match(I.newDependencyId(task('Without number'), new Set()), /^[a-z0-9]{6}$/);
+  const f = (dep) => ({ ...I.PL_NO_FILTER, dep });
+  assert.equal(I.filterMatches(f('blocked'), a3, '2026-12-11', map), true);
+  assert.equal(I.filterMatches(f('blocked'), a4, '2026-12-11', map), false);
+  assert.equal(I.filterMatches(f('blocking'), a4, '2026-12-11', map), true);
+  assert.equal(I.filterMatches(f('free'), a3, '2026-12-11', map), false);
+  assert.equal(I.filterMatches(f('free'), b2, '2026-12-11', map), true);
+  assert.deepEqual(I.filterQueryLines(f('blocked')), ['is blocked']);
+  assert.deepEqual(I.filterQueryLines(f('free')), ['is not blocked']);
+});
+
+test('history stamps, last activity and checklists', () => {
+  assert.equal(I.stampDay('2026-12-05 09:00: Draft shared'), '2026-12-05');
+  assert.equal(I.stampDay('05.12.2026 09:00: Entwurf'), '2026-12-05');
+  assert.equal(I.stampDay('Just a note'), '');
+  const sub = (type) => ({ status: { type } });
+  const x = { ...task('**A2 Plan**', { created: '2026-11-11' }), children: [{ description: '2026-12-05 09:00: shared' }, { description: '2026-12-08 14:00 ⏱ 90 min' }, sub('DONE'), sub('TODO'), sub('CANCELLED')] };
+  assert.equal(I.lastActivity(x), '2026-12-08');
+  assert.deepEqual(I.checklistOf(x), { done: 1, total: 2 });
+  assert.equal(I.checklistOf(task('No children')), null);
+});
+
+test('weekly review groups', () => {
+  const today = '2026-12-11';
+  const it = (o) => ({ open: true, mine: true, overdue: false, unclear: false, due: '', sch: '', created: '2026-12-01', activity: '2026-12-10', rkey: o.rkey || 'k', ...o });
+  const g = I.reviewGroups([
+    it({ rkey: 'a', overdue: true, due: '2026-12-01' }),
+    it({ rkey: 'b', mine: false, unclear: true }),
+    it({ rkey: 'c', mine: false, activity: '2026-11-01' }),
+    it({ rkey: 'd', activity: '2026-11-01', due: '2027-01-10' }),
+    it({ rkey: 'e', created: '2026-11-20' }),
+    it({ rkey: 'f', activity: '2026-11-01', due: '2027-01-10' }),
+    it({ rkey: 'g', created: '2026-12-09' }),
+  ], today, { staleDays: 14, reviewed: { f: '2026-12-05' } });
+  const ids = (k) => g[k].map((x) => x.rkey);
+  assert.deepEqual(ids('overdue'), ['a']);
+  assert.deepEqual(ids('unclear'), ['b']);
+  assert.deepEqual(ids('waiting'), ['c']);
+  assert.deepEqual(ids('stale'), ['d'], '"fine as it is" keeps f out');
+  assert.deepEqual(ids('undated'), ['e'], 'g is younger than a week');
+});
+
+test('project for a mail and lines for following up', () => {
+  const ctx = {
+    people: [{ emails: ['jane.doe@acme.example'], projects: ['Acme Rollout'] }],
+    orgs: [{ name: 'Beta Corp', domains: ['beta.example'] }],
+    projects: [{ name: 'Acme Rollout', tag: '#project/acme', customer: 'Acme', via: [] }, { name: 'Beta Migration', tag: '#project/beta', customer: 'Beta Corp', via: [] }],
+  };
+  assert.equal(I.suggestProject('Jane.Doe@acme.example', ctx), '#project/acme', 'by the person note');
+  assert.equal(I.suggestProject('max@mail.beta.example', ctx), '#project/beta', 'by the domain of the organization');
+  assert.equal(I.suggestProject('someone@other.example', ctx), '');
+  const lines = I.followUpLines([{ nr: 'A4', text: 'Fix the mapping', project: 'Acme', created: '2026-11-20', due: '2026-12-08', overdue: true, link: 'Projects/Acme#^a4' }], '2026-12-11', true);
+  assert.match(lines[0], /^- \[\[Projects\/Acme#\^a4\|A4\]\] Fix the mapping · Acme · open for 21 days · overdue since /);
+  assert.match(I.followUpLines([{ nr: 'A8', text: 'Document', project: '', created: '', due: '', overdue: false }], '2026-12-11', false)[0], /^A8 Document$/);
+});
+
+test('To Do reminders keep their time', () => {
+  const p = I.todoReminderPatch('2026-12-12 09:00');
+  assert.equal(p.isReminderOn, true);
+  assert.equal(p.reminderDateTime.timeZone, 'UTC');
+  assert.equal(I.todoReminder({ isReminderOn: true, reminderDateTime: p.reminderDateTime }), '2026-12-12 09:00', 'round trip');
+  assert.deepEqual(I.todoReminderPatch(''), { isReminderOn: false });
+  assert.equal(I.todoReminder({ isReminderOn: false }), '');
+});
+
+test('one owner and contributors (👥)', () => {
+  const d = '**A3 Align the tests** 👤 [[Sam Taylor]], [[John Roe]] #project/acme';
+  const one = I.setResponsible(d, 'Jane Doe');
+  assert.equal(one, '**A3 Align the tests** 👤 [[Jane Doe]] 👥 [[Sam Taylor]], [[John Roe]] #project/acme', 'the former owners contribute');
+  assert.deepEqual(I.ownersOf(one), ['Jane Doe']);
+  assert.deepEqual(I.helpersOf(one), ['Sam Taylor', 'John Roe']);
+  assert.deepEqual(I.helperTokens(one), ['Sam Taylor', 'John Roe']);
+  assert.equal(I.coreText(one), '**A3 Align the tests**');
+  assert.equal(I.plainTitle(one), 'A3 Align the tests');
+  const two = I.setHelpersInDescription(one, I.helperParts(one).concat(['[[Maria Lopez]]']));
+  assert.equal(two, '**A3 Align the tests** 👤 [[Jane Doe]] 👥 [[Sam Taylor]], [[John Roe]], [[Maria Lopez]] #project/acme');
+  assert.deepEqual(I.helperChanges(one, two), ['👥 + Maria Lopez']);
+  assert.equal(I.setHelpersInDescription(two, []), '**A3 Align the tests** 👤 [[Jane Doe]] #project/acme');
+  assert.equal(I.setHelpersInDescription('**A1 Mine** #project/acme', ['[[Jane Doe]]']), '**A1 Mine** 👥 [[Jane Doe]] #project/acme', 'mine, with help');
+  assert.equal(I.isMine('**A1 Mine** 👥 [[Jane Doe]] #project/acme'), true);
+  assert.equal(I.isMine('**A2 Jane** 👤 [[Jane Doe]] 👥 [[Sam Taylor]] #project/acme'), false, 'contributing is not owning');
+  assert.match(I.mineFilter(), /👤\[\^#👥\]\*\(/);
+  assert.deepEqual(I.ownerTokens('**A2 Jane** 👤 [[Jane Doe]] 👥 [[Sam Taylor]] #project/acme'), ['Jane Doe']);
+  const f = { ...I.PL_NO_FILTER, persons: ['John Roe'] };
+  assert.equal(I.filterMatches(f, task(two)), true, 'the people filter finds contributors');
+});

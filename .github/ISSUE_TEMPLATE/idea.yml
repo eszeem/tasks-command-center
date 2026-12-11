@@ -1,0 +1,24 @@
+name: Suggest an idea / Idee vorschlagen
+description: A feature you miss, a wish or an improvement. Englisch oder Deutsch, beides ist willkommen.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Great that you have an idea! Small wishes are welcome too.
+        Schön, dass du eine Idee hast! Auch kleine Wünsche sind willkommen.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you miss? / Was fehlt dir?
+      description: Describe the idea and what it would make easier for you. / Beschreibe die Idee und was sie dir leichter machen würde.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today? (optional) / Wie machst du es heute? (optional)
+  - type: textarea
+    id: more
+    attributes:
+      label: Examples, sketches or other tools (optional) / Beispiele, Skizzen oder andere Tools (optional)
