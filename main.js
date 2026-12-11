@@ -85,6 +85,7 @@ const DEFAULT_SETTINGS = {
   todoInterval: 5,
   todoSourceLabel: '☑️ To Do',
   todoLegacyState: '',
+  calendarSourceLabel: '📆 Outlook',
 };
 
 /* ---------- Texts ---------- */
@@ -368,6 +369,65 @@ const I18N = {
     'tl.hintMobile': "Tap a bar to edit, tap the name to open the note.",
     'set.excel.logoPick': "Choose a logo image (PNG or JPG)",
     'set.excel.logoNone': "– no own logo, use the general one –",
+    'cmd.insertPlanner': "Insert planner",
+    'pl.view.timeline': "Timeline",
+    'pl.view.calendar': "Calendar",
+    'pl.view.agenda': "Agenda",
+    'pl.view.kanban': "Kanban",
+    'pl.view.heatmap': "Heatmap",
+    'pl.allProjects': "All projects",
+    'pl.more': "+{n} more",
+    'pl.days': "{n} days",
+    'pl.since': "since {date}",
+    'pl.tomorrow': "Tomorrow",
+    'pl.agendaFoot': "{later} later, {none} without date.",
+    'pl.byStatus': "Status",
+    'pl.byPrio': "Priority",
+    'pl.lanesNone': "No lanes",
+    'pl.calHint': "Click a task to edit it · drag it to another day to change its date · Cmd/Ctrl-click opens the note.",
+    'pl.calHintMobile': "Tap a task to edit it.",
+    'pl.kanbanHint': "Drag a card into another column to change its status or priority · click to edit · Cmd/Ctrl-click opens the note.",
+    'pl.heat.due': "Due",
+    'pl.heat.done': "Done",
+    'pl.heat.created': "Created",
+    'pl.heatCount': "{n} tasks",
+    'pl.less': "less",
+    'pl.more2': "more",
+    'set.todo.setup.name': "Setup",
+    'set.todo.setup.summary': "How to connect Microsoft To Do (once, about 5 minutes)",
+    'set.todo.setup.1': "Open the Entra admin center → App registrations → New registration. Name: Tasks Command Center; account type: your organization only (work account) or personal Microsoft accounts; no redirect URI.",
+    'set.todo.setup.2': "Authentication → Settings: turn on “Allow public client flows” and save.",
+    'set.todo.setup.3': "API permissions → Add a permission → Microsoft Graph → Delegated: Tasks.ReadWrite (User.Read is already there). For calendar entries also Calendars.ReadWrite.",
+    'set.todo.setup.4': "If your organization requires it: grant admin consent.",
+    'set.todo.setup.5': "Copy the Application (client) ID and the Directory (tenant) ID into the two fields below.",
+    'set.todo.setup.6': "Click Sign in, enter the code on the Microsoft page, then choose a To Do list for each project and run a dry run.",
+    'set.todo.setup.link': "Open the Entra admin center",
+    'cmd.outlook': "Create Outlook event for task",
+    'menu.outlook': "Create Outlook event…",
+    'cal.title': "Outlook event for this task",
+    'cal.subject': "Subject",
+    'cal.date': "Date",
+    'cal.allDay': "All day",
+    'cal.time': "Start",
+    'cal.duration': "Duration",
+    'cal.minutes': "{n} min",
+    'cal.reminder': "Reminder",
+    'cal.noReminder': "none",
+    'cal.minutesBefore': "{n} min before",
+    'cal.oneDay': "1 day before",
+    'cal.teams': "Teams meeting",
+    'cal.attendees': "Attendees",
+    'cal.noEmail': "no e-mail in the person note",
+    'cal.moreEmails': "More e-mail addresses, separated by commas",
+    'cal.text': "Text",
+    'cal.create': "Create event",
+    'cal.createInvite': "Create event and invite {n}",
+    'cal.inviteWarn': "Outlook sends the invitation to the attendees right away.",
+    'cal.signIn': "Sign in to Microsoft first (settings of Tasks Command Center, Microsoft To Do).",
+    'cal.failed': "Outlook: {message}. Does the app registration have the permission Calendars.ReadWrite?",
+    'cal.history': "event on {when} created",
+    'cal.invited': "invitation to {who}",
+    'cal.done': "Outlook event on {when} created.",
     'set.h.todo': "Microsoft To Do",
     'set.todo.desc': "Your own open tasks appear in Microsoft To Do, one list per project. Done, due date and star from To Do come back into your notes. Runs only on devices where you sign in.",
     'set.todo.client.name': "Application (client) ID",
@@ -705,6 +765,65 @@ const I18N = {
     'tl.hintMobile': "Balken antippen: bearbeiten, Namen antippen: Notiz öffnen.",
     'set.excel.logoPick': "Logo wählen (PNG oder JPG)",
     'set.excel.logoNone': "– kein eigenes Logo, das allgemeine verwenden –",
+    'cmd.insertPlanner': "Planer einfügen",
+    'pl.view.timeline': "Zeitachse",
+    'pl.view.calendar': "Kalender",
+    'pl.view.agenda': "Agenda",
+    'pl.view.kanban': "Kanban",
+    'pl.view.heatmap': "Heatmap",
+    'pl.allProjects': "Alle Projekte",
+    'pl.more': "+{n} weitere",
+    'pl.days': "{n} Tage",
+    'pl.since': "seit {date}",
+    'pl.tomorrow': "Morgen",
+    'pl.agendaFoot': "{later} später, {none} ohne Termin.",
+    'pl.byStatus': "Status",
+    'pl.byPrio': "Priorität",
+    'pl.lanesNone': "Ohne Bahnen",
+    'pl.calHint': "Aufgabe anklicken: bearbeiten · auf einen anderen Tag ziehen: Termin ändern · Cmd/Strg-Klick: Notiz öffnen.",
+    'pl.calHintMobile': "Aufgabe antippen: bearbeiten.",
+    'pl.kanbanHint': "Karte in eine andere Spalte ziehen: Status oder Priorität ändern · anklicken: bearbeiten · Cmd/Strg-Klick: Notiz öffnen.",
+    'pl.heat.due': "Fällig",
+    'pl.heat.done': "Erledigt",
+    'pl.heat.created': "Angelegt",
+    'pl.heatCount': "{n} Aufgaben",
+    'pl.less': "weniger",
+    'pl.more2': "mehr",
+    'set.todo.setup.name': "Einrichtung",
+    'set.todo.setup.summary': "So verbindest du Microsoft To Do (einmalig, etwa 5 Minuten)",
+    'set.todo.setup.1': "Entra Admin Center öffnen → App-Registrierungen → Neue Registrierung. Name: Tasks Command Center; Kontotyp: nur deine Organisation (Geschäftskonto) oder private Microsoft-Konten; keine Umleitungs-URI.",
+    'set.todo.setup.2': "Authentifizierung → Einstellungen: „Öffentliche Clientflows zulassen“ einschalten und speichern.",
+    'set.todo.setup.3': "API-Berechtigungen → Berechtigung hinzufügen → Microsoft Graph → Delegiert: Tasks.ReadWrite (User.Read ist schon da). Für Kalendereinträge zusätzlich Calendars.ReadWrite.",
+    'set.todo.setup.4': "Falls deine Organisation es verlangt: Administratorzustimmung erteilen.",
+    'set.todo.setup.5': "Anwendungs-ID (Client) und Verzeichnis-ID (Mandant) in die beiden Felder unten kopieren.",
+    'set.todo.setup.6': "Auf Anmelden klicken, den Code auf der Microsoft-Seite eingeben, dann je Projekt eine To-Do-Liste wählen und einen Trockenlauf starten.",
+    'set.todo.setup.link': "Entra Admin Center öffnen",
+    'cmd.outlook': "Aufgabe als Outlook-Termin anlegen",
+    'menu.outlook': "Als Outlook-Termin anlegen …",
+    'cal.title': "Outlook-Termin zur Aufgabe",
+    'cal.subject': "Betreff",
+    'cal.date': "Datum",
+    'cal.allDay': "Ganztägig",
+    'cal.time': "Beginn",
+    'cal.duration': "Dauer",
+    'cal.minutes': "{n} Min.",
+    'cal.reminder': "Erinnerung",
+    'cal.noReminder': "keine",
+    'cal.minutesBefore': "{n} Min. vorher",
+    'cal.oneDay': "1 Tag vorher",
+    'cal.teams': "Teams-Besprechung",
+    'cal.attendees': "Teilnehmer",
+    'cal.noEmail': "keine E-Mail in der Personennotiz",
+    'cal.moreEmails': "Weitere E-Mail-Adressen, durch Komma getrennt",
+    'cal.text': "Text",
+    'cal.create': "Termin anlegen",
+    'cal.createInvite': "Termin anlegen und {n} einladen",
+    'cal.inviteWarn': "Outlook verschickt die Einladung sofort an die Teilnehmer.",
+    'cal.signIn': "Zuerst bei Microsoft anmelden (Einstellungen von Tasks Command Center, Microsoft To Do).",
+    'cal.failed': "Outlook: {message}. Hat die App-Registrierung die Berechtigung Calendars.ReadWrite?",
+    'cal.history': "Termin am {when} angelegt",
+    'cal.invited': "Einladung an {who}",
+    'cal.done': "Outlook-Termin am {when} angelegt.",
     'set.h.todo': "Microsoft To Do",
     'set.todo.desc': "Deine eigenen offenen Aufgaben erscheinen in Microsoft To Do, eine Liste je Projekt. Erledigt, Fälligkeit und Stern aus To Do kommen zurück in die Notizen. Läuft nur auf Geräten, an denen du angemeldet bist.",
     'set.todo.client.name': "Anwendungs-ID (Client-ID)",
@@ -1392,6 +1511,19 @@ class CommandCenterSettingTab extends PluginSettingTab {
       {
         type: 'group', heading: t('set.h.todo'), items: [
           { name: t('set.h.todo'), desc: t('set.todo.desc') },
+          {
+            name: t('set.todo.setup.name'), searchable: false,
+            render: (setting) => {
+              setting.setName(t('set.todo.setup.name')).setDesc(createFragment((f) => {
+                const d = f.createEl('details', { cls: 'tcc-setup' });
+                d.createEl('summary', { text: t('set.todo.setup.summary') });
+                const ol = d.createEl('ol');
+                for (const k of ['1', '2', '3', '4', '5', '6']) ol.createEl('li', { text: t('set.todo.setup.' + k) });
+                const links = d.createDiv();
+                links.createEl('a', { href: 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade', text: t('set.todo.setup.link') });
+              }));
+            },
+          },
           text('todoClientId', 'todo.client'),
           text('todoTenant', 'todo.tenant'),
           {
@@ -3440,7 +3572,7 @@ class TodoSync {
         if (cancelled) break;
         const r = await this.form(base + 'token', { grant_type: 'urn:ietf:params:oauth:grant-type:device_code', client_id: client, device_code: info.device_code });
         if (r.status === 200) {
-          this.token = { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 };
+          this.tokens = new Map([[TODO_SCOPE, { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 }]]);
           this.setSecret({ refresh: r.json.refresh_token, client, tenant: this.tenant() });
           const me = await this.graph('GET', '/me?$select=displayName,userPrincipalName');
           this.setSecret({ refresh: (this.secret() || {}).refresh || r.json.refresh_token, client, tenant: this.tenant(), name: me.displayName || me.userPrincipalName || '' });
@@ -3467,24 +3599,28 @@ class TodoSync {
 
   signOut() {
     this.setSecret(null);
-    this.token = null;
+    this.tokens = new Map();
     this.lists = null;
   }
 
-  async accessToken() {
-    if (this.token && Date.now() < this.token.until) return this.token.access;
+  // Access token for a scope; the refresh token of the sign-in serves every scope the app registration allows.
+  async accessToken(scope) {
+    const sc = scope || TODO_SCOPE;
+    this.tokens = this.tokens || new Map();
+    const cached = this.tokens.get(sc);
+    if (cached && Date.now() < cached.until) return cached.access;
     const s = this.secret();
     if (!s || !s.refresh) throw new Error('not signed in');
     const url = 'https://login.microsoftonline.com/' + encodeURIComponent(s.tenant || this.tenant()) + '/oauth2/v2.0/token';
-    const r = await this.form(url, { grant_type: 'refresh_token', client_id: s.client || this.s.todoClientId, refresh_token: s.refresh, scope: TODO_SCOPE });
+    const r = await this.form(url, { grant_type: 'refresh_token', client_id: s.client || this.s.todoClientId, refresh_token: s.refresh, scope: sc });
     if (r.status !== 200) throw new Error(r.json.error_description || r.json.error || 'token ' + r.status);
-    this.token = { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 };
+    this.tokens.set(sc, { access: r.json.access_token, until: Date.now() + ((r.json.expires_in || 3600) - 120) * 1000 });
     if (r.json.refresh_token && r.json.refresh_token !== s.refresh) this.setSecret({ ...s, refresh: r.json.refresh_token });
-    return this.token.access;
+    return this.tokens.get(sc).access;
   }
 
-  async graph(method, path, body) {
-    const token = await this.accessToken();
+  async graph(method, path, body, scope) {
+    const token = await this.accessToken(scope);
     const res = await requestUrl({
       url: path.startsWith('http') ? path : GRAPH + path, method, throw: false,
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -3940,6 +4076,7 @@ class TimelineChild extends MarkdownRenderChild {
     this.mine = truthy(o.mine);
     this.done = truthy(o.done);
     this.undated = truthy(o.undated);
+    this.embedded = truthy(o.embedded);
     this.projects = splitList(o.project || o.projects || '').map((x) => (x.startsWith('#') ? x : '#' + x));
     this.offset = 0;
     this.dragging = false;
@@ -4054,8 +4191,10 @@ class TimelineChild extends MarkdownRenderChild {
     button(t('tl.byProject'), t('tl.byProject'), () => { this.group = 'project'; }, this.group === 'project');
     button(t('tl.byPerson'), t('tl.byPerson'), () => { this.group = 'person'; }, this.group === 'person');
     gap();
-    button(t('tl.mine'), t('tl.mine'), () => { this.mine = !this.mine; }, this.mine);
-    button(t('tl.done'), t('tl.done'), () => { this.done = !this.done; }, this.done);
+    if (!this.embedded) {
+      button(t('tl.mine'), t('tl.mine'), () => { this.mine = !this.mine; }, this.mine);
+      button(t('tl.done'), t('tl.done'), () => { this.done = !this.done; }, this.done);
+    }
     button(t('tl.undatedBtn'), t('tl.undatedTip'), () => { this.undated = !this.undated; }, this.undated);
 
     const groups = new Map();
@@ -4215,6 +4354,619 @@ class TimelineChild extends MarkdownRenderChild {
   }
 }
 
+/* ---------- Planner: calendar, agenda, kanban, heatmap (and the timeline) ---------- */
+
+const PL_BLOCK = 'tasks-command-center-planner';
+const PL_VIEWS = ['timeline', 'calendar', 'agenda', 'kanban', 'heatmap'];
+
+const plOptions = (source) => {
+  const o = {};
+  for (const line of String(source || '').split('\n')) {
+    const m = /^\s*([a-z]+)\s*:\s*(.*?)\s*$/i.exec(line);
+    if (m) o[m[1].toLowerCase()] = m[2];
+  }
+  return o;
+};
+
+class PlannerChild extends MarkdownRenderChild {
+  constructor(plugin, source, containerEl, sourcePath) {
+    super(containerEl);
+    this.plugin = plugin;
+    this.sourcePath = sourcePath;
+    const o = plOptions(source);
+    this.view = PL_VIEWS.includes(o.view) ? o.view : 'calendar';
+    this.mine = truthy(o.mine);
+    this.done = truthy(o.done);
+    this.project = o.project ? (o.project.startsWith('#') ? o.project : '#' + o.project) : '';
+    this.month = 0;
+    this.days = [7, 14, 30].includes(Number(o.days)) ? Number(o.days) : 14;
+    this.columns = o.columns === 'priority' ? 'priority' : 'status';
+    this.lanes = ['project', 'person'].includes(o.lanes) ? o.lanes : 'none';
+    this.heat = 'due';
+    this.heatDay = null;
+    this.sub = null;
+    this.busy = false;
+    this.again = false;
+    this.dragging = false;
+  }
+
+  onload() {
+    this.plugin.timelines.add(this);
+    void this.render();
+  }
+
+  onunload() {
+    this.plugin.timelines.delete(this);
+  }
+
+  refresh() {
+    if (!this.dragging) void this.render();
+  }
+
+  async render() {
+    if (this.busy) {
+      this.again = true;
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.draw();
+    } catch (e) {
+      console.error('[Tasks Command Center] planner', e);
+    } finally {
+      this.busy = false;
+      if (this.again) {
+        this.again = false;
+        void this.render();
+      }
+    }
+  }
+
+  /* --- data --- */
+
+  async collect() {
+    const p = this.plugin;
+    const model = await p.dashboardModel();
+    const names = new Map();
+    for (const g of model.groups) for (const pr of g.projects) names.set(pr.tag, pr.name);
+    this.projectList = model.groups.flatMap((g) => g.projects);
+    const today = isoDay(new Date());
+    const out = [];
+    for (const x of p.tasksOf(p.tasksPlugin())) {
+      const type = x.status.type;
+      const open = type === 'TODO' || type === 'IN_PROGRESS';
+      if (!open && !this.done && this.view !== 'kanban' && !(this.view === 'heatmap' && this.heat === 'done')) continue;
+      const tag = (x.tags || []).find((g) => g.startsWith(C.prefix)) || '';
+      if (this.project && tag !== this.project) continue;
+      if (this.mine && !isMine(x.description)) continue;
+      const due = isoOfMoment(x.dueDate);
+      out.push({
+        task: x, tag, open, type, key: x.path + '|' + x.taskLocation.lineNumber,
+        project: names.get(tag) || '', nr: numberOf(x.description),
+        text: plainLinks(plainTitle(coreText(x.description)).replace(/^[A-Z]{1,4}\d+\s+/, '')),
+        owners: ownerTokens(x.description).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')),
+        prio: x.priority, due, sch: isoOfMoment(x.scheduledDate), created: isoOfMoment(x.createdDate),
+        closed: isoOfMoment(x.doneDate) || isoOfMoment(x.cancelledDate), overdue: open && !!due && due < today,
+      });
+    }
+    out.sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr)) || a.text.localeCompare(b.text));
+    return out;
+  }
+
+  /* --- frame --- */
+
+  async draw() {
+    const items = this.view === 'timeline' ? [] : await this.collect();
+    if (this.view === 'timeline') await this.collect();
+    const root = this.containerEl;
+    root.empty();
+    root.addClass('tcc-planner');
+    if (this.sub) {
+      this.removeChild(this.sub);
+      this.sub = null;
+    }
+    const tabs = root.createDiv({ cls: 'tcc-pl-tabs' });
+    for (const v of PL_VIEWS) {
+      const b = tabs.createEl('button', { cls: 'tcc-pl-tab' + (this.view === v ? ' is-active' : ''), text: t('pl.view.' + v) });
+      b.addEventListener('click', () => {
+        this.view = v;
+        this.refresh();
+      });
+    }
+    const bar = root.createDiv({ cls: 'tcc-tl-toolbar tcc-pl-filters' });
+    const sel = bar.createEl('select', { cls: 'dropdown' });
+    sel.createEl('option', { text: t('pl.allProjects'), value: '' });
+    for (const pr of this.projectList || []) sel.createEl('option', { text: pr.name, value: pr.tag });
+    sel.value = this.project;
+    sel.addEventListener('change', () => {
+      this.project = sel.value;
+      this.refresh();
+    });
+    this.toggle(bar, t('tl.mine'), this.mine, () => { this.mine = !this.mine; });
+    this.toggle(bar, t('tl.done'), this.done, () => { this.done = !this.done; });
+    const body = root.createDiv({ cls: 'tcc-pl-body' });
+    if (this.view === 'timeline') {
+      const holder = body.createDiv();
+      const src = ['zoom: month', 'group: project', 'embedded: true', 'mine: ' + this.mine, 'done: ' + this.done, this.project ? 'project: ' + this.project : ''].join('\n');
+      this.sub = this.addChild(new TimelineChild(this.plugin, src, holder, this.sourcePath));
+    } else if (this.view === 'calendar') this.calendar(body, items);
+    else if (this.view === 'agenda') this.agenda(body, items);
+    else if (this.view === 'kanban') await this.kanban(body, items);
+    else this.heatmap(body, items);
+  }
+
+  toggle(bar, text, active, run) {
+    const b = bar.createEl('button', { text, cls: active ? 'is-active' : '' });
+    b.addEventListener('click', () => {
+      run();
+      this.refresh();
+    });
+    return b;
+  }
+
+  button(bar, text, run, active) {
+    return this.toggle(bar, text, !!active, run);
+  }
+
+  /* --- shared pieces --- */
+
+  statusClass(it) {
+    if (it.overdue) return 'is-overdue';
+    return 'is-' + ({ TODO: 'todo', IN_PROGRESS: 'progress', DONE: 'done', CANCELLED: 'cancelled' }[it.type] || 'todo');
+  }
+
+  tip(it) {
+    const fmt = (iso) => (iso ? moment(iso).format(C.dateFmt) : '');
+    const lines = [(it.nr ? it.nr + ' ' : '') + it.text];
+    if (it.project) lines.push(it.project);
+    if (it.owners.length) lines.push(C.marker + ' ' + it.owners.join(', '));
+    const when = [];
+    if (it.sch) when.push(t('tl.scheduled') + ' ' + fmt(it.sch));
+    if (it.due) when.push(t('x.col.due') + ' ' + fmt(it.due));
+    if (it.closed) when.push(t('x.col.closed') + ' ' + fmt(it.closed));
+    if (when.length) lines.push(when.join(' · '));
+    return lines.join('\n');
+  }
+
+  clickable(el, it) {
+    el.addEventListener('click', (ev) => {
+      if (this.dragging) return;
+      if (Keymap.isModEvent(ev)) {
+        void this.plugin.openSource(it.task, ev);
+        return;
+      }
+      this.plugin.expect(it.task, 'modal');
+      void this.plugin.editInline(ev, it.task);
+    });
+  }
+
+  draggable(el, it, payload) {
+    if (Platform.isMobile || !it.open) return;
+    el.setAttr('draggable', 'true');
+    el.addEventListener('dragstart', (ev) => {
+      this.dragging = true;
+      this.dragItem = { it, payload };
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = 'move';
+        ev.dataTransfer.setData('text/plain', it.key);
+      }
+      el.addClass('is-dragging');
+    });
+    el.addEventListener('dragend', () => {
+      el.removeClass('is-dragging');
+      window.setTimeout(() => {
+        this.dragging = false;
+      }, 50);
+    });
+  }
+
+  dropTarget(el, onDrop) {
+    if (Platform.isMobile) return;
+    el.addEventListener('dragover', (ev) => {
+      ev.preventDefault();
+      el.addClass('is-drop');
+    });
+    el.addEventListener('dragleave', () => el.removeClass('is-drop'));
+    el.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      el.removeClass('is-drop');
+      const d = this.dragItem;
+      this.dragItem = null;
+      this.dragging = false;
+      if (d) void Promise.resolve(onDrop(d.it, d.payload)).then(() => this.refresh());
+    });
+  }
+
+  chip(parent, it, kind) {
+    const el = parent.createDiv({ cls: 'tcc-pl-chip ' + this.statusClass(it) + (kind === 'sch' ? ' is-scheduled' : '') + (it.prio === '0' || it.prio === '1' ? ' is-high' : '') });
+    if (it.nr) el.createSpan({ cls: 'tcc-pl-nr', text: it.nr });
+    el.createSpan({ text: it.text });
+    setTooltip(el, this.tip(it));
+    this.clickable(el, it);
+    this.draggable(el, it, kind);
+    return el;
+  }
+
+  entry(parent, it, dateText) {
+    const row = parent.createDiv({ cls: 'tcc-pl-entry' });
+    row.createSpan({ cls: 'tcc-pl-dot ' + this.statusClass(it) });
+    const main = row.createDiv({ cls: 'tcc-pl-main' });
+    const title = main.createDiv({ cls: 'tcc-pl-title' });
+    if (it.nr) title.createSpan({ cls: 'tcc-pl-nr', text: it.nr });
+    title.createSpan({ text: it.text });
+    const meta = main.createDiv({ cls: 'tcc-pl-meta' });
+    if (it.project) meta.createSpan({ cls: 'tcc-pl-project', text: it.project });
+    if (it.owners.length) meta.createSpan({ text: C.marker + ' ' + it.owners.join(', ') });
+    if (it.prio === '0' || it.prio === '1') meta.createSpan({ cls: 'tcc-pl-high', text: '⏫' });
+    if (dateText) row.createSpan({ cls: 'tcc-pl-when' + (it.overdue ? ' is-overdue' : ''), text: dateText });
+    setTooltip(row, this.tip(it));
+    this.clickable(row, it);
+    return row;
+  }
+
+  /* --- calendar (month) --- */
+
+  calendar(body, items) {
+    const base = moment().startOf('month').add(this.month, 'month');
+    const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
+    this.button(bar, '‹', () => { this.month--; });
+    this.button(bar, t('tl.today'), () => { this.month = 0; });
+    this.button(bar, '›', () => { this.month++; });
+    bar.createSpan({ cls: 'tcc-pl-heading', text: base.format('MMMM YYYY') });
+    const byDay = new Map();
+    const add = (iso, it, kind) => {
+      if (!iso) return;
+      if (!byDay.has(iso)) byDay.set(iso, []);
+      byDay.get(iso).push({ it, kind });
+    };
+    for (const it of items) {
+      if (it.open) {
+        add(it.due, it, 'due');
+        if (it.sch && it.sch !== it.due) add(it.sch, it, 'sch');
+      } else if (this.done) add(it.closed, it, 'done');
+    }
+    const grid = body.createDiv({ cls: 'tcc-pl-month' });
+    for (let i = 0; i < 7; i++) grid.createDiv({ cls: 'tcc-pl-wd', text: moment().isoWeekday(i + 1).format('dd') });
+    const start = base.clone().startOf('isoWeek');
+    const end = base.clone().endOf('month').endOf('isoWeek');
+    const today = isoDay(new Date());
+    for (const d = start.clone(); d.isSameOrBefore(end, 'day'); d.add(1, 'day')) {
+      const iso = d.format('YYYY-MM-DD');
+      const cell = grid.createDiv({
+        cls: 'tcc-pl-day' + (d.month() !== base.month() ? ' is-other' : '') + (d.isoWeekday() > 5 ? ' is-weekend' : '') + (iso === today ? ' is-today' : ''),
+      });
+      cell.createDiv({ cls: 'tcc-pl-daynum', text: String(d.date()) });
+      const list = (byDay.get(iso) || []).sort((a, b) => Number(b.it.overdue) - Number(a.it.overdue));
+      const shown = list.slice(0, 4);
+      for (const { it, kind } of shown) this.chip(cell, it, kind);
+      if (list.length > shown.length) {
+        const more = cell.createDiv({ cls: 'tcc-pl-more', text: t('pl.more', { n: list.length - shown.length }) });
+        setTooltip(more, list.slice(4).map(({ it }) => (it.nr ? it.nr + ' ' : '') + it.text).join('\n'));
+      }
+      this.dropTarget(cell, (it, kind) => this.plugin.setTaskDate(it.task, kind === 'sch' ? 'scheduledDate' : 'dueDate', iso));
+    }
+    body.createDiv({ cls: 'tcc-tl-foot', text: Platform.isMobile ? t('pl.calHintMobile') : t('pl.calHint') });
+  }
+
+  /* --- agenda --- */
+
+  agenda(body, items) {
+    const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
+    for (const n of [7, 14, 30]) this.button(bar, t('pl.days', { n }), () => { this.days = n; }, this.days === n);
+    const today = isoDay(new Date());
+    const fmt = (iso) => moment(iso).format(C.dateFmt);
+    const open = items.filter((it) => it.open);
+    const overdue = open.filter((it) => it.overdue).sort((a, b) => a.due.localeCompare(b.due));
+    const section = (title, list, dateOf, cls) => {
+      if (!list.length) return;
+      const sec = body.createDiv({ cls: 'tcc-pl-section' + (cls ? ' ' + cls : '') });
+      const h = sec.createDiv({ cls: 'tcc-pl-section-head' });
+      h.createSpan({ text: title });
+      h.createSpan({ cls: 'tcc-tl-count', text: String(list.length) });
+      for (const it of list) this.entry(sec, it, dateOf ? dateOf(it) : '');
+    };
+    section(t('x.kpi.overdue'), overdue, (it) => t('pl.since', { date: fmt(it.due) }), 'is-overdue');
+    for (let k = 0; k < this.days; k++) {
+      const iso = addDays(today, k);
+      const list = open.filter((it) => it.due === iso || (it.sch === iso && it.due !== iso));
+      const label = k === 0 ? t('tl.today') : k === 1 ? t('pl.tomorrow') : moment(iso).format('dddd, ' + C.dateFmt);
+      section(label + (k < 2 ? ' · ' + moment(iso).format('dd, ' + C.dateFmt) : ''), list, (it) => (it.sch === iso && it.due !== iso ? t('tl.scheduled') : ''));
+      if (this.done) section(label + ' · ' + t('x.col.closed'), items.filter((it) => !it.open && it.closed === iso), null, 'is-done');
+    }
+    const later = open.filter((it) => it.due && it.due > addDays(today, this.days - 1)).length;
+    const none = open.filter((it) => !it.due && !it.sch).length;
+    body.createDiv({ cls: 'tcc-tl-foot', text: t('pl.agendaFoot', { later, none }) });
+  }
+
+  /* --- kanban --- */
+
+  async kanban(body, items) {
+    const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
+    this.button(bar, t('pl.byStatus'), () => { this.columns = 'status'; }, this.columns === 'status');
+    this.button(bar, t('pl.byPrio'), () => { this.columns = 'priority'; }, this.columns === 'priority');
+    bar.createSpan({ cls: 'tcc-tl-gap' });
+    this.button(bar, t('pl.lanesNone'), () => { this.lanes = 'none'; }, this.lanes === 'none');
+    this.button(bar, t('tl.byProject'), () => { this.lanes = 'project'; }, this.lanes === 'project');
+    this.button(bar, t('tl.byPerson'), () => { this.lanes = 'person'; }, this.lanes === 'person');
+    const statuses = await this.plugin.excel.statusNames();
+    const recent = addDays(isoDay(new Date()), -14);
+    let cols;
+    if (this.columns === 'status') {
+      cols = [
+        { key: 'TODO', name: statuses.todo, test: (it) => it.type === 'TODO' },
+        { key: 'IN_PROGRESS', name: statuses.progress, test: (it) => it.type === 'IN_PROGRESS' },
+        { key: 'DONE', name: statuses.done + ' (' + t('pl.days', { n: 14 }) + ')', test: (it) => it.type === 'DONE' && (this.done || it.closed >= recent) },
+      ];
+    } else {
+      const pn = (c) => t('prio.' + PRIO[c][0]);
+      cols = [
+        { key: '1', name: pn('1'), test: (it) => it.open && (it.prio === '0' || it.prio === '1') },
+        { key: '2', name: pn('2'), test: (it) => it.open && it.prio === '2' },
+        { key: '3', name: pn('3'), test: (it) => it.open && it.prio === '3' },
+        { key: '4', name: pn('4'), test: (it) => it.open && (it.prio === '4' || it.prio === '5') },
+      ];
+    }
+    const laneOf = (it) => (this.lanes === 'project' ? [it.project || t('dash.noProject')]
+      : this.lanes === 'person' ? (it.owners.length ? it.owners.map((o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o)) : [C.me || '–']) : ['']);
+    const lanes = new Map();
+    for (const it of items) {
+      if (!cols.some((c) => c.test(it))) continue;
+      for (const l of laneOf(it)) {
+        if (!lanes.has(l)) lanes.set(l, []);
+        lanes.get(l).push(it);
+      }
+    }
+    const order = new Map((this.projectList || []).map((p, i) => [p.name, i]));
+    const laneNames = Array.from(lanes.keys()).sort((a, b) => (order.get(a) ?? 999) - (order.get(b) ?? 999) || a.localeCompare(b, C.lang));
+    const board = body.createDiv({ cls: 'tcc-pl-board' });
+    board.setCssProps({ '--tcc-cols': String(cols.length) });
+    for (const c of cols) {
+      const head = board.createDiv({ cls: 'tcc-pl-colhead' });
+      head.createSpan({ text: c.name });
+      head.createSpan({ cls: 'tcc-tl-count', text: String(items.filter(c.test).length) });
+    }
+    for (const lane of laneNames) {
+      if (this.lanes !== 'none') board.createDiv({ cls: 'tcc-pl-lane', text: lane });
+      const list = lanes.get(lane);
+      for (const c of cols) {
+        const col = board.createDiv({ cls: 'tcc-pl-col' });
+        const cards = list.filter(c.test);
+        for (const it of cards.slice(0, 80)) this.card(col, it);
+        if (cards.length > 80) col.createDiv({ cls: 'tcc-pl-more', text: t('pl.more', { n: cards.length - 80 }) });
+        this.dropTarget(col, (it) => (this.columns === 'status' ? this.plugin.setTaskStatus(it.task, c.key) : this.plugin.setTaskPriority(it.task, c.key)));
+      }
+    }
+    if (!laneNames.length) body.createDiv({ cls: 'tcc-tl-empty', text: t('tl.empty') });
+    body.createDiv({ cls: 'tcc-tl-foot', text: Platform.isMobile ? t('pl.calHintMobile') : t('pl.kanbanHint') });
+  }
+
+  card(col, it) {
+    const el = col.createDiv({ cls: 'tcc-pl-card ' + this.statusClass(it) });
+    const title = el.createDiv({ cls: 'tcc-pl-title' });
+    if (it.nr) title.createSpan({ cls: 'tcc-pl-nr', text: it.nr });
+    title.createSpan({ text: it.text });
+    const meta = el.createDiv({ cls: 'tcc-pl-meta' });
+    if (it.project && this.lanes !== 'project') meta.createSpan({ cls: 'tcc-pl-project', text: it.project });
+    if (it.owners.length && this.lanes !== 'person') meta.createSpan({ text: C.marker + ' ' + it.owners.join(', ') });
+    if (it.due) meta.createSpan({ cls: it.overdue ? 'is-overdue' : '', text: '📅 ' + moment(it.due).format(C.shortFmt) });
+    if (it.prio === '0' || it.prio === '1') meta.createSpan({ text: '⏫' });
+    setTooltip(el, this.tip(it));
+    this.clickable(el, it);
+    this.draggable(el, it, null);
+  }
+
+  /* --- heatmap --- */
+
+  heatmap(body, items) {
+    const bar = body.createDiv({ cls: 'tcc-tl-toolbar' });
+    for (const m of ['due', 'done', 'created']) this.button(bar, t('pl.heat.' + m), () => { this.heat = m; this.heatDay = null; }, this.heat === m);
+    const today = isoDay(new Date());
+    const counts = new Map();
+    const byDay = new Map();
+    for (const it of items) {
+      const iso = this.heat === 'due' ? (it.open ? it.due : '') : this.heat === 'done' ? (it.type === 'DONE' ? it.closed : '') : it.created;
+      if (!iso) continue;
+      counts.set(iso, (counts.get(iso) || 0) + 1);
+      if (!byDay.has(iso)) byDay.set(iso, []);
+      byDay.get(iso).push(it);
+    }
+    const max = Math.max(1, ...counts.values());
+    const level = (n) => (n ? Math.min(4, Math.ceil((n / max) * 4)) : 0);
+    const first = moment(today).subtract(this.heat === 'due' ? 13 : 25, 'weeks').startOf('isoWeek');
+    const weeks = 27;
+    const wrap = body.createDiv({ cls: 'tcc-pl-heat' });
+    const months = wrap.createDiv({ cls: 'tcc-pl-heat-months' });
+    months.setCssProps({ '--tcc-weeks': String(weeks) });
+    let last = -1;
+    for (let w = 0; w < weeks; w++) {
+      const d = first.clone().add(w, 'weeks');
+      months.createSpan({ text: d.month() !== last ? d.format('MMM') : '' });
+      last = d.month();
+    }
+    const grid = wrap.createDiv({ cls: 'tcc-pl-heat-grid' });
+    grid.setCssProps({ '--tcc-weeks': String(weeks) });
+    for (let r = 0; r < 7; r++) {
+      grid.createSpan({ cls: 'tcc-pl-heat-wd', text: r % 2 === 0 ? moment().isoWeekday(r + 1).format('dd') : '' });
+      for (let w = 0; w < weeks; w++) {
+        const d = first.clone().add(w, 'weeks').add(r, 'days');
+        const iso = d.format('YYYY-MM-DD');
+        const n = counts.get(iso) || 0;
+        const cell = grid.createSpan({ cls: 'tcc-pl-heat-cell is-l' + level(n) + (iso === today ? ' is-today' : '') + (iso === this.heatDay ? ' is-selected' : '') });
+        setTooltip(cell, d.format('dd, ' + C.dateFmt) + ': ' + t('pl.heatCount', { n }));
+        cell.addEventListener('click', () => {
+          this.heatDay = iso;
+          this.refresh();
+        });
+      }
+    }
+    const legend = body.createDiv({ cls: 'tcc-pl-heat-legend' });
+    legend.createSpan({ text: t('pl.less') });
+    for (let l = 0; l <= 4; l++) legend.createSpan({ cls: 'tcc-pl-heat-cell is-l' + l });
+    legend.createSpan({ text: t('pl.more2') });
+    if (this.heatDay) {
+      const list = byDay.get(this.heatDay) || [];
+      const sec = body.createDiv({ cls: 'tcc-pl-section' });
+      const h = sec.createDiv({ cls: 'tcc-pl-section-head' });
+      h.createSpan({ text: moment(this.heatDay).format('dddd, ' + C.dateFmt) });
+      h.createSpan({ cls: 'tcc-tl-count', text: String(list.length) });
+      for (const it of list) this.entry(sec, it, '');
+    }
+  }
+}
+
+/* ---------- Outlook calendar entries for tasks ---------- */
+
+const CAL_SCOPE = 'Calendars.ReadWrite offline_access';
+const WIN_ZONES = {
+  'Europe/Berlin': 'W. Europe Standard Time', 'Europe/Vienna': 'W. Europe Standard Time', 'Europe/Zurich': 'W. Europe Standard Time',
+  'Europe/Amsterdam': 'W. Europe Standard Time', 'Europe/Rome': 'W. Europe Standard Time', 'Europe/Paris': 'Romance Standard Time',
+  'Europe/Brussels': 'Romance Standard Time', 'Europe/Madrid': 'Romance Standard Time', 'Europe/London': 'GMT Standard Time',
+  'Europe/Budapest': 'Central Europe Standard Time', 'Europe/Prague': 'Central Europe Standard Time', 'Europe/Warsaw': 'Central European Standard Time',
+  'America/New_York': 'Eastern Standard Time', 'America/Chicago': 'Central Standard Time', 'America/Los_Angeles': 'Pacific Standard Time',
+};
+
+class EventModal extends Modal {
+  constructor(app, data, done) {
+    super(app);
+    this.data = data;
+    this.done = done;
+    this.result = null;
+  }
+  onOpen() {
+    const { contentEl, data } = this;
+    this.modalEl.addClass('tcc-event-modal');
+    this.titleEl.setText(t('cal.title'));
+    const field = (label, el) => {
+      const row = contentEl.createDiv({ cls: 'tcc-event-row' });
+      row.createEl('label', { text: label });
+      row.append(el);
+      return el;
+    };
+    const subject = field(t('cal.subject'), createEl('input', { attr: { type: 'text' } }));
+    subject.value = data.subject;
+    const date = field(t('cal.date'), createEl('input', { attr: { type: 'date' } }));
+    date.value = data.date;
+    const allDay = field(t('cal.allDay'), createEl('input', { attr: { type: 'checkbox' } }));
+    const time = field(t('cal.time'), createEl('input', { attr: { type: 'time' } }));
+    time.value = '09:00';
+    const dur = field(t('cal.duration'), createEl('select', { cls: 'dropdown' }));
+    for (const m of [15, 30, 45, 60, 90, 120, 180, 240]) dur.createEl('option', { text: t('cal.minutes', { n: m }), value: String(m) });
+    dur.value = '30';
+    const rem = field(t('cal.reminder'), createEl('select', { cls: 'dropdown' }));
+    rem.createEl('option', { text: t('cal.noReminder'), value: '' });
+    for (const m of [0, 5, 15, 30, 60, 120, 1440]) rem.createEl('option', { text: m === 1440 ? t('cal.oneDay') : t('cal.minutesBefore', { n: m }), value: String(m) });
+    rem.value = '15';
+    const teams = field(t('cal.teams'), createEl('input', { attr: { type: 'checkbox' } }));
+    allDay.addEventListener('change', () => {
+      time.disabled = allDay.checked;
+      dur.disabled = allDay.checked;
+    });
+    const people = contentEl.createDiv({ cls: 'tcc-event-row tcc-event-people' });
+    people.createEl('label', { text: t('cal.attendees') });
+    const plist = people.createDiv();
+    const checks = [];
+    for (const p of data.people) {
+      const l = plist.createEl('label', { cls: 'tcc-event-person' });
+      const cb = l.createEl('input', { attr: { type: 'checkbox' } });
+      cb.checked = !!p.email && p.checked;
+      cb.disabled = !p.email;
+      l.appendText(' ' + p.name + (p.email ? ' <' + p.email + '>' : ' – ' + t('cal.noEmail')));
+      checks.push([cb, p]);
+    }
+    const extra = plist.createEl('input', { attr: { type: 'text', placeholder: t('cal.moreEmails') } });
+    const body = field(t('cal.text'), createEl('textarea', { attr: { rows: '7' } }));
+    body.value = data.body;
+    const warn = contentEl.createDiv({ cls: 'tcc-event-warn' });
+    const bar = contentEl.createDiv({ cls: 'modal-button-container' });
+    const ok = bar.createEl('button', { cls: 'mod-cta' });
+    const attendees = () => checks.filter(([cb]) => cb.checked).map(([, p]) => ({ name: p.name, email: p.email }))
+      .concat(splitList(extra.value).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).map((e) => ({ name: e, email: e })));
+    const update = () => {
+      const n = attendees().length;
+      ok.setText(n ? t('cal.createInvite', { n }) : t('cal.create'));
+      warn.setText(n ? t('cal.inviteWarn') : '');
+    };
+    for (const [cb] of checks) cb.addEventListener('change', update);
+    extra.addEventListener('input', update);
+    update();
+    ok.addEventListener('click', () => {
+      if (!date.value) return;
+      this.result = {
+        subject: subject.value.trim() || data.subject, date: date.value, allDay: allDay.checked, time: time.value || '09:00',
+        duration: Number(dur.value) || 30, reminder: rem.value === '' ? null : Number(rem.value), teams: teams.checked,
+        attendees: attendees(), body: body.value,
+      };
+      this.close();
+    });
+    bar.createEl('button', { text: t('modal.cancel') }).addEventListener('click', () => this.close());
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.done(this.result);
+  }
+}
+
+// Opens the dialog for a task and creates the event in Outlook; writes a history line under the task.
+const createOutlookEvent = async (plugin, task) => {
+  if (!plugin.todo.signedIn()) {
+    new Notice(t('cal.signIn'));
+    return;
+  }
+  const desc = task.description || '';
+  const nr = numberOf(desc);
+  const text = plainLinks(plainTitle(coreText(desc)).replace(/^[A-Z]{1,4}\d+\s+/, ''));
+  const md = plugin.app.metadataCache;
+  const people = [];
+  for (const name of ownersOf(desc)) {
+    if (C.me && name === C.me) continue;
+    const file = md.getFirstLinkpathDest(name, task.path);
+    const fm = file ? (md.getFileCache(file) || {}).frontmatter || {} : {};
+    const email = asList(fm.email).map(String).find((e) => e.includes('@')) || '';
+    people.push({ name, email, checked: true });
+  }
+  const history = await plugin.todo.history(task);
+  const project = ((await plugin.projectEntries()).find((p) => (task.tags || []).includes(p.tag)) || {}).name || '';
+  const want = await plugin.todo.desired(task, history, project);
+  const due = isoOfMoment(task.dueDate) || isoOfMoment(task.scheduledDate) || isoDay(new Date());
+  const r = await new Promise((resolve) => new EventModal(plugin.app, {
+    subject: ((nr ? nr + ' ' : '') + text).slice(0, 250), date: due, people, body: want.body,
+  }, resolve).open());
+  if (!r) return;
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  let start;
+  let end;
+  if (r.allDay) {
+    const winZone = WIN_ZONES[zone] || 'UTC';
+    start = { dateTime: r.date + 'T00:00:00', timeZone: winZone };
+    end = { dateTime: addDays(r.date, 1) + 'T00:00:00', timeZone: winZone };
+  } else {
+    const s = new Date(r.date + 'T' + r.time + ':00');
+    const e = new Date(s.getTime() + r.duration * 60000);
+    start = { dateTime: s.toISOString().replace(/\.\d+Z$/, ''), timeZone: 'UTC' };
+    end = { dateTime: e.toISOString().replace(/\.\d+Z$/, ''), timeZone: 'UTC' };
+  }
+  const event = {
+    subject: r.subject, body: { contentType: 'text', content: r.body }, start, end, isAllDay: r.allDay,
+    isReminderOn: r.reminder !== null, attendees: r.attendees.map((a) => ({ emailAddress: { address: a.email, name: a.name }, type: 'required' })),
+  };
+  if (r.reminder !== null) event.reminderMinutesBeforeStart = r.reminder;
+  if (r.teams) {
+    event.isOnlineMeeting = true;
+    event.onlineMeetingProvider = 'teamsForBusiness';
+  }
+  try {
+    await plugin.todo.graph('POST', '/me/events', event, CAL_SCOPE);
+  } catch (e) {
+    new Notice(t('cal.failed', { message: String((e && e.message) || e) }), 12000);
+    return;
+  }
+  const when = moment(r.date).format(C.dateFmt) + (r.allDay ? '' : ' ' + r.time + ' (' + t('cal.minutes', { n: r.duration }) + ')');
+  const who = r.attendees.map((a) => a.name).join(', ');
+  const line = t('cal.history', { when }) + (who ? ', ' + t('cal.invited', { who }) : '');
+  await plugin.addNoteToFile(task, line, plugin.settings.calendarSourceLabel || '📆 Outlook');
+  new Notice(t('cal.done', { when }));
+};
+
 /* ---------- Plugin ---------- */
 
 class TasksCommandCenter extends obsidian.Plugin {
@@ -4358,6 +5110,16 @@ class TasksCommandCenter extends obsidian.Plugin {
           .setTitle(t('menu.addComment'))
           .setIcon('message-square')
           .onClick(() => void this.commentInEditor(editor, lines[0])));
+        if (this.todo.signedIn()) {
+          menu.addItem((item) => item
+            .setTitle(t('menu.outlook'))
+            .setIcon('calendar-plus')
+            .onClick(() => {
+              const path = info && info.file ? info.file.path : (this.app.workspace.getActiveFile() || {}).path;
+              const task = this.taskAt(path, lines[0]);
+              if (task) void createOutlookEvent(this, task);
+            }));
+        }
         if (C.link) {
           menu.addItem((item) => item
             .setTitle(t('menu.setLink'))
@@ -4403,6 +5165,28 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.registerEvent(this.app.workspace.on('obsidian-tasks-plugin:cache-update', () => {
       if (this.timelines.size) refreshTimelines();
     }));
+    this.registerMarkdownCodeBlockProcessor(PL_BLOCK, (source, el, ctx) => {
+      ctx.addChild(new PlannerChild(this, source, el, ctx.sourcePath));
+    });
+    this.addCommand({
+      id: 'insert-planner',
+      name: t('cmd.insertPlanner'),
+      editorCallback: (editor) => {
+        editor.replaceSelection('```' + PL_BLOCK + '\nview: calendar\nmine: true\n```\n');
+      },
+    });
+    this.addCommand({
+      id: 'outlook-event',
+      name: t('cmd.outlook'),
+      editorCheckCallback: (checking, editor, ctx) => {
+        const line = editor.getCursor().line;
+        if (checking) return this.todo.signedIn() && TASK_LINE.test(editor.getLine(line));
+        const path = ctx && ctx.file ? ctx.file.path : (this.app.workspace.getActiveFile() || {}).path;
+        const task = this.taskAt(path, line);
+        if (task) void createOutlookEvent(this, task);
+        return true;
+      },
+    });
     this.addCommand({
       id: 'insert-timeline',
       name: t('cmd.insertTimeline'),
@@ -5129,6 +5913,29 @@ class TasksCommandCenter extends obsidian.Plugin {
       return ls.join(eol);
     });
     return ok;
+  }
+
+  // Sets one date field of a task (dueDate, scheduledDate) to the given day.
+  async setTaskDate(task, field, iso) {
+    return this.change(null, task, (cur) => this.withChanges(cur, { [field]: moment(iso, 'YYYY-MM-DD') }).toFileLineString());
+  }
+
+  // Sets the status type (TODO, IN_PROGRESS, DONE, CANCELLED) with done or cancelled date, like a click on the checkbox.
+  async setTaskStatus(task, type) {
+    const statuses = await this.excel.statusNames();
+    const sym = (statuses.list.find((s) => s.type === type) || {}).symbol;
+    const status = (this.tasksOf(this.tasksPlugin()).find((x) => x.status.symbol === sym) || {}).status;
+    if (!status || task.status.type === type) return null;
+    this.actionAt = Date.now();
+    const today = moment().startOf('day');
+    return this.change(null, task, (cur) => this.withChanges(cur, {
+      status, doneDate: type === 'DONE' ? today : null, cancelledDate: type === 'CANCELLED' ? today : null,
+    }).toFileLineString());
+  }
+
+  async setTaskPriority(task, code) {
+    if (task.priority === code) return null;
+    return this.change(null, task, (cur) => this.withChanges(cur, { priority: code }).toFileLineString());
   }
 
   // Moves the dates of a task by delta days: 'end' changes the due date (or the scheduled date), 'all' moves start, scheduled and due.
