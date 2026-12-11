@@ -19,7 +19,7 @@ const obsidian = require('obsidian');
 
 const {
   Component, ItemView, Keymap, MarkdownRenderChild, MarkdownRenderer, Menu, Modal, Notice, Platform,
-  PluginSettingTab, SuggestModal, debounce, getLanguage, moment, requestUrl, setIcon, setTooltip,
+  PluginSettingTab, SuggestModal, addIcon, debounce, getLanguage, moment, requestUrl, setIcon, setTooltip,
 } = obsidian;
 
 const TASKS_ID = 'obsidian-tasks-plugin';
@@ -289,16 +289,16 @@ const I18N = {
     'set.counts.name': 'Task count as badge',
     'set.counts.desc': 'Shows the number of tasks of a query as a small badge.',
     'set.intro.name': "Tasks Command Center",
-    'set.intro.desc': "Turns Tasks into a command center for your projects and meetings: dashboard, owners, history, comments, Microsoft To Do and Excel.",
+    'set.intro.desc': "Turns Tasks into a command center for your projects, meetings and team: one view with list, calendar and timeline, owners and contributors, history, and the tools of your team from To Do to Excel.",
     'set.intro.thanks': "Built on the wonderful Tasks plugin by Clare Macrae, Ilyas Landikov and Martin Schenck. Without their work this would not exist. Thank you!",
     'set.intro.f.view': "One view",
     'set.intro.f.view.desc': "List, calendar (day, week, month, agenda), timeline, kanban, matrix, projects, people, heatmap and hours",
     'set.intro.f.filters': "Filters",
-    'set.intro.f.filters.desc': "Project, people, number, priority and date",
-    'set.intro.f.owners': "Owners",
-    'set.intro.f.owners.desc': "Add and remove people with one click",
+    'set.intro.f.filters.desc': "Project, people, number, priority, date and text, saved as views",
+    'set.intro.f.owners': "Owner and contributors",
+    'set.intro.f.owners.desc': "One owner, several contributors, with one click",
     'set.intro.f.history': "History",
-    'set.intro.f.history.desc': "Every change and comment under the task",
+    'set.intro.f.history.desc': "Every change and comment under the task, with who made it",
     'set.intro.f.time': "Pomodoro and time",
     'set.intro.f.time.desc': "A timer per task, with statistics",
     'set.intro.f.quick': "Quick menu and capture",
@@ -641,6 +641,48 @@ const I18N = {
     'todo.mass.title': "Complete in To Do?",
     'todo.mass.text': "{n} tasks no longer belong to you or are missing in the vault, for example after a changed setting: {names}. Complete them in Microsoft To Do? Cancel leaves them open in To Do and stops syncing them; once they belong to you again they are linked again.",
     'todo.mass.ok': "Complete",
+    'set.h.areas': "Settings",
+    'set.h.integrations': "Integrations",
+    'set.p.people': "People and projects",
+    'set.p.people.desc': "Owner marker, your name, contributors, people folder, project notes and tags.",
+    'set.p.view': "View and cards",
+    'set.p.view.desc': "Blocks of the dashboard, order, sorting, layout of the cards, icons or words.",
+    'set.p.history.desc': "History lines, names, a result when a task is done, date formats.",
+    'set.p.plan.desc': "Calendar hours, capacity, matrix, review, templates, mails, reminders, briefing.",
+    'set.p.time': "Time, capture and exports",
+    'set.p.time.desc': "Pomodoro, stopwatch, quick capture, folders for exports and reports.",
+    'set.p.todo': "Microsoft To Do and Outlook",
+    'set.p.todo.desc': "Your tasks in both directions, reminders, Outlook events and mail drafts.",
+    'set.p.excel.desc': "One file per project for team and customer; their changes come back.",
+    'set.p.lists.desc': "A shared list per project in SharePoint or Teams.",
+    'set.p.google.desc': "Events with Google Meet from any task.",
+    'set.p.on': "connected",
+    'set.p.off': "not set up",
+    'set.p.projects': "{n} projects",
+    'hl.matrix': "Eisenhower matrix",
+    'hl.matrix.desc': "Important and urgent at a glance. Drag a task to change its priority or due date.",
+    'set.intro.f.report': "Status report",
+    'set.intro.f.report.desc': "Per project and week: copy, note or Outlook draft",
+    'set.intro.f.bulk': "Bulk changes",
+    'set.intro.f.bulk.desc': "Status, date, priority, people or project for many tasks at once",
+    'set.intro.integrations': "Integrations",
+    'set.intro.integrationsText': "Your tasks stay in Obsidian, and the tools of your team come to them:",
+    'set.intro.i.todo': "Microsoft To Do",
+    'set.intro.i.todo.desc': "Your tasks in both directions, with reminders on your phone",
+    'set.intro.i.outlook': "Outlook calendar",
+    'set.intro.i.outlook.desc': "Events next to your tasks, time blocks by drag and drop, Teams meetings",
+    'set.intro.i.mail': "Outlook mail",
+    'set.intro.i.mail.desc': "Flagged mails become tasks; reports and follow-ups as drafts",
+    'set.intro.i.excel': "Excel",
+    'set.intro.i.excel.desc': "One file per project for team and customer; changes come back with the name",
+    'set.intro.i.lists': "Microsoft Lists",
+    'set.intro.i.lists.desc': "A shared list per project in SharePoint or Teams, both directions",
+    'set.intro.i.google': "Google Calendar and Meet",
+    'set.intro.i.google.desc': "Events with a Meet link from any task",
+    'set.intro.i.links': "Jira, Azure DevOps, GitHub",
+    'set.intro.i.links.desc': "The link to the ticket right in the task, with its number",
+    'set.intro.i.tasks': "Tasks",
+    'set.intro.i.tasks.desc': "Built on Tasks: its queries, its dialog, its statuses",
     'notice.settingsRestored': "Tasks Command Center: the settings file was empty or broken. Your settings were restored from the copy of the last save.",
     'pl.f.text': "Search text …",
     'pl.f.textTip': "Tasks whose text contains this: number, words or names, in every tab. Enter applies at once, Esc clears.",
@@ -870,8 +912,8 @@ const I18N = {
     'set.labels.deadline': "Deadline text",
     'set.labels.source': "Source",
     'set.labels.history': "History",
-    'set.intro.paypal': "Buy me a coffee with PayPal",
-    'set.intro.paypalText': "Tasks Command Center is free and will stay free. If it saves you time or simply makes your day a little easier, a small thank-you makes mine. Thank you for using it! ❤️",
+    'set.intro.paypal': "Buy me a coffee",
+    'set.intro.paypalText': "Tasks Command Center is free and will stay free. If it saves you time or simply makes your day a little easier, a small thank-you makes mine.\nThank you for using it! ❤️",
     'set.intro.paypalQr': "Show the QR code",
     'pl.view.today': "Today",
     'pl.view.matrix': "Matrix",
@@ -1101,7 +1143,7 @@ const I18N = {
     'heat.dragHint': "Drag a task onto another day of the map to move its due date.",
     'set.dayCapacity.name': "Capacity per day",
     'set.dayCapacity.desc': "Heatmap: from this many tasks due on a day, the day turns red (overloaded).",
-    'set.intro.feedback': "Something not working, or an idea?",
+    'set.intro.feedback': "Ideas and problems",
     'set.intro.feedbackText': "Tell me on GitHub. Every bug report, wish and idea helps to make Tasks Command Center better, the small ones too. I read every one of them.",
     'set.intro.bug': "Report a problem",
     'set.intro.idea': "Suggest an idea",
@@ -1324,16 +1366,16 @@ const I18N = {
     'set.counts.name': 'Anzahl als Plakette',
     'set.counts.desc': 'Zeigt die Anzahl der Aufgaben einer Abfrage als kleine Plakette.',
     'set.intro.name': "Tasks Command Center",
-    'set.intro.desc': "Macht aus Tasks eine Kommandozentrale für Projekte und Besprechungen: Dashboard, Verantwortliche, Verlauf, Kommentare, Microsoft To Do und Excel.",
+    'set.intro.desc': "Macht aus Tasks eine Kommandozentrale für Projekte, Besprechungen und Team: eine Ansicht mit Liste, Kalender und Zeitachse, Verantwortliche und Zuarbeit, Verlauf und die Werkzeuge deines Teams von To Do bis Excel.",
     'set.intro.thanks': "Gebaut auf dem großartigen Plugin Tasks von Clare Macrae, Ilyas Landikov und Martin Schenck. Ohne ihre Arbeit gäbe es das hier nicht. Danke!",
     'set.intro.f.view': "Eine Ansicht",
     'set.intro.f.view.desc': "Liste, Kalender (Tag, Woche, Monat, Agenda), Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap und Stunden",
     'set.intro.f.filters': "Filter",
-    'set.intro.f.filters.desc': "Projekt, Personen, Nummer, Priorität und Datum",
-    'set.intro.f.owners': "Verantwortliche",
-    'set.intro.f.owners.desc': "Personen mit einem Klick zuweisen und entfernen",
+    'set.intro.f.filters.desc': "Projekt, Personen, Nummer, Priorität, Datum und Text, als Ansichten gespeichert",
+    'set.intro.f.owners': "Verantwortlich und Zuarbeit",
+    'set.intro.f.owners.desc': "Ein Verantwortlicher, mehrere Zuarbeiter, mit einem Klick",
     'set.intro.f.history': "Verlauf",
-    'set.intro.f.history.desc': "Jede Änderung und jeder Kommentar unter der Aufgabe",
+    'set.intro.f.history.desc': "Jede Änderung und jeder Kommentar unter der Aufgabe, mit Namen",
     'set.intro.f.time': "Pomodoro und Zeit",
     'set.intro.f.time.desc': "Ein Timer je Aufgabe, mit Statistik",
     'set.intro.f.quick': "Schnellmenü und Schnellerfassung",
@@ -1676,6 +1718,48 @@ const I18N = {
     'todo.mass.title': "In To Do abschließen?",
     'todo.mass.text': "{n} Aufgaben gehören nicht mehr zu dir oder fehlen im Vault, etwa nach einer geänderten Einstellung: {names}. In Microsoft To Do abschließen? „Abbrechen“ lässt sie in To Do offen und gleicht sie nicht mehr ab; gehören sie wieder zu dir, werden sie wieder verknüpft.",
     'todo.mass.ok': "Abschließen",
+    'set.h.areas': "Einstellungen",
+    'set.h.integrations': "Integrationen",
+    'set.p.people': "Personen und Projekte",
+    'set.p.people.desc': "Personenzeichen, dein Name, Zuarbeit, Personenordner, Projektnotizen und Tags.",
+    'set.p.view': "Ansicht und Karten",
+    'set.p.view.desc': "Blöcke des Dashboards, Reihenfolge, Sortierung, Kartenlayout, Icons oder Wörter.",
+    'set.p.history.desc': "Verlaufszeilen, Namen, Ergebnis beim Erledigen, Datumsformate.",
+    'set.p.plan.desc': "Kalenderzeiten, Kapazität, Matrix, Rückblick, Vorlagen, Mails, Erinnerungen, Briefing.",
+    'set.p.time': "Zeit, Erfassung und Exporte",
+    'set.p.time.desc': "Pomodoro, Stoppuhr, Schnellerfassung, Ordner für Exporte und Berichte.",
+    'set.p.todo': "Microsoft To Do und Outlook",
+    'set.p.todo.desc': "Deine Aufgaben in beide Richtungen, Erinnerungen, Outlook-Termine und Mail-Entwürfe.",
+    'set.p.excel.desc': "Eine Datei je Projekt für Team und Kunde; Änderungen kommen zurück.",
+    'set.p.lists.desc': "Eine gemeinsame Liste je Projekt in SharePoint oder Teams.",
+    'set.p.google.desc': "Termine mit Google Meet aus jeder Aufgabe.",
+    'set.p.on': "verbunden",
+    'set.p.off': "nicht eingerichtet",
+    'set.p.projects': "{n} Projekte",
+    'hl.matrix': "Eisenhower-Matrix",
+    'hl.matrix.desc': "Wichtig und dringend auf einen Blick. Ziehen ändert Priorität oder Fälligkeit.",
+    'set.intro.f.report': "Statusbericht",
+    'set.intro.f.report.desc': "Je Projekt und Woche: kopieren, als Notiz oder Outlook-Entwurf",
+    'set.intro.f.bulk': "Mehrfachauswahl",
+    'set.intro.f.bulk.desc': "Status, Datum, Priorität, Personen oder Projekt für viele Aufgaben auf einmal",
+    'set.intro.integrations': "Integrationen",
+    'set.intro.integrationsText': "Deine Aufgaben bleiben in Obsidian, und die Werkzeuge deines Teams kommen dazu:",
+    'set.intro.i.todo': "Microsoft To Do",
+    'set.intro.i.todo.desc': "Deine Aufgaben in beide Richtungen, mit Erinnerung aufs Handy",
+    'set.intro.i.outlook': "Outlook-Kalender",
+    'set.intro.i.outlook.desc': "Termine neben den Aufgaben, Zeitblöcke per Ziehen, Teams-Besprechungen",
+    'set.intro.i.mail': "Outlook-Mail",
+    'set.intro.i.mail.desc': "Markierte Mails werden Aufgaben; Berichte und Nachfassen als Entwurf",
+    'set.intro.i.excel': "Excel",
+    'set.intro.i.excel.desc': "Eine Datei je Projekt für Team und Kunde; Änderungen kommen mit Namen zurück",
+    'set.intro.i.lists': "Microsoft Lists",
+    'set.intro.i.lists.desc': "Eine gemeinsame Liste je Projekt in SharePoint oder Teams, in beide Richtungen",
+    'set.intro.i.google': "Google Kalender und Meet",
+    'set.intro.i.google.desc': "Termine mit Meet-Link aus jeder Aufgabe",
+    'set.intro.i.links': "Jira, Azure DevOps, GitHub",
+    'set.intro.i.links.desc': "Der Link zum Ticket direkt in der Aufgabe, mit Nummer",
+    'set.intro.i.tasks': "Tasks",
+    'set.intro.i.tasks.desc': "Gebaut auf Tasks: seine Abfragen, sein Dialog, seine Status",
     'notice.settingsRestored': "Tasks Command Center: Die Einstellungsdatei war leer oder beschädigt. Deine Einstellungen wurden aus der Sicherung vom letzten Speichern wiederhergestellt.",
     'pl.f.text': "Text suchen …",
     'pl.f.textTip': "Aufgaben, deren Text das enthält: Nummer, Wörter oder Namen, in jedem Reiter. Enter wendet sofort an, Esc leert das Feld.",
@@ -1905,8 +1989,8 @@ const I18N = {
     'set.labels.deadline': "Bis (Freitext)",
     'set.labels.source': "Quelle",
     'set.labels.history': "Verlauf",
-    'set.intro.paypal': "Spendier mir einen Kaffee über PayPal",
-    'set.intro.paypalText': "Tasks Command Center ist kostenlos und bleibt es. Wenn es dir Zeit spart oder deinen Tag ein bisschen leichter macht, freut mich ein kleines Dankeschön riesig. Danke, dass du es nutzt! ❤️",
+    'set.intro.paypal': "Spendier mir einen Kaffee",
+    'set.intro.paypalText': "Tasks Command Center ist kostenlos und bleibt es. Wenn es dir Zeit spart oder deinen Tag ein bisschen leichter macht, freut mich ein kleines Dankeschön riesig.\nDanke, dass du es nutzt! ❤️",
     'set.intro.paypalQr': "QR-Code anzeigen",
     'pl.view.today': "Heute",
     'pl.view.matrix': "Matrix",
@@ -2136,7 +2220,7 @@ const I18N = {
     'heat.dragHint': "Aufgabe auf einen anderen Tag der Karte ziehen, um die Fälligkeit zu verschieben.",
     'set.dayCapacity.name': "Kapazität pro Tag",
     'set.dayCapacity.desc': "Heatmap: Ab so vielen fälligen Aufgaben an einem Tag wird der Tag rot (überlastet).",
-    'set.intro.feedback': "Etwas klemmt, oder du hast eine Idee?",
+    'set.intro.feedback': "Ideen und Probleme",
     'set.intro.feedbackText': "Erzähl es mir auf GitHub. Jede Fehlermeldung, jeder Wunsch und jede Idee macht Tasks Command Center besser, auch die kleinen. Ich lese alles.",
     'set.intro.bug': "Problem melden",
     'set.intro.idea': "Idee vorschlagen",
@@ -2746,6 +2830,57 @@ class CommandCenterSettingTab extends PluginSettingTab {
   }
 
   getSettingDefinitions() {
+    return this.arrange(this.allDefinitions());
+  }
+
+  // A short page: overview, connection to Tasks and language, then one sub-page per area and per integration
+  // (pages of the settings of Obsidian, searchable as before). Groups not placed here stay at the end.
+  arrange(defs) {
+    const groups = new Map();
+    const top = [];
+    for (const d of defs) {
+      if (d && (d.type === 'group' || d.type === 'list') && d.heading) groups.set(d.heading, d);
+      else top.push(d);
+    }
+    const used = new Set();
+    const take = (...keys) => keys.map((k) => t(k)).filter((h) => groups.has(h)).map((h) => {
+      used.add(h);
+      return groups.get(h);
+    });
+    const page = (id, name, desc, items, extra) => ({ type: 'page', id: 'tcc-' + id, name, desc, items, ...(extra || {}) });
+    const p = this.plugin;
+    const s = p.settings;
+    const value = (f) => () => {
+      try {
+        return f();
+      } catch {
+        return '';
+      }
+    };
+    const on = (yes) => t(yes ? 'set.p.on' : 'set.p.off');
+    const count = (map) => Object.values(map || {}).filter((x) => x && Object.values(x).some(Boolean)).length;
+    const areas = [
+      page('people', t('set.p.people'), t('set.p.people.desc'), take('set.h.people', 'set.h.projects')),
+      page('view', t('set.p.view'), t('set.p.view.desc'), take('set.h.dashboard', 'set.h.appearance')),
+      page('history', t('set.h.history'), t('set.p.history.desc'), take('set.h.history')),
+      page('plan', t('set.h.plan'), t('set.p.plan.desc'), take('set.h.plan')),
+      page('time', t('set.p.time'), t('set.p.time.desc'), take('set.h.time', 'set.h.exports')),
+    ];
+    const integrations = [
+      page('todo', t('set.p.todo'), t('set.p.todo.desc'), take('set.h.todo'), { displayValue: value(() => on(p.todo && p.todo.signedIn())) }),
+      page('excel', 'Excel', t('set.p.excel.desc'), take('set.h.excel'), { displayValue: value(() => t('set.p.projects', { n: count(s.excel) })) }),
+      page('lists', 'Microsoft Lists', t('set.p.lists.desc'), take('set.h.lists'), { displayValue: value(() => t('set.p.projects', { n: count(s.lists) })) }),
+      page('google', t('set.h.google'), t('set.p.google.desc'), take('set.h.google'), { displayValue: value(() => on(p.google && p.google.signedIn())) }),
+    ];
+    const rest = Array.from(groups.entries()).filter(([h]) => !used.has(h)).map(([, g]) => g);
+    return top.concat(
+      { type: 'group', id: 'tcc-areas', heading: t('set.h.areas'), items: areas.filter((x) => x.items.length) },
+      { type: 'group', id: 'tcc-integrations', heading: t('set.h.integrations'), items: integrations.filter((x) => x.items.length) },
+      rest,
+    );
+  }
+
+  allDefinitions() {
     const row = (id, control) => ({ name: t('set.' + id + '.name'), desc: t('set.' + id + '.desc'), control });
     const text = (key, id) => row(id, { type: 'text', key, placeholder: String(DEFAULT_SETTINGS[key]) });
     const folder = (key, id) => row(id, { type: 'folder', key, placeholder: '' });
@@ -2832,7 +2967,6 @@ class CommandCenterSettingTab extends PluginSettingTab {
       {
         type: 'group', heading: t('set.h.appearance'), items: [
           toggle('cardLayout', 'card'),
-          toggle('uniformFontSize', 'uniform'),
           toggle('statusStyles', 'statusStyles'),
           toggle('hideProjectTags', 'hideTags'),
           toggle('localizedCounts', 'counts'),
@@ -7964,7 +8098,7 @@ class PlannerChild extends MarkdownRenderChild {
     }
     if (this.header) {
       const head = root.createDiv({ cls: 'tcc-view-head tcc-pl-head' });
-      head.createDiv({ cls: 'tcc-view-title', text: 'Tasks Command Center' });
+      logoTitle(head, 'tcc-view-title', 'Tasks Command Center');
       const actions = head.createDiv({ cls: 'tcc-view-actions' });
       const action = headButton(actions);
       viewActions(this.plugin, action);
@@ -12020,14 +12154,14 @@ class CommandCenterView extends ItemView {
     return 'Tasks Command Center';
   }
   getIcon() {
-    return 'layout-dashboard';
+    return LOGO_ICON;
   }
   async onOpen() {
     const root = this.contentEl;
     root.empty();
     root.addClass('tcc-view');
     const head = root.createDiv({ cls: 'tcc-view-head' });
-    head.createDiv({ cls: 'tcc-view-title', text: 'Tasks Command Center' });
+    logoTitle(head, 'tcc-view-title', 'Tasks Command Center');
     const actions = head.createDiv({ cls: 'tcc-view-actions' });
     const action = headButton(actions);
     viewActions(this.plugin, action);
@@ -12043,6 +12177,19 @@ class CommandCenterView extends ItemView {
     this.contentEl.empty();
   }
 }
+
+/* ---------- The logo: a task checkbox sending signals (command center); Lucide style, viewBox 0 0 100 100 ---------- */
+const LOGO_ICON = 'tcc-logo';
+const LOGO_SVG = '<g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">'
+  + '<rect x="8" y="30" width="58" height="58" rx="14"/><path d="M22 59l11 11 21-23"/>'
+  + '<path d="M66 8a26 26 0 0 1 26 26"/><path d="M66 22a12 12 0 0 1 12 12"/></g>';
+// A title with the logo in front of it.
+const logoTitle = (parent, cls, text) => {
+  const el = parent.createDiv({ cls: cls + ' tcc-logo-title' });
+  setIcon(el.createSpan({ cls: 'tcc-logo' }), LOGO_ICON);
+  el.createSpan({ text });
+  return el;
+};
 
 /* ---------- The dialog of Tasks in German: its labels and hints are English only ---------- */
 
@@ -12060,6 +12207,10 @@ const TASKS_DIALOG_DE = {
   Status: 'Status',
   Created: 'Angelegt', Done: 'Erledigt', Cancelled: 'Verworfen',
   Apply: 'Übernehmen', Cancel: 'Abbrechen',
+};
+const TASKS_HINTS_DE = {
+  'not recurring': 'keine Wiederholung',
+  'invalid recurrence rule': 'ungültige Regel',
 };
 const TASKS_PLACEHOLDER_DE = {
   'Take out the trash': 'Müll rausbringen',
@@ -12085,8 +12236,15 @@ const localizeTasksDialog = (form) => {
     if (next && next !== full) el.textContent = next;
   };
   const modal = form.closest('.modal');
+  // Hints next to the fields ("not recurring", "no due date"): fixed words inside <i>, which Tasks replaces as a whole.
+  const hint = (el) => {
+    const v = (el.textContent || '').trim();
+    const next = TASKS_HINTS_DE[v] || (/^invalid .*date$/i.test(v) ? 'ungültiges Datum' : /^no .*date$/i.test(v) ? 'kein Datum' : '');
+    if (next && next !== v) el.textContent = next;
+  };
   const run = () => {
     swap(modal && modal.querySelector('.modal-title'));
+    form.querySelectorAll('code.tasks-modal-parsed-date i, .tasks-modal-parsed-date i').forEach(hint);
     form.querySelectorAll('label, button').forEach(swap);
     form.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
       const p = TASKS_PLACEHOLDER_DE[el.getAttribute('placeholder')];
@@ -12103,17 +12261,32 @@ const localizeTasksDialog = (form) => {
   window.setTimeout(() => obs.disconnect(), 15000);
 };
 
-/* ---------- The start page of the settings: what the plugin does, highlights with pictures, support ---------- */
+/* ---------- The start page of the settings: highlights with pictures, integrations, support ---------- */
 
 // Pictures of the guide, loaded from GitHub when the page opens (nothing else is sent).
 const IMG_URL = 'https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/';
-const HIGHLIGHTS = ['list', 'calendar', 'timeline', 'projects', 'people', 'heatmap', 'dialog', 'excel'];
-const FEATURES = [
-  ['layout-dashboard', 'view'], ['filter', 'filters'], ['users', 'owners'], ['history', 'history'],
-  ['timer', 'time'], ['zap', 'quick'], ['link', 'links'], ['sheet', 'excel'],
-  ['list-checks', 'todo'], ['calendar-plus', 'outlook'], ['sun', 'today'], ['mail-plus', 'mail'],
-  ['clipboard-check', 'review'], ['layout-grid', 'plan'], ['git-merge', 'deps'], ['bell', 'reminders'],
+// Highlights with a picture: [key, icon]; texts hl.<key> and hl.<key>.desc, picture hl-<key>.png.
+const HIGHLIGHTS = [
+  ['list', LOGO_ICON], ['calendar', 'calendar-days'], ['timeline', 'gantt-chart'], ['matrix', 'grid-2x2'],
+  ['projects', 'layout-grid'], ['people', 'users'], ['heatmap', 'flame'], ['dialog', 'square-pen'],
 ];
+// Everything else as small tiles: [icon, key]; texts set.intro.f.<key> and set.intro.f.<key>.desc.
+const FEATURES = [
+  ['filter', 'filters'], ['user-check', 'owners'], ['history', 'history'], ['zap', 'quick'],
+  ['timer', 'time'], ['bell', 'reminders'], ['git-merge', 'deps'], ['clipboard-check', 'review'],
+  ['file-text', 'report'], ['check-check', 'bulk'],
+];
+// The tools it connects to: [icon, key, state]; texts set.intro.i.<key> and set.intro.i.<key>.desc.
+const INTEGRATIONS = [
+  ['list-checks', 'todo', 'todo'], ['calendar-clock', 'outlook', 'todo'], ['mail', 'mail', ''], ['sheet', 'excel', 'excel'],
+  ['list', 'lists', 'lists'], ['video', 'google', 'google'], ['link', 'links', ''], ['check-square', 'tasks', 'tasks'],
+];
+
+// An icon; a second one when Obsidian does not know the first.
+const iconInto = (el, name, fallback) => {
+  setIcon(el, name);
+  if (!el.querySelector('svg') && fallback) setIcon(el, fallback);
+};
 
 // A picture of the start page in full size.
 class ImageModal extends Modal {
@@ -12134,12 +12307,29 @@ class ImageModal extends Modal {
 
 const guideUrl = () => REPO_URL + '/blob/main/' + (C.lang === 'de' ? 'docs/guide.de.md' : 'docs/guide.md');
 
+// Whether an integration is set up: true, false, or null when there is nothing to show.
+const integrationState = (plugin, key) => {
+  try {
+    const s = plugin.settings;
+    if (key === 'todo') return !!(plugin.todo && plugin.todo.signedIn());
+    if (key === 'google') return !!(plugin.google && plugin.google.signedIn());
+    if (key === 'excel') return Object.values(s.excel || {}).some((x) => x && x.path);
+    if (key === 'lists') return Object.values(s.lists || {}).some((x) => x && Object.values(x).some(Boolean));
+    if (key === 'tasks') return !!plugin.tasksPlugin();
+  } catch {
+    return null;
+  }
+  return null;
+};
+
 const renderIntro = (plugin, setting) => {
   setting.setName('').setDesc(createFragment((f) => {
-    // Title, what it is, the most important actions
+    const divider = () => f.createDiv({ cls: 'tcc-divider', attr: { 'aria-hidden': 'true' } });
+    const heading = (text) => f.createDiv({ cls: 'tcc-intro-h', text });
+
+    // Title with the logo, what it is, the most important actions
     const hero = f.createDiv({ cls: 'tcc-hero' });
-    const title = hero.createDiv({ cls: 'tcc-hero-title' });
-    title.createSpan({ text: 'Tasks Command Center' });
+    const title = logoTitle(hero, 'tcc-hero-title', 'Tasks Command Center');
     title.createSpan({ cls: 'tcc-hero-badge', text: plugin.manifest.version });
     hero.createDiv({ cls: 'tcc-hero-text', text: t('set.intro.desc') });
     const actions = hero.createDiv({ cls: 'tcc-hero-actions' });
@@ -12153,43 +12343,64 @@ const renderIntro = (plugin, setting) => {
     link('sparkles', t('set.intro.news', { version: plugin.manifest.version }), REPO_URL + '/releases');
     link('github', 'GitHub', REPO_URL);
 
-    // Highlights: a picture and a sentence each
-    f.createDiv({ cls: 'tcc-intro-h', text: t('set.intro.highlights') });
+    // Highlights: a picture, an icon, a sentence; then everything else as tiles
+    divider();
+    heading(t('set.intro.highlights'));
     const gallery = f.createDiv({ cls: 'tcc-hl-grid' });
-    for (const key of HIGHLIGHTS) {
+    for (const [key, icon] of HIGHLIGHTS) {
       const card = gallery.createDiv({ cls: 'tcc-hl-card' });
       const src = IMG_URL + 'hl-' + key + '.png';
       const pic = card.createDiv({ cls: 'tcc-hl-pic' });
       const img = pic.createEl('img', { attr: { src, alt: t('hl.' + key), loading: 'lazy' } });
       img.addEventListener('error', () => pic.addClass('is-missing'));
       pic.addEventListener('click', () => new ImageModal(plugin.app, src, t('hl.' + key) + ' · ' + t('hl.' + key + '.desc')).open());
-      card.createDiv({ cls: 'tcc-hl-title', text: t('hl.' + key) });
+      const head = card.createDiv({ cls: 'tcc-hl-head' });
+      iconInto(head.createSpan({ cls: 'tcc-hl-icon' }), icon, 'star');
+      head.createSpan({ cls: 'tcc-hl-title', text: t('hl.' + key) });
       card.createDiv({ cls: 'tcc-hl-text', text: t('hl.' + key + '.desc') });
     }
-
-    // Everything at a glance: icon, name, one line
-    f.createDiv({ cls: 'tcc-intro-h', text: t('set.intro.all') });
     const grid = f.createDiv({ cls: 'tcc-intro-grid' });
     for (const [icon, key] of FEATURES) {
       const tile = grid.createDiv({ cls: 'tcc-intro-tile' });
-      setIcon(tile.createSpan({ cls: 'tcc-intro-icon' }), icon);
+      iconInto(tile.createSpan({ cls: 'tcc-intro-icon' }), icon, 'check');
       const box = tile.createDiv({ cls: 'tcc-intro-box' });
       box.createDiv({ cls: 'tcc-intro-title', text: t('set.intro.f.' + key) });
       box.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.f.' + key + '.desc') });
     }
 
-    // Support: a coffee, problems and ideas
+    // Integrations: the tools of the team, with their state here
+    divider();
+    heading(t('set.intro.integrations'));
+    f.createDiv({ cls: 'tcc-intro-lead', text: t('set.intro.integrationsText') });
+    const ig = f.createDiv({ cls: 'tcc-int-grid' });
+    for (const [icon, key, stateKey] of INTEGRATIONS) {
+      const tile = ig.createDiv({ cls: 'tcc-int-tile' });
+      iconInto(tile.createSpan({ cls: 'tcc-int-icon' }), icon, 'plug');
+      const box = tile.createDiv({ cls: 'tcc-intro-box' });
+      const head = box.createDiv({ cls: 'tcc-int-head' });
+      head.createSpan({ cls: 'tcc-intro-title', text: t('set.intro.i.' + key) });
+      const state = stateKey ? integrationState(plugin, stateKey) : null;
+      if (state !== null) head.createSpan({ cls: 'tcc-int-state' + (state ? ' is-on' : ''), text: t(state ? 'set.p.on' : 'set.p.off') });
+      box.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.i.' + key + '.desc') });
+    }
+
+    // Support: a coffee, then problems and ideas, one box below the other
+    divider();
     const support = f.createDiv({ cls: 'tcc-intro-support' });
     const pp = support.createDiv({ cls: 'tcc-intro-card tcc-intro-paypal' });
-    const ppl = pp.createEl('a', { cls: 'tcc-paypal-link', href: PAYPAL_URL });
-    ppl.createEl('img', { attr: { src: PAYPAL_LOGO, alt: 'PayPal', width: '18', height: '18' } });
-    ppl.appendText(t('set.intro.paypal'));
-    pp.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.paypalText') });
+    const ph = pp.createDiv({ cls: 'tcc-card-head' });
+    setIcon(ph.createSpan({ cls: 'tcc-intro-icon' }), 'coffee');
+    ph.createSpan({ cls: 'tcc-intro-title', text: t('set.intro.paypal') });
+    pp.createDiv({ cls: 'tcc-intro-text tcc-pre', text: t('set.intro.paypalText') });
+    const pa = pp.createDiv({ cls: 'tcc-feedback-actions' });
+    const ppl = pa.createEl('a', { cls: 'tcc-feedback-link tcc-paypal-link', href: PAYPAL_URL });
+    ppl.createEl('img', { attr: { src: PAYPAL_LOGO, alt: '', width: '14', height: '14' } });
+    ppl.appendText('PayPal');
     const qr = pp.createEl('details', { cls: 'tcc-paypal-qr' });
     qr.createEl('summary', { text: t('set.intro.paypalQr') });
     qr.createEl('img', { attr: { src: PAYPAL_QR, alt: 'PayPal QR', width: '150', height: '150' } });
     const fb = support.createDiv({ cls: 'tcc-intro-card tcc-intro-feedback' });
-    const fh = fb.createDiv({ cls: 'tcc-feedback-head' });
+    const fh = fb.createDiv({ cls: 'tcc-card-head' });
     setIcon(fh.createSpan({ cls: 'tcc-intro-icon' }), 'message-circle');
     fh.createSpan({ cls: 'tcc-intro-title', text: t('set.intro.feedback') });
     fb.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.feedbackText') });
@@ -12203,6 +12414,7 @@ const renderIntro = (plugin, setting) => {
     issue('lightbulb', t('set.intro.idea'), 'idea.yml');
 
     // Thanks to Tasks
+    divider();
     f.createDiv({ cls: 'tcc-intro-thanks', text: t('set.intro.thanks') });
     const links = f.createDiv({ cls: 'tcc-intro-links' });
     const add = (href, text) => {
@@ -12435,7 +12647,8 @@ class TasksCommandCenter extends obsidian.Plugin {
     // Time tracking, quick menu, quick capture and the view.
     this.time.load();
     this.registerView(VIEW_TYPE, (leaf) => new CommandCenterView(leaf, this));
-    this.addRibbonIcon('layout-dashboard', t('cmd.openView'), () => void this.openView());
+    addIcon(LOGO_ICON, LOGO_SVG);
+    this.addRibbonIcon(LOGO_ICON, t('cmd.openView'), () => void this.openView());
     this.addCommand({ id: 'open-view', name: t('cmd.openView'), callback: () => void this.openView() });
     this.addCommand({ id: 'quick-capture', name: t('cap.title'), callback: () => new CaptureModal(this).open() });
     const taskCommand = (id, mode) => this.addCommand({
@@ -12631,6 +12844,8 @@ class TasksCommandCenter extends obsidian.Plugin {
       }
     }
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+    // One text size for all parts of a card (the switch is gone).
+    this.settings.uniformFontSize = true;
     if (this.restoredSettings) await this.saveData(this.settings);
     this.settings.excel = { ...(this.settings.excel || {}) };
     this.settings.todoLists = { ...(this.settings.todoLists || {}) };

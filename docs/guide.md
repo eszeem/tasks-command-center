@@ -81,7 +81,7 @@ All markers and words can be changed in the [settings](#23-settings). The parts 
 
 ![The start page in the settings](images/settings.jpg)
 
-The settings tab starts with an overview: the version, a button that opens the view, links to this guide, to the release notes and to GitHub, the highlights with pictures (click one to enlarge it), all features at a glance, a way to report a problem or suggest an idea, and the thanks to the authors of Tasks. The settings themselves follow below.
+The settings tab starts with an overview: the logo and the version, a button that opens the view, and links to this guide, to the release notes and to GitHub. Then come the highlights, each with an icon and a picture (click one to enlarge it), and all further features as tiles. Next are the integrations, each with its state here (*connected* or *not set up*). A box invites you to buy me a coffee, another one to report a problem or suggest an idea. Last come the thanks to the authors of Tasks. Thin lines separate the parts. Below follow the connection to Tasks, the language and the settings, grouped into pages (see [Settings](#23-settings)).
 
 ## 3. The view
 
@@ -623,6 +623,12 @@ The **Report** button in the view or the command *Status report*: choose a proje
 
 ## 23. Settings
 
+![The settings as pages](images/settings-pages.jpg)
+
+Below the start page the settings are grouped into pages. **People and projects** holds the groups People and owners and Projects. **View and cards** holds Dashboard and Appearance. **History** and **Planning, reminders and review** are pages of their own. **Time, capture and exports** holds Time tracking and quick capture and Exports and reports. Under **Integrations** each tool has a page with its state: **Microsoft To Do and Outlook**, **Excel**, **Microsoft Lists** and **Google Calendar**. The search of the Obsidian settings still finds every setting inside the pages.
+
+Your settings live in `data.json` in the folder of the plugin. At every save the plugin keeps a copy, `data.backup.json`. If `data.json` is ever empty or broken, for example after a cloud sync, the plugin takes the copy at the next start and tells you so.
+
 <a id="numbers"></a>
 **Numbers**: tasks created by quick capture, templates, mails or from Excel get the next number of their project. The prefix comes from a line of the project note such as ``Prefix for numbers: `A` `` (setting *Number prefix marker*). The plugin looks at all numbers in the vault and, if you set one, at a counter note with lines like `A 12`.
 
@@ -659,7 +665,6 @@ The **Report** button in the view or the command *Status report*: choose a proje
 | | Word for informal deadlines | For example *by* in `*(by end of May)*`. |
 | Appearance | Card layout | Every part of a task on its own line, buttons at the top right. |
 | | Icons or text | Per part of the card: an icon or a word on the left. |
-| | Uniform text size | Details in the size of the task text. |
 | | Status styles | In progress as a half-filled box, cancelled grey and struck through. |
 | | Hide project tags | In rendered tasks. |
 | | Task count as badge | The number of tasks at the top right of a block. |

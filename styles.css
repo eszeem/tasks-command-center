@@ -1536,7 +1536,9 @@ body.tcc-card-layout:not(.tcc-lbl-history) .plugin-tasks-list-item > .tasks-list
   content: "🕓";
   position: absolute;
   left: 0;
-  top: 0;
+  /* In the middle of the entries, not at the first line */
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 /* ---------- Filter row: all controls in the same size ---------- */
@@ -2084,3 +2086,57 @@ svg.tcc-tl-deps marker path { fill: var(--text-muted); }
 .tcc-pl-filters .tcc-fchip.is-set > input.tcc-pl-text {
   box-shadow: 0 0 0 1px var(--interactive-accent);
 }
+
+/* ---------- 1.4: logo, start page with dividers, highlights with icons, integrations, support boxes stacked ---------- */
+.tcc-logo-title { display: flex; align-items: center; gap: 8px; }
+.tcc-logo-title .tcc-logo { display: inline-flex; flex: 0 0 auto; color: var(--interactive-accent); }
+.tcc-logo-title .tcc-logo svg { width: 1.1em; height: 1.1em; }
+.tcc-hero-title.tcc-logo-title { gap: 10px; }
+.tcc-hero-title.tcc-logo-title .tcc-logo svg { width: 1.05em; height: 1.05em; }
+
+/* A thin line with a dot left and right, between the sections of the start page */
+.tcc-intro .tcc-divider {
+  position: relative;
+  height: 1px;
+  margin: 26px 4px 20px;
+  background: linear-gradient(90deg, transparent, var(--background-modifier-border) 8%, var(--background-modifier-border) 92%, transparent);
+}
+.tcc-intro .tcc-divider::before,
+.tcc-intro .tcc-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--interactive-accent);
+  transform: translateY(-50%);
+}
+.tcc-intro .tcc-divider::before { left: 8%; }
+.tcc-intro .tcc-divider::after { right: 8%; }
+.tcc-intro .tcc-divider + .tcc-intro-h { margin-top: 0; }
+
+/* Highlights: picture, then icon and title in one line, then the sentence */
+.tcc-hl-head { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+.tcc-hl-head .tcc-hl-title { margin-top: 0; }
+.tcc-hl-icon { display: inline-flex; flex: 0 0 auto; color: var(--interactive-accent); }
+.tcc-hl-icon svg { width: 16px; height: 16px; }
+.tcc-hl-grid + .tcc-intro-grid { margin-top: 22px; }
+
+/* Integrations: a tile per tool, with its state here */
+.tcc-intro-lead { margin: -2px 0 12px; color: var(--text-muted); }
+.tcc-int-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.tcc-int-tile { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); background-color: var(--background-secondary); }
+.tcc-int-icon { display: inline-flex; flex: 0 0 22px; margin-top: 1px; color: var(--interactive-accent); }
+.tcc-int-icon svg { width: 20px; height: 20px; }
+.tcc-int-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tcc-int-state { padding: 0 7px; border-radius: 999px; background-color: var(--background-modifier-hover); color: var(--text-faint); font-size: var(--font-ui-smaller); line-height: 1.6; }
+.tcc-int-state.is-on { background-color: rgba(var(--color-green-rgb), 0.16); color: var(--color-green); }
+
+/* Support: one box below the other, headings in one line, the thanks on a line of its own */
+.tcc-intro .tcc-intro-support { display: flex; flex-direction: column; gap: 12px; margin-top: 0; }
+.tcc-intro .tcc-intro-support .tcc-intro-card { width: 100%; box-sizing: border-box; }
+.tcc-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tcc-card-head .tcc-intro-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--font-semibold); }
+.tcc-card-head .tcc-intro-icon { color: var(--interactive-accent); }
+.tcc-intro .tcc-pre { white-space: pre-line; }

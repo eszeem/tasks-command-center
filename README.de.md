@@ -1,6 +1,6 @@
 [English](README.md) · Deutsch
 
-# Tasks Command Center
+# <img src="https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/logo.svg" width="34" align="left" alt=""> Tasks Command Center
 
 **Macht aus dem Plugin [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) eine Kommandozentrale für deine Projekte und Besprechungen.**
 
@@ -136,7 +136,7 @@ Für Desktop und Mobilgeräte, auf Deutsch und Englisch.
 - **Erinnerungen**, **Abhängigkeiten**, **Vorlagen mit Checklisten**, **Mail zur Aufgabe**, **Wochenrückblick**, **Morgen-Briefing** und **Nachfassen je Person**.
 - **Excel**: neue Spalten *Zuarbeit*, *Checkliste*, *Wartet auf*, *Blockiert* und *Zuletzt aktualisiert*.
 - **To Do**: Erinnerungen in beide Richtungen, *In To Do übernehmen* auch für Aufgaben anderer, Zuarbeit inklusive, und eine Sicherheitsabfrage, bevor viele Einträge auf einmal abgeschlossen würden.
-- Eine neue Startseite in den Einstellungen, mit Highlights und einem direkten Weg, mir zu sagen, was fehlt.
+- Eine neue Startseite in den Einstellungen: Highlights mit Bildern, die Integrationen mit ihrem Status und ein direkter Weg, mir zu sagen, was fehlt. Die Einstellungen selbst sind in Seiten gegliedert, eine je Bereich und je Integration.
 
 ## 🚀 Schnellstart
 

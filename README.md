@@ -1,6 +1,6 @@
 English · [Deutsch](README.de.md)
 
-# Tasks Command Center
+# <img src="https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/logo.svg" width="34" align="left" alt=""> Tasks Command Center
 
 **Turn the [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) plugin into a command center for your projects and meetings.**
 
@@ -136,7 +136,7 @@ Desktop and mobile, English and German.
 - **Reminders**, **dependencies**, **templates with checklists**, **mail to task**, **weekly review**, **morning briefing** and **follow-up per person**.
 - **Excel**: new columns *Contributors*, *Checklist*, *Waits for*, *Blocks* and *Last changed*.
 - **To Do**: reminders both ways, *Send to To Do* for tasks of others, contributions included, and a safety question before many entries would be completed at once.
-- A new start page in the settings, with highlights and a direct way to tell me what is missing.
+- A new start page in the settings: highlights with pictures, the integrations with their state, and a direct way to tell me what is missing. The settings themselves are grouped into pages, one per area and one per integration.
 
 ## 🚀 Quick start
 

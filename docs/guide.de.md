@@ -81,7 +81,7 @@ Alle Zeichen und Wörter lassen sich in den [Einstellungen](#23-einstellungen) �
 
 ![Die Startseite in den Einstellungen](images/settings.jpg)
 
-Die Einstellungen beginnen mit einer Übersicht: die Version, ein Knopf, der die Ansicht öffnet, Links zu dieser Anleitung, zu den Neuerungen und zu GitHub, die Highlights mit Bildern (ein Klick vergrößert sie), alle Funktionen auf einen Blick, ein direkter Weg, ein Problem zu melden oder eine Idee vorzuschlagen, und der Dank an die Autoren von Tasks. Darunter folgen die Einstellungen selbst.
+Die Einstellungen beginnen mit einer Übersicht: Logo und Version, ein Knopf, der die Ansicht öffnet, und Links zu dieser Anleitung, zu den Neuerungen und zu GitHub. Danach kommen die Highlights, jedes mit Symbol und Bild (ein Klick vergrößert es), und alle weiteren Funktionen als Kacheln. Es folgen die Integrationen, jede mit ihrem Status hier (*verbunden* oder *nicht eingerichtet*). Eine Box lädt dich auf einen Kaffee ein, eine zweite dazu, ein Problem zu melden oder eine Idee vorzuschlagen. Am Ende steht der Dank an die Autoren von Tasks. Feine Linien trennen die Teile. Darunter folgen die Verbindung zu Tasks, die Sprache und die Einstellungen, in Seiten gegliedert (siehe [Einstellungen](#23-einstellungen)).
 
 ## 3. Die Ansicht
 
@@ -623,6 +623,12 @@ Der Knopf **Bericht** in der Ansicht oder der Befehl *Statusbericht*: ein Projek
 
 ## 23. Einstellungen
 
+![Die Einstellungen als Seiten](images/settings-pages.jpg)
+
+Unter der Startseite sind die Einstellungen in Seiten gegliedert. **Personen und Projekte** enthält die Gruppen Personen und Verantwortliche sowie Projekte. **Ansicht und Karten** enthält Dashboard und Darstellung. **Verlauf** und **Planen, Erinnern und Rückblick** sind eigene Seiten. **Zeit, Erfassung und Exporte** enthält Zeiterfassung und Schnellerfassung sowie Exporte und Berichte. Unter **Integrationen** hat jedes Werkzeug eine Seite mit seinem Status: **Microsoft To Do und Outlook**, **Excel**, **Microsoft Lists** und **Google Kalender**. Die Suche der Obsidian-Einstellungen findet weiterhin jede Einstellung in den Seiten.
+
+Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Bei jedem Speichern legt das Plugin eine Kopie an, `data.backup.json`. Ist `data.json` einmal leer oder beschädigt, etwa nach einem Cloud-Abgleich, nimmt das Plugin beim nächsten Start die Kopie und sagt dir Bescheid.
+
 <a id="nummern"></a>
 **Nummern**: Aufgaben aus der Schnellerfassung, aus Vorlagen, aus Mails oder aus Excel bekommen die nächste Nummer ihres Projekts. Das Kürzel kommt aus einer Zeile der Projektnotiz wie ``Kürzel für Nummern: `A` `` (Einstellung *Kennzeichen des Nummernkürzels*). Das Plugin sieht sich alle Nummern im Vault an und, wenn du eine festlegst, eine Zähler-Notiz mit Zeilen wie `A 12`.
 
@@ -659,7 +665,6 @@ Der Knopf **Bericht** in der Ansicht oder der Befehl *Statusbericht*: ein Projek
 | | Wort für ungefähre Fristen | Zum Beispiel *bis* in `*(bis Ende Mai)*`. |
 | Darstellung | Kartenansicht | Jeder Teil einer Aufgabe auf eigener Zeile, Knöpfe oben rechts. |
 | | Icons oder Text | Je Teil der Karte: links ein Icon oder ein Wort. |
-| | Einheitliche Schriftgröße | Angaben in der Größe des Aufgabentexts. |
 | | Status-Darstellung | In Bearbeitung als halb gefülltes Kästchen, Verworfen grau und durchgestrichen. |
 | | Projekt-Tags ausblenden | In angezeigten Aufgaben. |
 | | Anzahl als Plakette | Die Zahl der Aufgaben oben rechts an einem Block. |
