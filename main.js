@@ -73,6 +73,9 @@ const DEFAULT_SETTINGS = {
   excelLogo: '',
   excelLatest: false,
   excelAuto: true,
+  excelAutoApply: false,
+  excelOutlook: true,
+  excelInvite: false,
   excelSourceLabel: '📊 Excel',
   newTaskHeading: '## Tasks',
   numberMarker: '',
@@ -258,7 +261,7 @@ const I18N = {
     'link.caption': "Label (optional)",
     'w.link': "Link",
     'set.h.excel': "Excel",
-    'set.excel.desc': "One Excel file per project, for your team and your customer: all tasks of the project with a dashboard and charts. Changes made in Excel come back into your notes after you confirm them. Desktop only.",
+    'set.excel.desc': "One Excel file per project, for your team and your customer: all tasks of the project with a dashboard and charts. Changes made in Excel come back into your notes, after your confirmation or automatically (see below). Desktop only.",
     'set.excel.path.desc': "Path of the Excel file (.xlsx), for example in a folder synced with OneDrive or SharePoint. Empty: no Excel for this project.",
     'set.excel.logo.name': "Logo",
     'set.excel.logo.desc': "Image in your vault (PNG or JPG) shown at the top of the dashboard sheet, for example your company logo.",
@@ -267,6 +270,29 @@ const I18N = {
     'set.excel.latest.desc': "Adds the newest history entry of each task. Field changes (✏️, ☑️) are skipped. Check that your comments may be seen by the readers of the file.",
     'set.excel.auto.name': "Update the file automatically",
     'set.excel.auto.desc': "Writes the file again after tasks of the project changed, but only if nobody changed it since the last export. The first export is always started by you.",
+    'set.excel.autoApply.name': "Take over changes from Excel automatically",
+    'set.excel.autoApply.desc': "Without preview: changes, feedback and new rows go into your tasks as soon as the file was saved, each with a history line. If a task was changed in your notes as well, Excel wins. Off: a notice asks you to review the changes.",
+    'set.excel.outlook.name': "Columns “Meeting” and “Outlook”",
+    'set.excel.outlook.desc': "Readers of the file can ask for an Outlook event: “Yes” in the column Outlook creates it in your calendar at the time in the column Meeting (without time: all day; empty: on the due date). A new time moves the event. Needs the sign-in to Microsoft (section Microsoft To Do) and the permission Calendars.ReadWrite.",
+    'set.excel.invite.name': "Invite the owners to these events",
+    'set.excel.invite.desc': "Events asked for in Excel also invite the owners of the task (email from their person note); Outlook sends the invitations at once. The text of the event then leaves out your history. Off: the event is only in your calendar.",
+    'excel.autoApplied': "{project}: {n} changes taken over from Excel.",
+    'excel.modal.event': "Outlook: create event {when}",
+    'excel.modal.eventMove': "Outlook: move event to {when}",
+    'excel.noEventDate': "{task}: no date for the Outlook event. Enter it in the column Meeting or set a due date.",
+    'excel.badEventDate': "{task}: “{text}” in the column Meeting is not a date, for example 15.12.2026 10:00.",
+    'cal.fromExcel': "(asked for in Excel)",
+    'cal.moved': "event moved to {when}",
+    'cal.movedNotice': "Outlook event moved to {when}.",
+    'x.col.meeting': "Meeting",
+    'x.col.outlook': "Outlook",
+    'x.outlook.yes': "Yes",
+    'x.outlook.done': "created",
+    'x.legendAuto': "Please change only Status, Owner, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Changes are taken over into the task list automatically.",
+    'x.legendOutlook': "Outlook “Yes” creates an event at the time in the column Meeting.",
+    'x.info.review': "Every change is reviewed before it is taken over.",
+    'x.info.auto': "Changes are taken over automatically as soon as the file is saved.",
+    'x.info.outlook': "Outlook events: choose “Yes” in the column Outlook and write date and time into the column Meeting, for example 15.12.2026 10:00 or 15.12.2026 10:00-11:00 (without time: all day; empty: on the due date). The column then shows “created”; a new time in the column Meeting moves the event.",
     'set.excel.source.name': "Label of changes from Excel",
     'set.excel.source.desc': "Written after the timestamp of history lines for changes taken over from Excel.",
     'set.excel.heading.name': "Heading for new tasks",
@@ -354,7 +380,7 @@ const I18N = {
     'x.m.week': "Week from",
     'x.metricsNote': "Calculated from the sheet Tasks; Excel updates the numbers and charts with every change.",
     'x.footer': "Created with Tasks Command Center for Obsidian · github.com/eszeem/tasks-command-center",
-    'x.infoText': "This file is created from Obsidian with the plugin Tasks Command Center. The notes in Obsidian are the source; this file is a shared view of them.\nWhat you can change on the sheet Tasks: Status, Owner, Priority, Due, Deadline (text), Link and Feedback. Feedback is collected as a comment.\nNew items: write them into the first empty row of the table, without a number. They get a number when they are taken over.\nEvery change is reviewed before it is taken over. After that the file is written again; changes to layout, other columns or other sheets are not kept.\nOwners: separate several names with commas. Status and priority have drop-down lists.\nPlugin and help: https://github.com/eszeem/tasks-command-center",
+    'x.infoText': "This file is created from Obsidian with the plugin Tasks Command Center. The notes in Obsidian are the source; this file is a shared view of them.\nWhat you can change on the sheet Tasks: Status, Owner, Priority, Due, Deadline (text), Link and Feedback. Feedback is collected as a comment.\nNew items: write them into the first empty row of the table, without a number. They get a number when they are taken over.\n{review} After that the file is written again; changes to layout, other columns or other sheets are not kept.\nOwners: separate several names with commas. Status and priority have drop-down lists.\nPlugin and help: https://github.com/eszeem/tasks-command-center",
     'cmd.insertTimeline': "Insert timeline",
     'tl.prev': "Earlier",
     'tl.next': "Later",
@@ -558,6 +584,25 @@ const I18N = {
     'todo.note.link': "Link",
     'todo.note.history': "History",
     'todo.note.open': "Open in Obsidian",
+    'pl.f.persons': "People",
+    'pl.f.me': "me",
+    'pl.f.keys': "Number",
+    'pl.f.prio': "Priority",
+    'pl.f.date.due': "Due",
+    'pl.f.date.scheduled': "Scheduled",
+    'pl.f.date.created': "Created",
+    'pl.f.date.done': "Done",
+    'pl.f.day': "on",
+    'pl.f.range': "from–to",
+    'pl.f.from': "from",
+    'pl.f.to': "to",
+    'pl.f.reset': "Reset filters",
+    'pl.f.none': "Clear",
+    'pl.f.search': "Search …",
+    'pl.f.nothing': "Nothing found",
+    'pl.f.allShown': "Select all {n} shown",
+    'pl.noMatch': "No tasks match the filters.",
+    'notice.settingsUnreadable': "Tasks Command Center: the settings file could not be read. Changed settings are not saved until you restart Obsidian, so that your file is not overwritten.",
   },
   de: {
     'cmd.changeProject': 'Projekt der Aufgabe wechseln',
@@ -718,7 +763,7 @@ const I18N = {
     'link.caption': "Beschriftung (optional)",
     'w.link': "Link",
     'set.h.excel': "Excel",
-    'set.excel.desc': "Eine Excel-Datei je Projekt, für Team und Kunde: alle Aufgaben des Projekts mit Dashboard und Diagrammen. Änderungen in Excel kommen nach deiner Bestätigung zurück in die Notizen. Nur am Desktop.",
+    'set.excel.desc': "Eine Excel-Datei je Projekt, für Team und Kunde: alle Aufgaben des Projekts mit Dashboard und Diagrammen. Änderungen in Excel kommen zurück in die Notizen, nach deiner Bestätigung oder automatisch (siehe unten). Nur am Desktop.",
     'set.excel.path.desc': "Pfad der Excel-Datei (.xlsx), z. B. in einem Ordner, den OneDrive oder SharePoint abgleicht. Leer: kein Excel für dieses Projekt.",
     'set.excel.logo.name': "Logo",
     'set.excel.logo.desc': "Bild im Vault (PNG oder JPG), das oben im Dashboard erscheint, z. B. dein Firmenlogo.",
@@ -727,6 +772,29 @@ const I18N = {
     'set.excel.latest.desc': "Zeigt den neuesten Verlaufseintrag jeder Aufgabe. Feldänderungen (✏️, ☑️) werden übersprungen. Prüfe, ob die Leser der Datei deine Kommentare sehen dürfen.",
     'set.excel.auto.name': "Datei automatisch aktualisieren",
     'set.excel.auto.desc': "Schreibt die Datei neu, wenn sich Aufgaben des Projekts geändert haben, aber nur, wenn seit dem letzten Export niemand die Datei geändert hat. Den ersten Export startest immer du.",
+    'set.excel.autoApply.name': "Änderungen aus Excel automatisch übernehmen",
+    'set.excel.autoApply.desc': "Ohne Vorschau: Änderungen, Rückmeldungen und neue Zeilen kommen in die Aufgaben, sobald die Datei gespeichert ist, jeweils mit Verlaufszeile. Wurde eine Aufgabe auch in den Notizen geändert, gilt Excel. Aus: ein Hinweis bittet dich, die Änderungen zu prüfen.",
+    'set.excel.outlook.name': "Spalten „Termin“ und „Outlook“",
+    'set.excel.outlook.desc': "Leser der Datei können einen Outlook-Termin anfordern: „Ja“ in der Spalte Outlook legt ihn in deinem Kalender zur Zeit in der Spalte Termin an (ohne Uhrzeit: ganztägig; leer: am Fälligkeitsdatum). Eine neue Zeit verschiebt den Termin. Braucht die Anmeldung bei Microsoft (Abschnitt Microsoft To Do) und die Berechtigung Calendars.ReadWrite.",
+    'set.excel.invite.name': "Verantwortliche zu diesen Terminen einladen",
+    'set.excel.invite.desc': "Termine aus Excel laden auch die Verantwortlichen der Aufgabe ein (E-Mail aus ihrer Personennotiz); Outlook verschickt die Einladungen sofort. Der Termintext lässt dann deinen Verlauf weg. Aus: der Termin steht nur in deinem Kalender.",
+    'excel.autoApplied': "{project}: {n} Änderungen aus Excel übernommen.",
+    'excel.modal.event': "Outlook: Termin {when} anlegen",
+    'excel.modal.eventMove': "Outlook: Termin auf {when} verschieben",
+    'excel.noEventDate': "{task}: Kein Datum für den Outlook-Termin. Bitte in der Spalte Termin eintragen oder ein Fälligkeitsdatum setzen.",
+    'excel.badEventDate': "{task}: „{text}“ in der Spalte Termin ist kein Datum, z. B. 15.12.2026 10:00.",
+    'cal.fromExcel': "(Wunsch aus Excel)",
+    'cal.moved': "Termin auf {when} verschoben",
+    'cal.movedNotice': "Outlook-Termin auf {when} verschoben.",
+    'x.col.meeting': "Termin",
+    'x.col.outlook': "Outlook",
+    'x.outlook.yes': "Ja",
+    'x.outlook.done': "angelegt",
+    'x.legendAuto': "Bitte nur Status, Verantwortlich, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Änderungen werden automatisch in die Aufgabenliste übernommen.",
+    'x.legendOutlook': "„Ja“ in der Spalte Outlook legt einen Termin zur Zeit in der Spalte Termin an.",
+    'x.info.review': "Jede Änderung wird vor dem Übernehmen geprüft.",
+    'x.info.auto': "Änderungen werden automatisch übernommen, sobald die Datei gespeichert ist.",
+    'x.info.outlook': "Outlook-Termine: in der Spalte Outlook „Ja“ wählen und Datum und Uhrzeit in die Spalte Termin schreiben, z. B. 15.12.2026 10:00 oder 15.12.2026 10:00-11:00 (ohne Uhrzeit: ganztägig; leer: am Fälligkeitsdatum). Danach steht dort „angelegt“; eine neue Zeit in der Spalte Termin verschiebt den Termin.",
     'set.excel.source.name': "Kennung von Änderungen aus Excel",
     'set.excel.source.desc': "Steht hinter dem Zeitstempel der Verlaufszeilen für Änderungen aus Excel.",
     'set.excel.heading.name': "Überschrift für neue Aufgaben",
@@ -814,7 +882,7 @@ const I18N = {
     'x.m.week': "Woche ab",
     'x.metricsNote': "Berechnet aus dem Blatt Aufgaben; Excel aktualisiert Zahlen und Diagramme bei jeder Änderung.",
     'x.footer': "Erstellt mit Tasks Command Center für Obsidian · github.com/eszeem/tasks-command-center",
-    'x.infoText': "Diese Datei wird mit dem Plugin Tasks Command Center aus Obsidian erstellt. Maßgeblich sind die Notizen in Obsidian; die Datei ist eine gemeinsame Sicht darauf.\nWas du im Blatt Aufgaben ändern kannst: Status, Verantwortlich, Priorität, Fällig, Bis (Freitext), Link und Rückmeldung. Rückmeldungen werden als Kommentar übernommen.\nNeue Punkte: in die erste freie Zeile der Tabelle schreiben, ohne Nr. Sie bekommen beim Übernehmen eine Nummer.\nJede Änderung wird vor dem Übernehmen geprüft. Danach wird die Datei neu geschrieben; Änderungen an Layout, anderen Spalten oder anderen Blättern bleiben nicht erhalten.\nVerantwortlich: mehrere Namen mit Komma trennen. Status und Priorität haben Auswahllisten.\nPlugin und Hilfe: https://github.com/eszeem/tasks-command-center",
+    'x.infoText': "Diese Datei wird mit dem Plugin Tasks Command Center aus Obsidian erstellt. Maßgeblich sind die Notizen in Obsidian; die Datei ist eine gemeinsame Sicht darauf.\nWas du im Blatt Aufgaben ändern kannst: Status, Verantwortlich, Priorität, Fällig, Bis (Freitext), Link und Rückmeldung. Rückmeldungen werden als Kommentar übernommen.\nNeue Punkte: in die erste freie Zeile der Tabelle schreiben, ohne Nr. Sie bekommen beim Übernehmen eine Nummer.\n{review} Danach wird die Datei neu geschrieben; Änderungen an Layout, anderen Spalten oder anderen Blättern bleiben nicht erhalten.\nVerantwortlich: mehrere Namen mit Komma trennen. Status und Priorität haben Auswahllisten.\nPlugin und Hilfe: https://github.com/eszeem/tasks-command-center",
     'cmd.insertTimeline': "Zeitachse einfügen",
     'tl.prev': "Früher",
     'tl.next': "Später",
@@ -1018,6 +1086,25 @@ const I18N = {
     'todo.note.link': "Link",
     'todo.note.history': "Verlauf",
     'todo.note.open': "In Obsidian öffnen",
+    'pl.f.persons': "Personen",
+    'pl.f.me': "ich",
+    'pl.f.keys': "Nummer",
+    'pl.f.prio': "Priorität",
+    'pl.f.date.due': "Fällig",
+    'pl.f.date.scheduled': "Geplant",
+    'pl.f.date.created': "Angelegt",
+    'pl.f.date.done': "Erledigt",
+    'pl.f.day': "am",
+    'pl.f.range': "von–bis",
+    'pl.f.from': "von",
+    'pl.f.to': "bis",
+    'pl.f.reset': "Filter zurücksetzen",
+    'pl.f.none': "Keine",
+    'pl.f.search': "Suchen …",
+    'pl.f.nothing': "Nichts gefunden",
+    'pl.f.allShown': "Alle {n} Treffer auswählen",
+    'pl.noMatch': "Keine Aufgaben passen zu den Filtern.",
+    'notice.settingsUnreadable': "Tasks Command Center: Die Einstellungsdatei ließ sich nicht lesen. Geänderte Einstellungen werden bis zum nächsten Start von Obsidian nicht gespeichert, damit deine Datei nicht überschrieben wird.",
   },
 };
 
@@ -1468,28 +1555,37 @@ class DashboardChild extends MarkdownRenderChild {
     if (!this.plugin.tasksPlugin()) root.createDiv({ cls: 'tcc-dashboard-note', text: t('dash.noTasks') });
     const only = this.filter.project || '';
     for (const g of model.groups) {
-      const projects = only ? g.projects.filter((p) => p.tag === only) : g.projects;
+      const has = this.filter.has;
+      const projects = g.projects.filter((p) => (!only || p.tag === only) && (!has || has(p.tag)));
       if (!projects.length) continue;
       if (g.name && !only) root.createEl('h2', { cls: 'tcc-group', text: g.name });
       for (const p of projects) {
         const h3 = root.createEl('h3', { cls: 'tcc-project' });
         this.link(h3, p);
         if (p.umbrella) h3.appendText(' (' + t('dash.umbrella') + ')');
-        await this.blocks(root, 'tags include ' + p.tag);
+        await this.blocks(root, 'tags include ' + p.tag, p.tag);
       }
     }
     if (only) return;
+    const has = this.filter.has;
+    if (has && !has('') && !has('*')) return;
     root.createEl('h2', { cls: 'tcc-group', text: t('dash.unassigned') });
-    root.createEl('h3', { cls: 'tcc-project', text: t('dash.noProject') });
-    await this.blocks(root, 'tags do not include ' + C.prefix);
-    root.createEl('h3', { cls: 'tcc-project', text: t('dash.otherProjects') });
-    await this.blocks(root, otherTagsFilter(model.tags));
+    if (!has || has('')) {
+      root.createEl('h3', { cls: 'tcc-project', text: t('dash.noProject') });
+      await this.blocks(root, 'tags do not include ' + C.prefix, '');
+    }
+    if (!has || has('*')) {
+      root.createEl('h3', { cls: 'tcc-project', text: t('dash.otherProjects') });
+      await this.blocks(root, otherTagsFilter(model.tags), '*');
+    }
   }
 
-  async blocks(root, filter) {
+  async blocks(root, filter, tagKey) {
     const split = this.plugin.settings.splitByOwner && !!C.marker;
     const variants = split ? (this.filter.mine ? [['mine', mineFilter()]] : [['mine', mineFilter()], ['others', othersFilter()]]) : [['all', null]];
     for (const [key, ownerFilter] of variants) {
+      // With filters of the view: only the blocks that have matching tasks.
+      if (this.filter.has && tagKey !== undefined && !this.filter.has(tagKey, key)) continue;
       const block = root.createDiv({ cls: 'tcc-block' });
       block.createEl('h4', { cls: 'tcc-block-title', text: t('dash.' + key) });
       const target = block.createDiv({ cls: 'tcc-query' });
@@ -1630,6 +1726,9 @@ class CommandCenterSettingTab extends PluginSettingTab {
           file('excelLogo', 'excel.logo'),
           toggle('excelLatest', 'excel.latest'),
           toggle('excelAuto', 'excel.auto'),
+          toggle('excelAutoApply', 'excel.autoApply'),
+          toggle('excelOutlook', 'excel.outlook'),
+          toggle('excelInvite', 'excel.invite'),
           text('excelSourceLabel', 'excel.source'),
           text('newTaskHeading', 'excel.heading'),
           text('numberMarker', 'excel.number'),
@@ -1913,6 +2012,12 @@ const colIndex = (letters) => {
 const XL_EPOCH = Date.UTC(1899, 11, 30);
 const toSerial = (iso) => (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - XL_EPOCH) / 86400000;
 const fromSerial = (n, d1904) => new Date(XL_EPOCH + (Math.floor(n) + (d1904 ? 1462 : 0)) * 86400000).toISOString().slice(0, 10);
+// Date and time from an Excel serial: 'YYYY-MM-DD' or 'YYYY-MM-DD HH:mm'.
+const fromSerialTime = (n, d1904) => {
+  const mins = Math.round((n - Math.floor(n)) * 1440);
+  const day = fromSerial(n, d1904);
+  return mins ? day + ' ' + String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0') : day;
+};
 const isoDay = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addDays = (iso, n) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + n)).toISOString().slice(0, 10);
 const xq = (s) => '"' + String(s).replace(/"/g, '""') + '"';
@@ -2190,18 +2295,19 @@ const jpegSize = (b) => {
   return null;
 };
 
-// Column definitions of the task table, in order. `latest` is optional.
-const excelColumns = (includeLatest) => [
+// Column definitions of the task table, in order. `latest`, `meeting` and `outlook` are optional.
+const excelColumns = (includeLatest, includeOutlook) => [
   ['nr', 9], ['task', 58], ['owner', 26], ['status', 15], ['prio', 11], ['due', 12], ['deadline', 18], ['link', 18],
+  ...(includeOutlook ? [['meeting', 20], ['outlook', 12]] : []),
   ['created', 12], ['closed', 12], ['source', 30], ...(includeLatest ? [['latest', 48]] : []), ['feedback', 40], ['id', -1],
 ].map(([key, width]) => ({ key, width }));
 
-const BASELINE_KEYS = ['id', 'status', 'owner', 'prio', 'due', 'deadline', 'link', 'task', 'feedback'];
+const BASELINE_KEYS = ['id', 'status', 'owner', 'prio', 'due', 'deadline', 'link', 'task', 'feedback', 'meeting', 'outlook'];
 const EXCEL_MAX_ROW = 5000;
 
 /*
  * model: {
- *   project, tag, exportedAt (Date), today ('YYYY-MM-DD'), includeLatest, version,
+ *   project, tag, exportedAt (Date), today ('YYYY-MM-DD'), includeLatest, includeOutlook, autoApply, version,
  *   status: { todo, progress, done, cancelled } (display names), prios: [names, highest first], prioNormal,
  *   rows: [{ id, nr, task, owner, owners: [], status, statusType, prio, due, deadline, link: { url, label }, created, closed, source, latest, feedback }],
  *   extraRows: [rows typed in Excel that were not taken over, same shape, without id],
@@ -2211,7 +2317,7 @@ const EXCEL_MAX_ROW = 5000;
  */
 const buildWorkbook = (model) => {
   const L = (k, v) => t('x.' + k, v);
-  const cols = excelColumns(model.includeLatest);
+  const cols = excelColumns(model.includeLatest, model.includeOutlook);
   const colOf = (key) => cols.findIndex((c) => c.key === key);
   const letter = (key) => colName(colOf(key));
   const sh = { overview: L('sheet.overview'), tasks: L('sheet.tasks'), metrics: L('sheet.metrics'), info: L('sheet.info'), meta: '_tcc' };
@@ -2227,7 +2333,7 @@ const buildWorkbook = (model) => {
   const ts = new XSheet();
   ts.str(0, 1, L('tasksTitle', { project: model.project }), XS.sheetTitle);
   ts.height(1, 28);
-  ts.str(0, 2, L('legend'), XS.legend);
+  ts.str(0, 2, L(model.autoApply ? 'legendAuto' : 'legend') + (model.includeOutlook ? ' ' + L('legendOutlook') : ''), XS.legend);
   ts.merge(0, 2, cols.length - 2, 2, XS.legend);
   ts.height(2, 42);
   cols.forEach((c, i) => ts.str(i, 4, L('col.' + c.key), XS.head));
@@ -2243,7 +2349,7 @@ const buildWorkbook = (model) => {
       } else if (c.key === 'link') {
         if (r.link && r.link.url) ts.fx(i, y, 'HYPERLINK(' + xq(r.link.url) + ',' + xq(r.link.label || r.link.url) + ')', r.link.label || r.link.url, XS.link);
         else ts.blank(i, y, XS.link);
-      } else if (c.key === 'feedback') ts.str(i, y, v, XS.input);
+      } else if (c.key === 'feedback' || c.key === 'meeting' || c.key === 'outlook') ts.str(i, y, v, XS.input);
       else if (c.key === 'id') ts.str(i, y, v, XS.id);
       else if (c.key === 'task' || c.key === 'owner' || c.key === 'deadline' || c.key === 'source' || c.key === 'latest') ts.str(i, y, v, XS.wrap);
       else ts.str(i, y, v, XS.text);
@@ -2251,7 +2357,6 @@ const buildWorkbook = (model) => {
   });
   const lastRow = Math.max(5, 4 + rows.length);
   const lastCol = colName(cols.length - 1);
-  const area = 'A5:' + colName(cols.length - 2) + EXCEL_MAX_ROW;
   const st = '$' + letter('status') + '5';
   const due = '$' + letter('due') + '5';
   const closedSt = 'OR(' + st + '=' + xq(S.done) + ',' + st + '=' + xq(S.cancelled) + ')';
@@ -2269,10 +2374,11 @@ const buildWorkbook = (model) => {
     rule(dueCol, XD.soon, 'AND(ISNUMBER(' + due + '),' + due + '>=TODAY(),' + due + '<=TODAY()+7,NOT(' + closedSt + '))'),
     rule(prCol, XD.pHigh, 'OR(' + pr + '=' + xq(model.prios[0]) + ',' + pr + '=' + xq(model.prios[1]) + ')'),
     rule(prCol, XD.pMedium, pr + '=' + xq(model.prios[2])),
-    rule(area, XD.closed, closedSt),
   ].join('');
   const listRef = (c, n) => q(sh.info) + '!$' + c + '$5:$' + c + '$' + (4 + n);
-  const dv = '<dataValidations count="2">'
+  const olCol = colOf('outlook') >= 0 ? letter('outlook') + '5:' + letter('outlook') + EXCEL_MAX_ROW : '';
+  const dv = '<dataValidations count="' + (olCol ? 3 : 2) + '">'
+    + (olCol ? '<dataValidation type="list" allowBlank="1" showErrorMessage="0" sqref="' + olCol + '"><formula1>' + xesc(xq(L('outlook.yes'))) + '</formula1></dataValidation>' : '')
     + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + stCol + '"><formula1>' + xesc(listRef('H', 4)) + '</formula1></dataValidation>'
     + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + prCol + '"><formula1>' + xesc(listRef('I', model.prios.length)) + '</formula1></dataValidation>'
     + '</dataValidations>';
@@ -2436,7 +2542,8 @@ const buildWorkbook = (model) => {
   const info = new XSheet();
   info.str(0, 1, L('sheet.info'), XS.sheetTitle);
   info.height(1, 28);
-  const lines = L('infoText').split('\n');
+  const lines = L('infoText', { review: L(model.autoApply ? 'info.auto' : 'info.review') }).split('\n');
+  if (model.includeOutlook) lines.splice(lines.length - 1, 0, L('info.outlook'));
   lines.forEach((line, i) => {
     info.str(0, 3 + i, line, XS.info);
     info.merge(0, 3 + i, 5, 3 + i, XS.info);
@@ -2738,6 +2845,8 @@ const PRIO_WORDS = {
 
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const normKey = (s) => norm(s).toLowerCase();
+// "Yes" in the column Outlook.
+const isYes = (s) => /^(ja|j|yes|y|x|✓|✔)$/i.test(norm(s)) || (!!norm(s) && normKey(s) === normKey(t('x.outlook.yes')));
 
 const splitNames = (s) => norm(s).split(/\s*(?:[,;/&+]|\bund\b|\band\b)\s*/i).map((x) => x.trim()).filter(Boolean);
 
@@ -3001,7 +3110,7 @@ class ExcelSync {
     if (!('tasks-command-center' in info)) return null;
     const labels = new Map();
     for (const lang of ['en', 'de']) {
-      for (const key of ['nr', 'task', 'owner', 'status', 'prio', 'due', 'deadline', 'link', 'created', 'closed', 'source', 'latest', 'feedback', 'id']) {
+      for (const key of ['nr', 'task', 'owner', 'status', 'prio', 'due', 'deadline', 'link', 'meeting', 'outlook', 'created', 'closed', 'source', 'latest', 'feedback', 'id']) {
         labels.set(normKey(I18N[lang]['x.col.' + key]), key);
       }
     }
@@ -3040,6 +3149,7 @@ class ExcelSync {
         if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
         return s ? '?' + s : '';
       }
+      if (key === 'meeting' && typeof x.v === 'number') return fromSerialTime(x.v, wb.date1904);
       if (key === 'link') {
         const f = x.f && /HYPERLINK\(\s*"((?:[^"]|"")*)"/i.exec(x.f);
         if (f) return f[1].replace(/""/g, '"');
@@ -3100,6 +3210,10 @@ class ExcelSync {
   async proposals(tag, file) {
     const statuses = await this.statusNames();
     const parsed = file.parsed;
+    const st = (await this.loadState())[tag] || {};
+    // What was taken over (or turned down) since the last export counts as baseline, so nothing is offered twice.
+    const applied = st.applied || {};
+    const events = st.events || {};
     const current = new Map((await this.rows(tag)).map((r) => [r.id, r]));
     const items = [];
     const notFound = [];
@@ -3112,7 +3226,7 @@ class ExcelSync {
       const id = values.id;
       if (id && parsed.baseline.has(id)) {
         seen.add(id);
-        const base = parsed.baseline.get(id);
+        const base = { ...parsed.baseline.get(id), ...((applied.rows || {})[id] || {}) };
         const vault = current.get(id);
         if (!vault) {
           notFound.push(base.id);
@@ -3134,9 +3248,15 @@ class ExcelSync {
         }
         const fb = norm(values.feedback);
         if (fb && fb !== norm(base.feedback)) changes.push({ key: 'feedback', to: fb });
+        const ol = norm(values.outlook);
+        const when = norm(values.meeting);
+        const ev = events[id];
+        if (!ev && isYes(ol) && (ol !== norm(base.outlook) || when !== norm(base.meeting))) changes.push({ key: 'event', to: when });
+        else if (ev && when && when !== norm(base.meeting) && when !== ev.when) changes.push({ key: 'event', to: when, move: true });
         if (!changes.length) continue;
         const lines = changes.map((c) => ({
-          text: c.key === 'feedback' ? t('excel.modal.feedback') + ': ' + c.to
+          text: c.key === 'event' ? t(c.move ? 'excel.modal.eventMove' : 'excel.modal.event', { when: c.to || '–' })
+            : c.key === 'feedback' ? t('excel.modal.feedback') + ': ' + c.to
             : t(label[c.key]) + ': ' + show(c.key, c.from) + ' → ' + show(c.key, c.to)
               + (c.conflict ? ' ⚠ ' + t('excel.modal.conflict', { value: show(c.key, c.vault) }) : ''),
           warn: !!c.conflict,
@@ -3144,13 +3264,14 @@ class ExcelSync {
         for (const c of changes.filter((x) => x.key === 'owner')) {
           for (const n of this.mapOwners(c.to, people).unmapped) lines.push({ text: t('excel.modal.unmapped', { name: n }), warn: true });
         }
-        items.push({ type: 'update', id, title: (vault.nr ? vault.nr + ' ' : '') + vault.task, changes, lines, conflict: changes.some((c) => c.conflict) });
-      } else if (!id && values.task) {
+        items.push({ type: 'update', id, values, title: (vault.nr ? vault.nr + ' ' : '') + vault.task, changes, lines, conflict: changes.some((c) => c.conflict) });
+      } else if (!id && values.task && !((applied.created || {})[normKey(values.task)] !== undefined || (applied.skipped || {})[normKey(values.task)])) {
         const lines = [];
         for (const key of ['owner', 'status', 'prio', 'due', 'deadline', 'link', 'created']) {
           if (values[key] && !(key === 'due' && values[key][0] === '?')) lines.push({ text: t(label[key]) + ': ' + show(key, values[key]) });
         }
         if (values.feedback) lines.push({ text: t('excel.modal.feedback') + ': ' + values.feedback });
+        if (isYes(values.outlook)) lines.push({ text: t('excel.modal.event', { when: values.meeting || '–' }) });
         for (const n of this.mapOwners(values.owner, people).unmapped) lines.push({ text: t('excel.modal.unmapped', { name: n }), warn: true });
         items.push({ type: 'new', values, title: values.task, lines, conflict: false });
       }
@@ -3223,16 +3344,19 @@ class ExcelSync {
           return false;
         }
         const changedOutside = !st.mtime || Math.abs(existing.mtime - st.mtime) > 1;
-        if (changedOutside && !o.afterImport) {
+        if (changedOutside) {
           const prop = await this.proposals(tag, existing);
           if (prop.items.length) {
-            if (o.auto) this.notifyChanges(tag, existing.mtime);
+            if (this.plugin.settings.excelAutoApply) await this.autoApply(tag, existing, prop);
+            else if (o.auto) this.notifyChanges(tag, existing.mtime);
             else await this.review(tag, existing, prop);
             return false;
           }
         }
-        carry = new Map(existing.parsed.rows.filter((r) => r.values.id).map((r) => [r.values.id, r.values.feedback || '']));
-        extra = existing.parsed.rows.filter((r) => !r.values.id && r.values.task && !(o.taken || new Set()).has(r.row)).map((r) => r.values);
+        // Rows typed in Excel stay in the file until they became tasks.
+        const created = (st.applied || {}).created || {};
+        carry = new Map(existing.parsed.rows.filter((r) => r.values.id).map((r) => [r.values.id, r.values]));
+        extra = existing.parsed.rows.filter((r) => !r.values.id && r.values.task && created[normKey(r.values.task)] === undefined).map((r) => r.values);
       } else if (o.auto) return false;
       if (this.lockFile(path)) {
         if (!o.auto) new Notice(t('excel.locked', { file: name }), 10000);
@@ -3240,16 +3364,27 @@ class ExcelSync {
       }
       const project = await this.project(tag);
       const rows = await this.rows(tag);
-      for (const r of rows) r.feedback = carry.get(r.id) || '';
+      const events = st.events || {};
+      const pending = st.pendingEvents || {};
+      for (const r of rows) {
+        const c = carry.get(r.id) || {};
+        const ev = events[r.id];
+        const want = pending[r.id];
+        r.feedback = c.feedback || '';
+        r.meeting = ev ? ev.when : want ? want.when : c.meeting || '';
+        r.outlook = ev ? t('x.outlook.done') : want ? t('x.outlook.yes') : c.outlook || '';
+      }
       const statuses = await this.statusNames();
       const extraRows = extra.map((v) => ({
         id: '', nr: '', task: v.task, owner: v.owner || '', owners: splitNames(v.owner), status: v.status || statuses.todo,
         statusType: this.statusType(v.status, statuses) || 'TODO', prio: v.prio || '', due: v.due && v.due[0] !== '?' ? v.due : '',
         deadline: v.deadline || '', link: v.link ? { url: v.link, label: autoLabel(v.link) } : null, created: '', closed: '', source: '', latest: '', feedback: v.feedback || '',
+        meeting: v.meeting || '', outlook: v.outlook || '',
       }));
       const now = new Date();
       const model = {
         project: project ? project.name : tag, tag, exportedAt: now, today: isoDay(now), includeLatest: !!this.plugin.settings.excelLatest,
+        includeOutlook: !!this.plugin.settings.excelOutlook && this.plugin.todo.signedIn(), autoApply: !!this.plugin.settings.excelAutoApply,
         version: this.plugin.manifest.version, status: statuses,
         prios: ['0', '1', '2', '3', '4', '5'].map((p) => t('prio.' + PRIO[p][0])), rows, extraRows, logo: await this.logo(tag),
       };
@@ -3258,7 +3393,8 @@ class ExcelSync {
       fs.writeFileSync(tmp, bytes);
       fs.renameSync(tmp, path);
       const stat = fs.statSync(path);
-      state[tag] = { mtime: stat.mtimeMs, hash: this.hashRows(rows), exportedAt: now.toISOString() };
+      state[tag] = { ...(state[tag] || {}), mtime: stat.mtimeMs, hash: this.hashRows(rows), exportedAt: now.toISOString() };
+      delete state[tag].applied;
       await this.saveState();
       this.notified.delete(tag);
       if (!o.auto) new Notice(t('excel.written', { file: name, n: rows.length }));
@@ -3312,24 +3448,144 @@ class ExcelSync {
       time: moment(file.mtime).format(C.dateFmt + ' ' + C.timeFmt), ...prop,
     }, resolve).open());
     if (!chosen) return;
-    const taken = new Set();
+    await this.applyItems(tag, file, chosen, prop.items, false);
+  }
+
+  // Takes over every change without asking (setting "Take over changes from Excel automatically"); Excel wins over edits in the notes.
+  async autoApply(tag, file, prop) {
+    const n = await this.applyItems(tag, file, prop.items, prop.items, true);
+    if (!n) return;
+    const project = await this.project(tag);
+    new Notice(t('excel.autoApplied', { n, project: project ? project.name : tag }), 8000);
+  }
+
+  // Applies the chosen items. Every offered item is remembered until the next export, so that nothing is offered
+  // or created twice while the file cannot be written (for example while it is open in Excel).
+  async applyItems(tag, file, chosen, offered, quiet) {
+    const cfg = (this.plugin.settings.excel || {})[tag] || {};
+    const fileName = this.fileName(this.resolvePath(cfg.path));
+    const state = await this.loadState();
+    const st = (state[tag] = state[tag] || {});
+    const applied = (st.applied = st.applied || {});
+    applied.rows = applied.rows || {};
+    applied.created = applied.created || {};
+    applied.skipped = applied.skipped || {};
+    for (const item of offered) {
+      if (item.type === 'update') applied.rows[item.id] = Object.fromEntries(BASELINE_KEYS.map((k) => [k, norm(item.values[k])]));
+      else applied.skipped[normKey(item.values.task)] = true;
+    }
+    await this.saveState();
     let n = 0;
     for (const item of chosen) {
       try {
-        if (item.type === 'update') n += (await this.applyUpdate(tag, item, file.mtime)) ? 1 : 0;
-        else if (await this.createTask(tag, item.values, file.mtime, this.fileName(this.resolvePath(cfg.path)))) {
-          n++;
-          const row = file.parsed.rows.find((r) => r.values === item.values);
-          if (row) taken.add(row.row);
+        if (item.type === 'update') {
+          if (await this.applyUpdate(tag, item, file.mtime)) {
+            n++;
+            await this.settle();
+          }
+          continue;
+        }
+        const nr = await this.createTask(tag, item.values, file.mtime, fileName);
+        if (!nr) continue;
+        n++;
+        await this.settle();
+        const key = normKey(item.values.task);
+        delete applied.skipped[key];
+        applied.created[key] = nr === true ? '' : nr;
+        if (nr !== true && isYes(item.values.outlook)) {
+          st.pendingEvents = st.pendingEvents || {};
+          st.pendingEvents[nr.toLowerCase()] = { when: norm(item.values.meeting), since: Date.now() };
         }
       } catch (e) {
         console.error('[Tasks Command Center] Excel import', e);
         new Notice(t('excel.failed', { message: String((e && e.message) || e) }), 10000);
       }
     }
-    if (n) new Notice(t('excel.applied', { n }));
-    // Let Tasks pick up the changed lines, then write the file again.
-    window.setTimeout(() => void this.exportProject(tag, { afterImport: true, taken }), 2500);
+    await this.saveState();
+    if (n && !quiet) new Notice(t('excel.applied', { n }));
+    // Let Tasks pick up the changed lines, then create requested events and write the file again.
+    window.setTimeout(() => void this.processPending(tag).then(() => this.exportProject(tag, { auto: quiet })), 2500);
+    return n;
+  }
+
+  // Creates (or moves) the Outlook event requested in the column Outlook. Returns true when done.
+  async outlookEvent(tag, task, change) {
+    const p = this.plugin;
+    const nr = numberOf(task.description) || blockIdOf(task);
+    if (!p.todo.signedIn()) {
+      new Notice(t('cal.signIn'));
+      return false;
+    }
+    let when = parseWhen(change.to);
+    if (!when && norm(change.to)) {
+      new Notice(t('excel.badEventDate', { task: nr, text: norm(change.to) }), 12000);
+      return false;
+    }
+    // Empty column Meeting: all day on the due date.
+    if (!when && !change.move) {
+      const day = isoOfMoment(task.dueDate) || isoOfMoment(task.scheduledDate);
+      if (day) when = { date: day, time: '', end: '' };
+    }
+    if (!when) {
+      new Notice(t('excel.noEventDate', { task: nr }), 12000);
+      return false;
+    }
+    const id = blockIdOf(task);
+    const state = await this.loadState();
+    const st = (state[tag] = state[tag] || {});
+    st.events = st.events || {};
+    const invite = !!p.settings.excelInvite;
+    if (change.move && st.events[id]) {
+      const eventId = await moveEventFor(p, task, st.events[id].id, when, invite);
+      if (!eventId) return false;
+      st.events[id] = { id: eventId, when: formatWhen(when) };
+    } else {
+      const ev = await createEventFor(p, task, when, invite);
+      if (!ev) return false;
+      st.events[id] = { id: ev.id, when: formatWhen(when) };
+    }
+    await this.saveState();
+    return true;
+  }
+
+  // Events requested for new rows: created as soon as Tasks knows the new task. Returns the number created.
+  async processPending(tag) {
+    const state = await this.loadState();
+    const pending = state[tag] && state[tag].pendingEvents;
+    if (!pending || !Object.keys(pending).length) return 0;
+    const all = this.plugin.tasksOf(this.plugin.tasksPlugin());
+    let n = 0;
+    for (const [id, want] of Object.entries(pending)) {
+      const task = all.find((x) => blockIdOf(x) === id);
+      if (!task) {
+        if (Date.now() - (want.since || 0) > 15 * 60000) delete pending[id];
+        continue;
+      }
+      delete pending[id];
+      await this.saveState();
+      if (await this.outlookEvent(tag, task, { to: want.when })) n++;
+    }
+    await this.saveState();
+    return n;
+  }
+
+  // Waits until Tasks has read the files changed just before (at most 2 seconds). Without this, several changes
+  // in a row can see a half-updated task cache: tasks are not found and numbers are given twice.
+  settle() {
+    return new Promise((resolve) => {
+      const ws = this.app.workspace;
+      let timer = 0;
+      const ref = ws.on('obsidian-tasks-plugin:cache-update', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(done, 80);
+      });
+      const done = () => {
+        ws.offref(ref);
+        window.clearTimeout(timer);
+        resolve();
+      };
+      timer = window.setTimeout(done, 2000);
+    });
   }
 
   stampAt(ms) {
@@ -3338,7 +3594,12 @@ class ExcelSync {
 
   async applyUpdate(tag, item, mtime) {
     const p = this.plugin;
-    const task = p.tasksOf(p.tasksPlugin()).find((x) => blockIdOf(x) === item.id);
+    const find = () => p.tasksOf(p.tasksPlugin()).find((x) => blockIdOf(x) === item.id);
+    let task = find();
+    if (!task) {
+      await this.settle();
+      task = find();
+    }
     if (!task) return false;
     const file = this.app.vault.getFileByPath(task.path);
     if (!file) return false;
@@ -3355,9 +3616,14 @@ class ExcelSync {
     let next = cur;
     const today = moment().startOf('day');
     let feedback = '';
+    let event = null;
     for (const c of item.changes) {
       if (c.key === 'feedback') {
         feedback = c.to;
+        continue;
+      }
+      if (c.key === 'event') {
+        event = c;
         continue;
       }
       if (c.key === 'status') {
@@ -3390,7 +3656,7 @@ class ExcelSync {
     const notes = [];
     if (text) notes.push(noteText(text, label, stamp));
     if (feedback) notes.push(noteText(t('w.feedback', { text: quote(feedback) }), label, stamp));
-    if (!notes.length) return false;
+    if (!notes.length) return event ? this.outlookEvent(tag, task, event) : false;
     p.forgetPending(task);
     let ok = false;
     await this.app.vault.process(file, (cur2) => {
@@ -3404,6 +3670,7 @@ class ExcelSync {
       ok = true;
       return ls.join(eol);
     });
+    if (event) await this.outlookEvent(tag, next === cur ? task : next, event);
     return ok;
   }
 
@@ -3416,9 +3683,12 @@ class ExcelSync {
     return m ? m[1].toUpperCase() : '';
   }
 
-  async nextNumber(prefix) {
+  async nextNumber(prefix, freshText) {
     let max = 0;
     const lower = prefix.toLowerCase();
+    for (const m of String(freshText || '').matchAll(/\*\*([A-Z]{1,4})(\d+)\b|\^([a-z]{1,4})(\d+)\b/g)) {
+      if ((m[1] || (m[3] || '').toUpperCase()) === prefix) max = Math.max(max, Number(m[2] || m[4]));
+    }
     for (const f of this.app.vault.getMarkdownFiles()) {
       const blocks = (this.app.metadataCache.getFileCache(f) || {}).blocks || {};
       for (const id of Object.keys(blocks)) {
@@ -3465,7 +3735,7 @@ class ExcelSync {
     const statuses = await this.statusNames();
     const people = await p.people(tag, project ? project.name : null);
     const prefix = project ? await this.projectPrefix(project) : String(p.settings.noProjectPrefix || '').trim().toUpperCase();
-    const nr = prefix ? await this.nextNumber(prefix) : '';
+    const nr = prefix ? await this.nextNumber(prefix, await this.app.vault.read(note)) : '';
     const type = this.statusType(v.status, statuses) || 'TODO';
     const sym = (statuses.list.find((x) => normKey(x.name) === normKey(v.status)) || statuses.list.find((x) => x.type === type) || { symbol: ' ' }).symbol;
     const text = String(v.task).replace(/\*/g, '').trim();
@@ -3553,7 +3823,10 @@ class ExcelSync {
         const file = await this.readFile(path);
         if (file && file.parsed) {
           const prop = await this.proposals(tag, file);
-          if (prop.items.length) this.notifyChanges(tag, mtime);
+          if (prop.items.length && this.plugin.settings.excelAutoApply) await this.autoApply(tag, file, prop);
+          else if (prop.items.length) this.notifyChanges(tag, mtime);
+          // Taken over already, but the file could not be written yet (open in Excel): try again.
+          else if (st.applied) await this.exportProject(tag, { auto: true });
           else {
             st.mtime = mtime;
             await this.saveState();
@@ -3561,7 +3834,8 @@ class ExcelSync {
         }
         continue;
       }
-      if (this.plugin.settings.excelAuto && this.hashRows(await this.rows(tag)) !== st.hash) await this.exportProject(tag, { auto: true });
+      if (await this.processPending(tag)) await this.exportProject(tag, { auto: true });
+      else if (this.plugin.settings.excelAuto && this.hashRows(await this.rows(tag)) !== st.hash) await this.exportProject(tag, { auto: true });
     }
   }
 }
@@ -4234,6 +4508,8 @@ class TimelineChild extends MarkdownRenderChild {
     this.offset = 0;
     this.dragging = false;
     this.busy = false;
+    // Optional extra filter (task → boolean), set by the view.
+    this.match = null;
   }
 
   onload() {
@@ -4277,6 +4553,7 @@ class TimelineChild extends MarkdownRenderChild {
       const tag = (x.tags || []).find((g) => g.startsWith(C.prefix)) || '';
       if (this.projects.length && !this.projects.includes(tag)) continue;
       if (this.mine && !isMine(x.description)) continue;
+      if (this.match && !this.match(x)) continue;
       const due = isoOfMoment(x.dueDate);
       const sch = isoOfMoment(x.scheduledDate);
       const st = isoOfMoment(x.startDate);
@@ -4520,6 +4797,13 @@ class TimelineChild extends MarkdownRenderChild {
 const PL_BLOCK = 'tasks-command-center-planner';
 const PL_VIEWS = ['list', 'timeline', 'calendar', 'agenda', 'kanban', 'heatmap', 'time'];
 
+const PL_NO_FILTER = { persons: [], keys: [], prios: [], field: 'due', range: false, from: '', to: '' };
+const TASKS_PRIO = { 0: 'highest', 1: 'high', 2: 'medium', 3: 'none', 4: 'low', 5: 'lowest' };
+
+// Owners of a task as plain names, without brackets and without the mark for assumed owners.
+const ownerNames = (desc) => ownerTokens(desc).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1'))
+  .map((o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o).trim()).filter(Boolean);
+
 const plOptions = (source) => {
   const o = {};
   for (const line of String(source || '').split('\n')) {
@@ -4549,15 +4833,34 @@ class PlannerChild extends MarkdownRenderChild {
     this.busy = false;
     this.again = false;
     this.dragging = false;
+    this.f = { ...PL_NO_FILTER };
+    this.options = { persons: [], keys: [] };
+    this.listHits = new Set();
+    this.pop = null;
+    this.soon = null;
   }
 
   onload() {
     this.plugin.timelines.add(this);
+    const doc = this.containerEl.ownerDocument;
+    // A click outside the open filter list closes it; so does Escape.
+    this.registerDomEvent(doc, 'mousedown', (ev) => {
+      if (!this.pop) return;
+      const el = ev.target;
+      if (el && this.pop.el.contains(el)) return;
+      if (el && typeof el.closest === 'function' && el.closest('[data-tcc-pop="' + this.pop.key + '"]')) return;
+      this.closePop();
+    });
+    this.registerDomEvent(doc, 'keydown', (ev) => {
+      if (ev.key === 'Escape' && this.pop) this.closePop();
+    });
     void this.render();
   }
 
   onunload() {
     this.plugin.timelines.delete(this);
+    this.closePop();
+    if (this.soon) window.clearTimeout(this.soon);
   }
 
   refresh() {
@@ -4593,6 +4896,10 @@ class PlannerChild extends MarkdownRenderChild {
     this.projectList = model.groups.flatMap((g) => g.projects);
     const today = isoDay(new Date());
     const out = [];
+    const people = new Map();
+    const keys = new Map();
+    let mine = 0;
+    this.listHits = new Set();
     for (const x of p.tasksOf(p.tasksPlugin())) {
       const type = x.status.type;
       const open = type === 'TODO' || type === 'IN_PROGRESS';
@@ -4600,6 +4907,14 @@ class PlannerChild extends MarkdownRenderChild {
       const tag = (x.tags || []).find((g) => g.startsWith(C.prefix)) || '';
       if (this.project && tag !== this.project) continue;
       if (this.mine && !isMine(x.description)) continue;
+      // Choices for the filters come from the tasks before these filters apply.
+      const me = isMine(x.description);
+      if (me) mine++;
+      for (const n of ownerNames(x.description)) if (n !== C.me) people.set(n, (people.get(n) || 0) + 1);
+      const number = numberOf(x.description);
+      if (number && !keys.has(number)) keys.set(number, plainLinks(plainTitle(coreText(x.description)).replace(/^[A-Z]{1,4}\d+\s+/, '')));
+      if (!this.matches(x)) continue;
+      if (open) this.listHits.add((!tag ? '' : names.has(tag) ? tag : '*') + '|' + (me ? 'mine' : 'others'));
       const due = isoOfMoment(x.dueDate);
       out.push({
         task: x, tag, open, type, key: x.path + '|' + x.taskLocation.lineNumber,
@@ -4611,7 +4926,212 @@ class PlannerChild extends MarkdownRenderChild {
       });
     }
     out.sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr)) || a.text.localeCompare(b.text));
+    const persons = Array.from(people, ([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
+    if (C.me) persons.unshift({ name: C.me, count: mine });
+    this.options = {
+      persons,
+      keys: Array.from(keys, ([nr, text]) => ({ nr, text })).sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr))),
+    };
     return out;
+  }
+
+  /* --- filters: persons, date, priority, number --- */
+
+  filtersActive() {
+    const f = this.f;
+    return !!(f.persons.length || f.keys.length || f.prios.length || f.from || f.to);
+  }
+
+  dateOf(x, field) {
+    if (field === 'scheduled') return isoOfMoment(x.scheduledDate);
+    if (field === 'created') return isoOfMoment(x.createdDate);
+    if (field === 'done') return isoOfMoment(x.doneDate) || isoOfMoment(x.cancelledDate);
+    return isoOfMoment(x.dueDate);
+  }
+
+  // Whether a task passes the filters (the list uses the same rules as Tasks query lines, see queryLines).
+  matches(x) {
+    const f = this.f;
+    const desc = x.description || '';
+    if (f.persons.length && !f.persons.some((n) => (C.me && n === C.me ? isMine(desc) : ownerNames(desc).includes(n)))) return false;
+    if (f.prios.length && !f.prios.includes(String(x.priority))) return false;
+    if (f.keys.length && !f.keys.includes(numberOf(desc))) return false;
+    if (f.from || f.to) {
+      const d = this.dateOf(x, f.field);
+      if (!d || (f.from && d < f.from) || (f.to && d > f.to)) return false;
+    }
+    return true;
+  }
+
+  queryLines() {
+    const f = this.f;
+    const lines = [];
+    const any = (parts) => (parts.length === 1 ? parts[0] : parts.map((x) => '(' + x + ')').join(' OR '));
+    if (f.persons.length && C.marker) {
+      const m = escapeRegExp(C.marker);
+      lines.push(any(f.persons.map((n) => {
+        if (C.me && n === C.me) return mineFilter();
+        if (C.everyone.includes(n)) return 'description regex matches /' + m + '[^#]*\\b' + escapeRegExp(n) + '\\b/';
+        // [[Name]], [[Name|…]] or [Name]; Tasks refuses nested quantifiers, so the pattern stays flat.
+        return 'description regex matches /' + m + '[^#]*\\[\\[?' + escapeRegExp(n) + '[\\]|]/';
+      })));
+    }
+    if (f.prios.length) lines.push(any(f.prios.map((p) => 'priority is ' + TASKS_PRIO[p])));
+    if (f.keys.length) lines.push('description regex matches /^\\s*\\*\\*(' + f.keys.map(escapeRegExp).join('|') + ')\\b/');
+    if (f.from || f.to) {
+      const k = ['scheduled', 'created', 'done'].includes(f.field) ? f.field : 'due';
+      if (f.from && f.to) lines.push(f.from === f.to ? k + ' on ' + f.from : k + ' in ' + f.from + ' ' + f.to);
+      else if (f.from) lines.push(k + ' on or after ' + f.from);
+      else lines.push(k + ' on or before ' + f.to);
+    }
+    return lines;
+  }
+
+  hasHits(tag, variant) {
+    if (variant === undefined || variant === 'all') return this.listHits.has(tag + '|mine') || this.listHits.has(tag + '|others');
+    return this.listHits.has(tag + '|' + variant);
+  }
+
+  filterBar(bar) {
+    const f = this.f;
+    const o = this.options;
+    const label = (name, list) => name + (list.length ? ': ' + (list.length <= 2 ? list.join(', ') : list.length) : '') + ' ▾';
+    const meName = (n) => (C.me && n === C.me ? t('pl.f.me') : n);
+    this.popButton(bar, 'persons', label(t('pl.f.persons'), f.persons.map(meName)), f.persons.length > 0, () => ({
+      title: t('pl.f.persons'), search: true, selected: f.persons, set: (v) => { f.persons = v; },
+      options: o.persons.map((x) => ({ value: x.name, label: C.me && x.name === C.me ? x.name + ' (' + t('pl.f.me') + ')' : x.name, hint: String(x.count) })),
+    }));
+    this.popButton(bar, 'keys', label(t('pl.f.keys'), f.keys), f.keys.length > 0, () => ({
+      title: t('pl.f.keys'), search: true, all: true, selected: f.keys, set: (v) => { f.keys = v; },
+      options: o.keys.map((x) => ({ value: x.nr, label: x.nr, hint: x.text })),
+    }));
+    this.popButton(bar, 'prios', label(t('pl.f.prio'), f.prios.map((p) => PRIO[p][1])), f.prios.length > 0, () => ({
+      title: t('pl.f.prio'), search: false, selected: f.prios, set: (v) => { f.prios = v; },
+      options: ['0', '1', '2', '3', '4', '5'].map((p) => ({ value: p, label: PRIO[p][1] + ' ' + t('prio.' + PRIO[p][0]) })),
+    }));
+    if (this.view === 'list' && f.field === 'done') f.field = 'due';
+    const field = bar.createEl('select', { cls: 'dropdown' });
+    for (const k of ['due', 'scheduled', 'created'].concat(this.view === 'list' ? [] : ['done'])) field.createEl('option', { value: k, text: t('pl.f.date.' + k) });
+    field.value = f.field;
+    field.addEventListener('change', () => {
+      f.field = field.value;
+      if (f.from || f.to) this.refresh();
+    });
+    const mode = bar.createEl('select', { cls: 'dropdown' });
+    mode.createEl('option', { value: 'day', text: t('pl.f.day') });
+    mode.createEl('option', { value: 'range', text: t('pl.f.range') });
+    mode.value = f.range ? 'range' : 'day';
+    mode.addEventListener('change', () => {
+      f.range = mode.value === 'range';
+      if (!f.range) f.to = f.from;
+      this.refresh();
+    });
+    const from = bar.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': f.range ? t('pl.f.from') : t('pl.f.day') } });
+    from.value = f.from;
+    from.addEventListener('change', () => {
+      f.from = from.value;
+      if (!f.range) f.to = from.value;
+      this.refresh();
+    });
+    if (f.range) {
+      bar.createSpan({ cls: 'tcc-pl-dash', text: '–' });
+      const to = bar.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': t('pl.f.to') } });
+      to.value = f.to;
+      to.addEventListener('change', () => {
+        f.to = to.value;
+        this.refresh();
+      });
+    }
+    if (this.filtersActive()) {
+      const reset = bar.createEl('button', { cls: 'tcc-pl-reset', text: '✕ ' + t('pl.f.reset') });
+      reset.addEventListener('click', () => {
+        this.f = { ...PL_NO_FILTER };
+        this.closePop();
+        this.refresh();
+      });
+    }
+  }
+
+  popButton(bar, key, text, active, spec) {
+    const b = bar.createEl('button', { text, cls: active ? 'is-active' : '', attr: { 'data-tcc-pop': key } });
+    b.addEventListener('click', () => {
+      if (this.pop && this.pop.key === key) this.closePop();
+      else this.openPop(b, key, spec());
+    });
+    return b;
+  }
+
+  // A checklist with search below a button. Changes apply at once; it stays open until a click outside.
+  openPop(anchor, key, spec) {
+    this.closePop();
+    const doc = anchor.ownerDocument;
+    const el = doc.body.createDiv({ cls: 'tcc-pop' });
+    const r = anchor.getBoundingClientRect();
+    el.setCssProps({ '--tcc-pop-x': Math.round(Math.max(8, Math.min(r.left, doc.body.clientWidth - 360))) + 'px', '--tcc-pop-y': Math.round(r.bottom + 4) + 'px' });
+    this.pop = { key, el };
+    let selected = new Set(spec.selected);
+    const head = el.createDiv({ cls: 'tcc-pop-head' });
+    head.createSpan({ text: spec.title });
+    const clear = head.createEl('button', { cls: 'tcc-pop-link', text: t('pl.f.none') });
+    const search = spec.search ? el.createEl('input', { cls: 'tcc-pop-search', attr: { type: 'search', placeholder: t('pl.f.search') } }) : null;
+    const tools = spec.all ? el.createDiv({ cls: 'tcc-pop-tools' }) : null;
+    const list = el.createDiv({ cls: 'tcc-pop-list' });
+    const apply = () => {
+      spec.set(Array.from(selected));
+      this.refreshSoon();
+    };
+    const draw = () => {
+      const q = search ? search.value.trim().toLowerCase() : '';
+      const shown = spec.options.filter((x) => !q || x.label.toLowerCase().includes(q) || String(x.hint || '').toLowerCase().includes(q));
+      list.empty();
+      for (const x of shown.slice(0, 500)) {
+        const row = list.createEl('label', { cls: 'tcc-pop-item' });
+        const cb = row.createEl('input', { attr: { type: 'checkbox' } });
+        cb.checked = selected.has(x.value);
+        row.createSpan({ cls: 'tcc-pop-label', text: x.label });
+        if (x.hint) row.createSpan({ cls: 'tcc-pop-hint', text: x.hint });
+        cb.addEventListener('change', () => {
+          if (cb.checked) selected.add(x.value);
+          else selected.delete(x.value);
+          apply();
+        });
+      }
+      if (!shown.length) list.createDiv({ cls: 'tcc-pop-empty', text: t('pl.f.nothing') });
+      if (tools) {
+        tools.empty();
+        if (q && shown.length) {
+          tools.createEl('button', { cls: 'tcc-pop-link', text: t('pl.f.allShown', { n: shown.length }) }).addEventListener('click', () => {
+            for (const x of shown) selected.add(x.value);
+            apply();
+            draw();
+          });
+        }
+      }
+    };
+    clear.addEventListener('click', () => {
+      selected = new Set();
+      apply();
+      draw();
+    });
+    if (search) {
+      search.addEventListener('input', draw);
+      window.setTimeout(() => search.focus(), 0);
+    }
+    draw();
+  }
+
+  closePop() {
+    if (!this.pop) return;
+    this.pop.el.remove();
+    this.pop = null;
+  }
+
+  refreshSoon() {
+    if (this.soon) window.clearTimeout(this.soon);
+    this.soon = window.setTimeout(() => {
+      this.soon = null;
+      this.refresh();
+    }, 350);
   }
 
   /* --- frame --- */
@@ -4633,7 +5153,7 @@ class PlannerChild extends MarkdownRenderChild {
         this.view = v;
         if (!this.sourcePath) {
           this.plugin.settings.lastView = v;
-          void this.plugin.saveData(this.plugin.settings);
+          if (!this.plugin.settingsUnreadable) void this.plugin.saveData(this.plugin.settings);
         }
         this.refresh();
       });
@@ -4649,15 +5169,25 @@ class PlannerChild extends MarkdownRenderChild {
     });
     this.toggle(bar, t('tl.mine'), this.mine, () => { this.mine = !this.mine; });
     this.toggle(bar, t('tl.done'), this.done, () => { this.done = !this.done; });
+    if (this.view !== 'time') this.filterBar(root.createDiv({ cls: 'tcc-tl-toolbar tcc-pl-filters tcc-pl-more' }));
     const body = root.createDiv({ cls: 'tcc-pl-body' });
+    const active = this.filtersActive() && this.view !== 'time';
+    if (active && ['list', 'calendar', 'agenda', 'kanban', 'heatmap'].includes(this.view) && !this.listHits.size && !items.length) {
+      body.createDiv({ cls: 'tcc-dashboard-note', text: t('pl.noMatch') });
+    }
     if (this.view === 'list') {
       const holder = body.createDiv();
-      this.sub = this.addChild(new DashboardChild(this.plugin, 'sort by description\nshow tree\nhide tags\nhide created date', holder, this.sourcePath, { project: this.project, mine: this.mine }));
+      const src = ['sort by description', 'show tree', 'hide tags', 'hide created date'].concat(active ? this.queryLines() : []).join('\n');
+      this.sub = this.addChild(new DashboardChild(this.plugin, src, holder, this.sourcePath, {
+        project: this.project, mine: this.mine, has: active ? (tag, variant) => this.hasHits(tag, variant) : null,
+      }));
     } else if (this.view === 'time') await renderTimeStats(this, body);
     else if (this.view === 'timeline') {
       const holder = body.createDiv();
       const src = ['zoom: month', 'group: project', 'embedded: true', 'mine: ' + this.mine, 'done: ' + this.done, this.project ? 'project: ' + this.project : ''].join('\n');
-      this.sub = this.addChild(new TimelineChild(this.plugin, src, holder, this.sourcePath));
+      const tl = new TimelineChild(this.plugin, src, holder, this.sourcePath);
+      tl.match = active ? (x) => this.matches(x) : null;
+      this.sub = this.addChild(tl);
     } else if (this.view === 'calendar') this.calendar(body, items);
     else if (this.view === 'agenda') this.agenda(body, items);
     else if (this.view === 'kanban') await this.kanban(body, items);
@@ -5079,65 +5609,141 @@ class EventModal extends Modal {
   }
 }
 
-// Opens the dialog for a task and creates the event in Outlook; writes a history line under the task.
-const createOutlookEvent = async (plugin, task) => {
-  if (!plugin.todo.signedIn()) {
-    new Notice(t('cal.signIn'));
-    return;
-  }
-  const desc = task.description || '';
-  const nr = numberOf(desc);
-  const text = plainLinks(plainTitle(coreText(desc)).replace(/^[A-Z]{1,4}\d+\s+/, ''));
+// Owners of a task with the email from their person note (you are left out).
+const eventPeople = (plugin, task) => {
   const md = plugin.app.metadataCache;
   const people = [];
-  for (const name of ownersOf(desc)) {
+  for (const name of ownersOf(task.description || '')) {
     if (C.me && name === C.me) continue;
     const file = md.getFirstLinkpathDest(name, task.path);
     const fm = file ? (md.getFileCache(file) || {}).frontmatter || {} : {};
     const email = asList(fm.email).map(String).find((e) => e.includes('@')) || '';
     people.push({ name, email, checked: true });
   }
-  const history = await plugin.todo.history(task);
-  const project = ((await plugin.projectEntries()).find((p) => (task.tags || []).includes(p.tag)) || {}).name || '';
-  const want = await plugin.todo.desired(task, history, project);
-  const due = isoOfMoment(task.dueDate) || isoOfMoment(task.scheduledDate) || isoDay(new Date());
-  const r = await new Promise((resolve) => new EventModal(plugin.app, {
-    subject: ((nr ? nr + ' ' : '') + text).slice(0, 250), date: due, people, body: want.body,
-  }, resolve).open());
-  if (!r) return;
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  let start;
-  let end;
-  if (r.allDay) {
-    const winZone = WIN_ZONES[zone] || 'UTC';
-    start = { dateTime: r.date + 'T00:00:00', timeZone: winZone };
-    end = { dateTime: addDays(r.date, 1) + 'T00:00:00', timeZone: winZone };
-  } else {
-    const s = new Date(r.date + 'T' + r.time + ':00');
-    const e = new Date(s.getTime() + r.duration * 60000);
-    start = { dateTime: s.toISOString().replace(/\.\d+Z$/, ''), timeZone: 'UTC' };
-    end = { dateTime: e.toISOString().replace(/\.\d+Z$/, ''), timeZone: 'UTC' };
+  return people;
+};
+
+const eventSubject = (task) => {
+  const desc = task.description || '';
+  const nr = numberOf(desc);
+  const text = plainLinks(plainTitle(coreText(desc)).replace(/^[A-Z]{1,4}\d+\s+/, ''));
+  return ((nr ? nr + ' ' : '') + text).slice(0, 250);
+};
+
+// Start and end for Graph: all-day events in the Windows time zone, others in UTC.
+const eventTimes = (date, allDay, time, duration) => {
+  if (allDay) {
+    const winZone = WIN_ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'UTC';
+    return { start: { dateTime: date + 'T00:00:00', timeZone: winZone }, end: { dateTime: addDays(date, 1) + 'T00:00:00', timeZone: winZone } };
   }
+  const s = new Date(date + 'T' + time + ':00');
+  const e = new Date(s.getTime() + duration * 60000);
+  return {
+    start: { dateTime: s.toISOString().replace(/\.\d+Z$/, ''), timeZone: 'UTC' },
+    end: { dateTime: e.toISOString().replace(/\.\d+Z$/, ''), timeZone: 'UTC' },
+  };
+};
+
+const eventWhen = (r) => moment(r.date).format(C.dateFmt) + (r.allDay ? '' : ' ' + r.time + ' (' + t('cal.minutes', { n: r.duration }) + ')');
+
+// Creates the event in Outlook and writes a history line under the task. Returns the event or null.
+const postEvent = async (plugin, task, r, suffix) => {
   const event = {
-    subject: r.subject, body: { contentType: 'text', content: r.body }, start, end, isAllDay: r.allDay,
+    subject: r.subject, body: { contentType: 'text', content: r.body }, ...eventTimes(r.date, r.allDay, r.time, r.duration), isAllDay: r.allDay,
     isReminderOn: r.reminder !== null, attendees: r.attendees.map((a) => ({ emailAddress: { address: a.email, name: a.name }, type: 'required' })),
   };
+  if (r.allDay) event.showAs = 'free';
   if (r.reminder !== null) event.reminderMinutesBeforeStart = r.reminder;
   if (r.teams) {
     event.isOnlineMeeting = true;
     event.onlineMeetingProvider = 'teamsForBusiness';
   }
+  let created;
   try {
-    await plugin.todo.graph('POST', '/me/events', event, CAL_SCOPE);
+    created = await plugin.todo.graph('POST', '/me/events', event, CAL_SCOPE);
   } catch (e) {
     new Notice(t('cal.failed', { message: String((e && e.message) || e) }), 12000);
-    return;
+    return null;
   }
-  const when = moment(r.date).format(C.dateFmt) + (r.allDay ? '' : ' ' + r.time + ' (' + t('cal.minutes', { n: r.duration }) + ')');
+  const when = eventWhen(r);
   const who = r.attendees.map((a) => a.name).join(', ');
-  const line = t('cal.history', { when }) + (who ? ', ' + t('cal.invited', { who }) : '');
+  const line = t('cal.history', { when }) + (who ? ', ' + t('cal.invited', { who }) : '') + (suffix ? ' ' + suffix : '');
   await plugin.addNoteToFile(task, line, plugin.settings.calendarSourceLabel || '📆 Outlook');
   new Notice(t('cal.done', { when }));
+  return created;
+};
+
+// Text like "15.12.2026 10:00-11:00", "2026-12-15", "Freitag 9:30" → { date, time, end }, or null.
+const parseWhen = (text) => {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  const d = parseDate(s, isoDay(new Date()));
+  if (!d) return null;
+  const rest = s.slice(0, d.from) + ' ' + s.slice(d.to);
+  const tm = /(\d{1,2}):(\d{2})(?:\s*(?:-|–|bis|to)\s*(\d{1,2}):(\d{2}))?/.exec(rest);
+  const hm = (h, m) => String(Math.min(23, Number(h))).padStart(2, '0') + ':' + m;
+  return { date: d.iso, time: tm ? hm(tm[1], tm[2]) : '', end: tm && tm[3] ? hm(tm[3], tm[4]) : '' };
+};
+
+// The same back as text for the Excel column, in a form parseWhen reads again.
+const formatWhen = (w) => {
+  const f = /^(DD\.MM\.YYYY|YYYY-MM-DD)$/.test(C.dateFmt) ? C.dateFmt : 'YYYY-MM-DD';
+  return moment(w.date).format(f) + (w.time ? ' ' + w.time + (w.end ? '-' + w.end : '') : '');
+};
+
+const whenMinutes = (w) => {
+  if (!w.time || !w.end) return 30;
+  const m = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+  return Math.max(15, m(w.end) - m(w.time));
+};
+
+// Creates an event without dialog (requested in Excel). invite: the owners are invited, the text leaves out the history.
+const createEventFor = async (plugin, task, when, invite) => {
+  const project = ((await plugin.projectEntries()).find((p) => (task.tags || []).includes(p.tag)) || {}).name || '';
+  const history = invite ? [] : await plugin.todo.history(task);
+  const want = await plugin.todo.desired(task, history, project);
+  const attendees = invite ? eventPeople(plugin, task).filter((x) => x.email).map((x) => ({ name: x.name, email: x.email })) : [];
+  return postEvent(plugin, task, {
+    subject: eventSubject(task), date: when.date, allDay: !when.time, time: when.time || '09:00', duration: whenMinutes(when),
+    reminder: when.time ? 15 : 1080, teams: false, attendees, body: want.body,
+  }, t('cal.fromExcel'));
+};
+
+// Moves an event created before; if it was deleted in Outlook, a new one is created. Returns the event id or ''.
+const moveEventFor = async (plugin, task, id, when, invite) => {
+  const allDay = !when.time;
+  try {
+    await plugin.todo.graph('PATCH', '/me/events/' + encodeURIComponent(id), {
+      ...eventTimes(when.date, allDay, when.time || '09:00', whenMinutes(when)), isAllDay: allDay, showAs: allDay ? 'free' : 'busy',
+    }, CAL_SCOPE);
+  } catch (e) {
+    if (e && e.status === 404) {
+      const ev = await createEventFor(plugin, task, when, invite);
+      return ev ? ev.id : '';
+    }
+    new Notice(t('cal.failed', { message: String((e && e.message) || e) }), 12000);
+    return '';
+  }
+  const label = eventWhen({ date: when.date, allDay, time: when.time, duration: whenMinutes(when) });
+  await plugin.addNoteToFile(task, t('cal.moved', { when: label }) + ' ' + t('cal.fromExcel'), plugin.settings.calendarSourceLabel || '📆 Outlook');
+  new Notice(t('cal.movedNotice', { when: label }));
+  return id;
+};
+
+// Opens the dialog for a task and creates the event in Outlook; writes a history line under the task.
+const createOutlookEvent = async (plugin, task) => {
+  if (!plugin.todo.signedIn()) {
+    new Notice(t('cal.signIn'));
+    return;
+  }
+  const history = await plugin.todo.history(task);
+  const project = ((await plugin.projectEntries()).find((p) => (task.tags || []).includes(p.tag)) || {}).name || '';
+  const want = await plugin.todo.desired(task, history, project);
+  const due = isoOfMoment(task.dueDate) || isoOfMoment(task.scheduledDate) || isoDay(new Date());
+  const r = await new Promise((resolve) => new EventModal(plugin.app, {
+    subject: eventSubject(task), date: due, people: eventPeople(plugin, task), body: want.body,
+  }, resolve).open());
+  if (r) await postEvent(plugin, task, r);
 };
 
 /* ---------- Time tracking and Pomodoro ---------- */
@@ -5990,13 +6596,34 @@ class TasksCommandCenter extends obsidian.Plugin {
   /* --- Settings --- */
 
   async loadSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    let data = await this.loadData();
+    // A settings file that exists but cannot be read (for example while OneDrive or iCloud replaces it) must not be
+    // overwritten with the defaults: read it again a few times; if that fails, nothing is saved until the next start.
+    this.settingsUnreadable = false;
+    const path = this.manifest.dir + '/data.json';
+    const adapter = this.app.vault.adapter;
+    for (let i = 0; !data && i < 6 && (await adapter.exists(path)); i++) {
+      if (i) await pause(500);
+      try {
+        const raw = await adapter.read(path);
+        data = raw.trim() ? JSON.parse(raw) : {};
+      } catch {
+        data = null;
+      }
+    }
+    if (!data && (await adapter.exists(path))) {
+      this.settingsUnreadable = true;
+      console.error('[Tasks Command Center] settings file could not be read: ' + path);
+      new Notice(t('notice.settingsUnreadable'), 0);
+    }
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
     this.settings.excel = { ...(this.settings.excel || {}) };
     this.settings.todoLists = { ...(this.settings.todoLists || {}) };
     compile(this.settings);
   }
 
   async saveSettings() {
+    if (this.settingsUnreadable) return;
     await this.saveData(this.settings);
     compile(this.settings);
     this.projectCache = null;
@@ -7119,6 +7746,7 @@ class TasksCommandCenter extends obsidian.Plugin {
 TasksCommandCenter.internals = {
   compile, buildWorkbook, zipFiles, unzipFiles, readWorkbook, linkOf, autoLabel, setLinkInDescription, setOwnersInDescription,
   setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C, showTaskMenu, parseCapture,
+  parseWhen, formatWhen,
 };
 
 module.exports = TasksCommandCenter;

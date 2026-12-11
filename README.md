@@ -9,12 +9,13 @@ Every meeting leaves action items behind, spread over dozens of notes. Who owns 
 | | |
 | --- | --- |
 | 🧭 **One view for everything** | List, timeline, calendar, agenda, kanban, heatmap and time statistics in one tab |
+| 🔎 **Filters** | By project, people, number, priority and date, in every view |
 | 👥 **Owners** | Assign and remove people with one click, the people of the project first |
 | 🕓 **Automatic history** | Every change you make is written under the task: when, and what changed |
 | ⏱ **Pomodoro and time tracking** | A timer per task, the minutes go into the history, with statistics |
 | ⚡ **Quick menu and quick capture** | Right-click any task; capture a new one in a single line |
 | 🔗 **Links to your tools** | A Jira issue or an Azure DevOps work item right in the task |
-| 📊 **Excel per project** | A shared file for your team and customer, with charts, and a reviewed way back |
+| 📊 **Excel per project** | A shared file for your team and customer, with charts; their changes come back by themselves |
 | ☑️ **Microsoft To Do** | Your own tasks in To Do; done, due date and star come back |
 | 📆 **Outlook events** | Turn a task into a calendar entry, with attendees, text and reminder |
 
@@ -24,13 +25,19 @@ Desktop and mobile, English and German. No telemetry; the network is only used f
 
 ## 🧭 The view
 
-Open **Tasks Command Center** from the ribbon or the command palette. One tab, seven views, shared filters for project, *Only mine* and *Show done*.
+Open **Tasks Command Center** from the ribbon or the command palette. One tab, seven views, shared filters for project, people, number, priority and date, *Only mine* and *Show done*.
 
 ### List
 
 Your project dashboard: every project note becomes a block, split into *My tasks* and *Others’ tasks*, grouped by folder. New project notes appear by themselves. Each task is a calm card with owners, history, priority, dates and its source.
 
 ![List with cards, owners and history](docs/images/list.jpg)
+
+### Filters
+
+People, numbers and priorities are checklists with a search field; pick as many as you like. The date filter works on the due, scheduled, created or done date, for one day or a range that may be open at either end. In the list the filters become lines of the Tasks queries, so counts, the edit dialog and everything else keep working; projects without matching tasks are left out. *Reset filters* clears them.
+
+![Filters for people, number, priority and date](docs/images/filters.jpg)
 
 ### Timeline
 
@@ -114,13 +121,15 @@ One `.xlsx` per project, for example in a folder that OneDrive or SharePoint sha
 - **Tasks** as an Excel table with drop-down lists, red overdue dates, filters and frozen headers.
 - **Metrics** with the formulas behind the charts, live in Excel, and **Info** on how to work with the file.
 
-Your team may change status, owner, priority, due date, deadline, link and feedback, and add new rows. The plugin notices the change, shows every difference in a preview, and takes over only what you tick, with a history line `📊 Excel: …`. New rows become numbered tasks; feedback becomes a comment. Conflicts are marked. It never overwrites a file it did not create, never writes while Excel on the same computer has the file open, and writes atomically. Desktop only.
+Your team may change status, owner, priority, due date, deadline, link and feedback, and add new rows. The plugin notices the change as soon as the file is saved and takes it over, each change with a history line `📊 Excel: …`: automatically, or after you reviewed every difference in a preview (setting *Take over changes from Excel automatically*). New rows become numbered tasks; feedback becomes a comment. Done rows stay readable. It never overwrites a file it did not create, never writes while Excel on the same computer has the file open, and writes atomically. Desktop only.
+
+**Outlook events from Excel.** With the columns *Meeting* and *Outlook*, readers of the file can ask for an event: “Yes” in *Outlook* creates it in your calendar at the time in *Meeting*, for example `15.12.2026 10:00` or `15.12.2026 10:00-11:00` (without a time: all day; empty: on the due date). The column then says “created”, and a new time moves the event. Optionally the owners are invited.
 
 ## ☑️ Microsoft To Do and 📆 Outlook
 
 Your own open tasks appear in Microsoft To Do, one list per project. Completed, due date and star come back into your notes (`☑️ To Do: done`), the title stays yours. Whatever you write in To Do below the line *Open in Obsidian* is kept. A dry run shows the plan before anything changes; existing entries whose title starts with the task number are linked instead of created twice.
 
-Right-click a task → *Create Outlook event*: subject, date, time, duration, reminder, Teams meeting, attendees from the e-mail addresses in your person notes, and the task with its history as text.
+Right-click a task → *Create Outlook event*: subject, date, time, duration, reminder, Teams meeting, attendees from the e-mail addresses in your person notes, and the task with its history as text. Events can also be asked for in the Excel file (see above).
 
 **Setup (once).** Microsoft requires an app registration; the settings tab walks you through it:
 
@@ -133,7 +142,7 @@ The token stays in Obsidian’s secret storage on your device, not in your vault
 
 ## ⚙️ Settings
 
-Everything that depends on your conventions is a setting: owner marker, your person note, words for everyone, placeholders, people folder, project tag prefix, projects folder and how project notes are found, order of groups and projects, history labels and date formats, the word for informal deadlines, card layout and status styles, Excel (logo per project, paths, numbering, heading for new tasks), To Do (lists per project, dry run, start date, interval), and Pomodoro (lengths, rounds, sound).
+Everything that depends on your conventions is a setting: owner marker, your person note, words for everyone, placeholders, people folder, project tag prefix, projects folder and how project notes are found, order of groups and projects, history labels and date formats, the word for informal deadlines, card layout and status styles, Excel (path and logo per project, numbering, heading for new tasks, automatic takeover, the columns *Meeting* and *Outlook*, invitations), To Do (lists per project, dry run, start date, interval), and Pomodoro (lengths, rounds, sound).
 
 ## Requirements
 

@@ -1179,3 +1179,84 @@ input.tcc-path-input {
   display: flex;
   gap: var(--size-2-2);
 }
+
+/* ---------- Filters of the view: people, number, priority, date ---------- */
+.tcc-pl-more {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tcc-pl-more .tcc-pl-date {
+  width: auto;
+}
+.tcc-pl-dash,
+.tcc-pl-reset {
+  color: var(--text-muted);
+}
+.tcc-pop {
+  position: fixed;
+  left: var(--tcc-pop-x);
+  top: var(--tcc-pop-y);
+  z-index: var(--layer-menu);
+  width: 340px;
+  max-height: min(440px, calc(100vh - var(--tcc-pop-y) - 16px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  font-size: var(--font-ui-small);
+}
+.tcc-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: var(--font-semibold);
+}
+.tcc-pop .tcc-pop-link {
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 0 4px;
+  height: auto;
+  color: var(--text-accent);
+  font-size: var(--font-ui-smaller);
+  cursor: pointer;
+}
+.tcc-pop-search {
+  width: 100%;
+}
+.tcc-pop-list {
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tcc-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.tcc-pop-item:hover {
+  background: var(--background-modifier-hover);
+}
+.tcc-pop-label {
+  white-space: nowrap;
+}
+.tcc-pop-hint {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tcc-pop-empty {
+  color: var(--text-muted);
+  padding: 6px 4px;
+}
