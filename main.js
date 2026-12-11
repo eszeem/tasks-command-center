@@ -246,6 +246,28 @@ const I18N = {
     'set.intro.name': "Tasks Command Center",
     'set.intro.desc': "Turns Tasks into a command center for your projects and meetings: dashboard, owners, history, comments, Microsoft To Do and Excel.",
     'set.intro.thanks': "Built on the wonderful Tasks plugin by Clare Macrae, Ilyas Landikov and Martin Schenck. Without their work this would not exist. Thank you!",
+    'set.intro.f.view': "One view",
+    'set.intro.f.view.desc': "List, timeline, calendar, agenda, kanban, heatmap and time",
+    'set.intro.f.filters': "Filters",
+    'set.intro.f.filters.desc': "Project, people, number, priority and date",
+    'set.intro.f.owners': "Owners",
+    'set.intro.f.owners.desc': "Add and remove people with one click",
+    'set.intro.f.history': "History",
+    'set.intro.f.history.desc': "Every change and comment under the task",
+    'set.intro.f.time': "Pomodoro and time",
+    'set.intro.f.time.desc': "A timer per task, with statistics",
+    'set.intro.f.quick': "Quick menu and capture",
+    'set.intro.f.quick.desc': "Right-click any task; capture one in a single line",
+    'set.intro.f.links': "Links to your tools",
+    'set.intro.f.links.desc': "Jira, Azure DevOps or GitHub right in the task",
+    'set.intro.f.excel': "Excel per project",
+    'set.intro.f.excel.desc': "For team and customer; their changes come back",
+    'set.intro.f.todo': "Microsoft To Do",
+    'set.intro.f.todo.desc': "Your own tasks in To Do, in both directions",
+    'set.intro.f.outlook': "Outlook events",
+    'set.intro.f.outlook.desc': "From a task or asked for in Excel",
+    'set.intro.guide': "Guide with pictures",
+    'set.intro.news': "What’s new in {version}",
     'set.intro.tasks': "Tasks on GitHub",
     'set.intro.docs': "Tasks documentation",
     'set.intro.sponsor': "Support Tasks",
@@ -603,6 +625,7 @@ const I18N = {
     'pl.f.allShown': "Select all {n} shown",
     'pl.noMatch': "No tasks match the filters.",
     'notice.settingsUnreadable': "Tasks Command Center: the settings file could not be read. Changed settings are not saved until you restart Obsidian, so that your file is not overwritten.",
+    'pl.f.remove': "Remove this filter",
   },
   de: {
     'cmd.changeProject': 'Projekt der Aufgabe wechseln',
@@ -748,6 +771,28 @@ const I18N = {
     'set.intro.name': "Tasks Command Center",
     'set.intro.desc': "Macht aus Tasks eine Kommandozentrale für Projekte und Besprechungen: Dashboard, Verantwortliche, Verlauf, Kommentare, Microsoft To Do und Excel.",
     'set.intro.thanks': "Gebaut auf dem großartigen Plugin Tasks von Clare Macrae, Ilyas Landikov und Martin Schenck. Ohne ihre Arbeit gäbe es das hier nicht. Danke!",
+    'set.intro.f.view': "Eine Ansicht",
+    'set.intro.f.view.desc': "Liste, Zeitachse, Kalender, Agenda, Kanban, Heatmap und Zeit",
+    'set.intro.f.filters': "Filter",
+    'set.intro.f.filters.desc': "Projekt, Personen, Nummer, Priorität und Datum",
+    'set.intro.f.owners': "Verantwortliche",
+    'set.intro.f.owners.desc': "Personen mit einem Klick zuweisen und entfernen",
+    'set.intro.f.history': "Verlauf",
+    'set.intro.f.history.desc': "Jede Änderung und jeder Kommentar unter der Aufgabe",
+    'set.intro.f.time': "Pomodoro und Zeit",
+    'set.intro.f.time.desc': "Ein Timer je Aufgabe, mit Statistik",
+    'set.intro.f.quick': "Schnellmenü und Schnellerfassung",
+    'set.intro.f.quick.desc': "Rechtsklick auf jede Aufgabe; neue Aufgabe in einer Zeile",
+    'set.intro.f.links': "Links zu deinen Tools",
+    'set.intro.f.links.desc': "Jira, Azure DevOps oder GitHub direkt in der Aufgabe",
+    'set.intro.f.excel': "Excel je Projekt",
+    'set.intro.f.excel.desc': "Für Team und Kunde; ihre Änderungen kommen zurück",
+    'set.intro.f.todo': "Microsoft To Do",
+    'set.intro.f.todo.desc': "Deine eigenen Aufgaben in To Do, in beide Richtungen",
+    'set.intro.f.outlook': "Outlook-Termine",
+    'set.intro.f.outlook.desc': "Aus einer Aufgabe oder per Wunsch in Excel",
+    'set.intro.guide': "Anleitung mit Bildern",
+    'set.intro.news': "Neu in {version}",
     'set.intro.tasks': "Tasks auf GitHub",
     'set.intro.docs': "Tasks-Dokumentation",
     'set.intro.sponsor': "Tasks unterstützen",
@@ -1105,6 +1150,7 @@ const I18N = {
     'pl.f.allShown': "Alle {n} Treffer auswählen",
     'pl.noMatch': "Keine Aufgaben passen zu den Filtern.",
     'notice.settingsUnreadable': "Tasks Command Center: Die Einstellungsdatei ließ sich nicht lesen. Geänderte Einstellungen werden bis zum nächsten Start von Obsidian nicht gespeichert, damit deine Datei nicht überschrieben wird.",
+    'pl.f.remove': "Diesen Filter entfernen",
   },
 };
 
@@ -1633,6 +1679,20 @@ class CommandCenterSettingTab extends PluginSettingTab {
           setting.settingEl.addClass('tcc-intro');
           setting.setName(t('set.intro.name')).setDesc(createFragment((f) => {
             f.createDiv({ text: t('set.intro.desc') });
+            const grid = f.createDiv({ cls: 'tcc-intro-grid' });
+            const features = [['layout-dashboard', 'view'], ['filter', 'filters'], ['users', 'owners'], ['history', 'history'], ['timer', 'time'],
+              ['zap', 'quick'], ['link', 'links'], ['sheet', 'excel'], ['list-checks', 'todo'], ['calendar-plus', 'outlook']];
+            for (const [icon, key] of features) {
+              const tile = grid.createDiv({ cls: 'tcc-intro-tile' });
+              setIcon(tile.createSpan({ cls: 'tcc-intro-icon' }), icon);
+              const box = tile.createDiv();
+              box.createDiv({ cls: 'tcc-intro-title', text: t('set.intro.f.' + key) });
+              box.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.f.' + key + '.desc') });
+            }
+            const actions = f.createDiv({ cls: 'tcc-intro-actions' });
+            actions.createEl('button', { cls: 'mod-cta', text: t('cmd.openView') }).addEventListener('click', () => void plugin.openView());
+            actions.createEl('a', { href: 'https://github.com/eszeem/tasks-command-center/blob/main/docs/guide.md', text: t('set.intro.guide') });
+            actions.createEl('a', { href: 'https://github.com/eszeem/tasks-command-center/releases', text: t('set.intro.news', { version: plugin.manifest.version }) });
             f.createDiv({ cls: 'tcc-intro-thanks', text: t('set.intro.thanks') });
             const links = f.createDiv({ cls: 'tcc-intro-links' });
             const add = (href, text) => {
@@ -4992,60 +5052,111 @@ class PlannerChild extends MarkdownRenderChild {
     return this.listHits.has(tag + '|' + variant);
   }
 
+  // Whether any filter of the toolbar is set (project, only mine, show done and the filters above).
+  anyFilter() {
+    return !!(this.project || this.mine || this.done || this.filtersActive());
+  }
+
+  // All filters in one row. A set filter gets its own ✕; "Reset filters" clears all of them.
   filterBar(bar) {
     const f = this.f;
     const o = this.options;
-    const label = (name, list) => name + (list.length ? ': ' + (list.length <= 2 ? list.join(', ') : list.length) : '') + ' ▾';
-    const meName = (n) => (C.me && n === C.me ? t('pl.f.me') : n);
-    this.popButton(bar, 'persons', label(t('pl.f.persons'), f.persons.map(meName)), f.persons.length > 0, () => ({
-      title: t('pl.f.persons'), search: true, selected: f.persons, set: (v) => { f.persons = v; },
-      options: o.persons.map((x) => ({ value: x.name, label: C.me && x.name === C.me ? x.name + ' (' + t('pl.f.me') + ')' : x.name, hint: String(x.count) })),
-    }));
-    this.popButton(bar, 'keys', label(t('pl.f.keys'), f.keys), f.keys.length > 0, () => ({
-      title: t('pl.f.keys'), search: true, all: true, selected: f.keys, set: (v) => { f.keys = v; },
-      options: o.keys.map((x) => ({ value: x.nr, label: x.nr, hint: x.text })),
-    }));
-    this.popButton(bar, 'prios', label(t('pl.f.prio'), f.prios.map((p) => PRIO[p][1])), f.prios.length > 0, () => ({
-      title: t('pl.f.prio'), search: false, selected: f.prios, set: (v) => { f.prios = v; },
-      options: ['0', '1', '2', '3', '4', '5'].map((p) => ({ value: p, label: PRIO[p][1] + ' ' + t('prio.' + PRIO[p][0]) })),
-    }));
-    if (this.view === 'list' && f.field === 'done') f.field = 'due';
-    const field = bar.createEl('select', { cls: 'dropdown' });
-    for (const k of ['due', 'scheduled', 'created'].concat(this.view === 'list' ? [] : ['done'])) field.createEl('option', { value: k, text: t('pl.f.date.' + k) });
-    field.value = f.field;
-    field.addEventListener('change', () => {
-      f.field = field.value;
-      if (f.from || f.to) this.refresh();
-    });
-    const mode = bar.createEl('select', { cls: 'dropdown' });
-    mode.createEl('option', { value: 'day', text: t('pl.f.day') });
-    mode.createEl('option', { value: 'range', text: t('pl.f.range') });
-    mode.value = f.range ? 'range' : 'day';
-    mode.addEventListener('change', () => {
-      f.range = mode.value === 'range';
-      if (!f.range) f.to = f.from;
-      this.refresh();
-    });
-    const from = bar.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': f.range ? t('pl.f.from') : t('pl.f.day') } });
-    from.value = f.from;
-    from.addEventListener('change', () => {
-      f.from = from.value;
-      if (!f.range) f.to = from.value;
-      this.refresh();
-    });
-    if (f.range) {
-      bar.createSpan({ cls: 'tcc-pl-dash', text: '–' });
-      const to = bar.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': t('pl.f.to') } });
-      to.value = f.to;
-      to.addEventListener('change', () => {
-        f.to = to.value;
+    const chip = (set) => bar.createSpan({ cls: 'tcc-fchip' + (set ? ' is-set' : '') });
+    const clearX = (wrap, clear) => {
+      const x = wrap.createEl('button', { cls: 'clickable-icon tcc-fchip-x', attr: { 'aria-label': t('pl.f.remove') } });
+      setIcon(x, 'x');
+      x.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        clear();
+        this.closePop();
         this.refresh();
       });
+    };
+    const pw = chip(!!this.project);
+    const sel = pw.createEl('select', { cls: 'dropdown' });
+    sel.createEl('option', { text: t('pl.allProjects'), value: '' });
+    for (const pr of this.projectList || []) sel.createEl('option', { text: pr.name, value: pr.tag });
+    sel.value = this.project;
+    sel.addEventListener('change', () => {
+      this.project = sel.value;
+      this.refresh();
+    });
+    if (this.project) clearX(pw, () => { this.project = ''; });
+    if (this.view !== 'time') {
+      const mw = chip(this.mine);
+      this.toggle(mw, t('tl.mine'), this.mine, () => { this.mine = !this.mine; });
+      if (this.mine) clearX(mw, () => { this.mine = false; });
+      const dw = chip(this.done);
+      this.toggle(dw, t('tl.done'), this.done, () => { this.done = !this.done; });
+      if (this.done) clearX(dw, () => { this.done = false; });
+      const label = (name, list) => name + (list.length ? ': ' + (list.length <= 2 ? list.join(', ') : list.length) : '') + ' ▾';
+      const meName = (n) => (C.me && n === C.me ? t('pl.f.me') : n);
+      const ppl = chip(f.persons.length > 0);
+      this.popButton(ppl, 'persons', label(t('pl.f.persons'), f.persons.map(meName)), f.persons.length > 0, () => ({
+        title: t('pl.f.persons'), search: true, selected: f.persons, set: (v) => { f.persons = v; },
+        options: o.persons.map((x) => ({ value: x.name, label: C.me && x.name === C.me ? x.name + ' (' + t('pl.f.me') + ')' : x.name, hint: String(x.count) })),
+      }));
+      if (f.persons.length) clearX(ppl, () => { f.persons = []; });
+      const kw = chip(f.keys.length > 0);
+      this.popButton(kw, 'keys', label(t('pl.f.keys'), f.keys), f.keys.length > 0, () => ({
+        title: t('pl.f.keys'), search: true, all: true, selected: f.keys, set: (v) => { f.keys = v; },
+        options: o.keys.map((x) => ({ value: x.nr, label: x.nr, hint: x.text })),
+      }));
+      if (f.keys.length) clearX(kw, () => { f.keys = []; });
+      const prw = chip(f.prios.length > 0);
+      this.popButton(prw, 'prios', label(t('pl.f.prio'), f.prios.map((p) => PRIO[p][1])), f.prios.length > 0, () => ({
+        title: t('pl.f.prio'), search: false, selected: f.prios, set: (v) => { f.prios = v; },
+        options: ['0', '1', '2', '3', '4', '5'].map((p) => ({ value: p, label: PRIO[p][1] + ' ' + t('prio.' + PRIO[p][0]) })),
+      }));
+      if (f.prios.length) clearX(prw, () => { f.prios = []; });
+      if (this.view === 'list' && f.field === 'done') f.field = 'due';
+      const dt = chip(!!(f.from || f.to));
+      const field = dt.createEl('select', { cls: 'dropdown' });
+      for (const k of ['due', 'scheduled', 'created'].concat(this.view === 'list' ? [] : ['done'])) field.createEl('option', { value: k, text: t('pl.f.date.' + k) });
+      field.value = f.field;
+      field.addEventListener('change', () => {
+        f.field = field.value;
+        if (f.from || f.to) this.refresh();
+      });
+      const mode = dt.createEl('select', { cls: 'dropdown' });
+      mode.createEl('option', { value: 'day', text: t('pl.f.day') });
+      mode.createEl('option', { value: 'range', text: t('pl.f.range') });
+      mode.value = f.range ? 'range' : 'day';
+      mode.addEventListener('change', () => {
+        f.range = mode.value === 'range';
+        if (!f.range) f.to = f.from;
+        this.refresh();
+      });
+      const from = dt.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': f.range ? t('pl.f.from') : t('pl.f.day') } });
+      from.value = f.from;
+      from.addEventListener('change', () => {
+        f.from = from.value;
+        if (!f.range) f.to = from.value;
+        this.refresh();
+      });
+      if (f.range) {
+        dt.createSpan({ cls: 'tcc-pl-dash', text: '–' });
+        const to = dt.createEl('input', { cls: 'tcc-pl-date', attr: { type: 'date', 'aria-label': t('pl.f.to') } });
+        to.value = f.to;
+        to.addEventListener('change', () => {
+          f.to = to.value;
+          this.refresh();
+        });
+      }
+      if (f.from || f.to) clearX(dt, () => {
+        f.from = '';
+        f.to = '';
+      });
     }
-    if (this.filtersActive()) {
-      const reset = bar.createEl('button', { cls: 'tcc-pl-reset', text: '✕ ' + t('pl.f.reset') });
+    if (this.anyFilter()) {
+      const reset = bar.createEl('button', { cls: 'tcc-pl-reset' });
+      setIcon(reset.createSpan({ cls: 'tcc-pl-reset-icon' }), 'filter-x');
+      reset.appendText(t('pl.f.reset'));
       reset.addEventListener('click', () => {
         this.f = { ...PL_NO_FILTER };
+        this.project = '';
+        this.mine = false;
+        this.done = false;
         this.closePop();
         this.refresh();
       });
@@ -5158,18 +5269,7 @@ class PlannerChild extends MarkdownRenderChild {
         this.refresh();
       });
     }
-    const bar = root.createDiv({ cls: 'tcc-tl-toolbar tcc-pl-filters' });
-    const sel = bar.createEl('select', { cls: 'dropdown' });
-    sel.createEl('option', { text: t('pl.allProjects'), value: '' });
-    for (const pr of this.projectList || []) sel.createEl('option', { text: pr.name, value: pr.tag });
-    sel.value = this.project;
-    sel.addEventListener('change', () => {
-      this.project = sel.value;
-      this.refresh();
-    });
-    this.toggle(bar, t('tl.mine'), this.mine, () => { this.mine = !this.mine; });
-    this.toggle(bar, t('tl.done'), this.done, () => { this.done = !this.done; });
-    if (this.view !== 'time') this.filterBar(root.createDiv({ cls: 'tcc-tl-toolbar tcc-pl-filters tcc-pl-more' }));
+    this.filterBar(root.createDiv({ cls: 'tcc-tl-toolbar tcc-pl-filters' }));
     const body = root.createDiv({ cls: 'tcc-pl-body' });
     const active = this.filtersActive() && this.view !== 'time';
     if (active && ['list', 'calendar', 'agenda', 'kanban', 'heatmap'].includes(this.view) && !this.listHits.size && !items.length) {
@@ -6323,6 +6423,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.logQueue = Promise.resolve();
     this.dashboards = new Set();
     this.settingsVersion = 0;
+    this.windowDocs = new Set();
     await this.loadSettings();
     this.excel = new ExcelSync(this);
     this.todo = new TodoSync(this);
@@ -6434,14 +6535,16 @@ class TasksCommandCenter extends obsidian.Plugin {
     // Result on completion: Tasks reports every change of its task cache; a window only appears
     // if the user clicked shortly before (checkbox, status menu, Tasks dialog).
     this.registerEvent(this.app.workspace.on('obsidian-tasks-plugin:cache-update', () => this.onTasksUpdated()));
-    this.registerDomEvent(activeDocument, 'click', (ev) => this.trackAction(ev), true);
-    this.registerDomEvent(activeDocument, 'keydown', (ev) => {
-      if (ev.key === 'Enter' && ev.target instanceof Element && ev.target.closest('form.tasks-modal')) this.actionAt = Date.now();
-    }, true);
-    this.registerDomEvent(activeDocument, 'contextmenu', (ev) => {
-      this.lastMenu = { x: ev.clientX, y: ev.clientY, t: Date.now() };
-      this.trackChangeTarget(ev.target, true);
-    }, true);
+    this.forEachWindow((doc) => {
+      this.registerDomEvent(doc, 'click', (ev) => this.trackAction(ev), true);
+      this.registerDomEvent(doc, 'keydown', (ev) => {
+        if (ev.key === 'Enter' && ev.target instanceof Element && ev.target.closest('form.tasks-modal')) this.actionAt = Date.now();
+      }, true);
+      this.registerDomEvent(doc, 'contextmenu', (ev) => {
+        this.lastMenu = { x: ev.clientX, y: ev.clientY, t: Date.now() };
+        this.trackChangeTarget(ev.target, true);
+      }, true);
+    });
     this.registerEvent(this.app.workspace.on('editor-menu', (menu, editor, info) => {
       const lines = this.linesForMenu(editor);
       if (!lines.length) return;
@@ -6472,8 +6575,10 @@ class TasksCommandCenter extends obsidian.Plugin {
         }
       }
     }));
-    this.registerDomEvent(activeDocument, 'mousedown', (ev) => this.onPointer(ev, false), true);
-    this.registerDomEvent(activeDocument, 'click', (ev) => this.onPointer(ev, true), true);
+    this.forEachWindow((doc) => {
+      this.registerDomEvent(doc, 'mousedown', (ev) => this.onPointer(ev, false), true);
+      this.registerDomEvent(doc, 'click', (ev) => this.onPointer(ev, true), true);
+    });
 
     const modalObserver = new MutationObserver((muts) => {
       for (const m of muts) {
@@ -6485,12 +6590,13 @@ class TasksCommandCenter extends obsidian.Plugin {
         }
       }
     });
-    modalObserver.observe(activeDocument.body, { childList: true });
+    this.forEachWindow((doc) => modalObserver.observe(doc.body, { childList: true }));
     this.register(() => modalObserver.disconnect());
 
-    this.applyBodyClasses(activeDocument);
-    this.registerEvent(this.app.workspace.on('window-open', (win) => this.applyBodyClasses(win.doc)));
-    this.register(() => activeDocument.body.removeClasses(BODY_CLASSES));
+    this.forEachWindow((doc) => this.applyBodyClasses(doc));
+    this.register(() => {
+      for (const doc of this.windowDocs) doc.body.removeClasses(BODY_CLASSES);
+    });
 
     this.app.workspace.onLayoutReady(() => {
       void this.ensurePatched();
@@ -6525,7 +6631,7 @@ class TasksCommandCenter extends obsidian.Plugin {
         return true;
       },
     });
-    this.registerDomEvent(activeDocument, 'contextmenu', (ev) => {
+    this.forEachWindow((doc) => this.registerDomEvent(doc, 'contextmenu', (ev) => {
       const el = ev.target instanceof Element ? ev.target : null;
       if (!el || el.closest('input.task-list-item-checkbox, .tcc-pl-chip, .tcc-pl-card, .tcc-pl-entry, .tcc-tl-row, a')) return;
       const li = el.closest('li.plugin-tasks-list-item');
@@ -6533,7 +6639,7 @@ class TasksCommandCenter extends obsidian.Plugin {
       if (!task) return;
       ev.preventDefault();
       showTaskMenu(this, ev, task);
-    });
+    }));
 
     // Timeline: code block, live refresh when tasks change.
     this.timelines = new Set();
@@ -6628,8 +6734,23 @@ class TasksCommandCenter extends obsidian.Plugin {
     compile(this.settings);
     this.projectCache = null;
     this.settingsVersion++;
-    this.applyBodyClasses(activeDocument);
+    for (const doc of this.windowDocs) this.applyBodyClasses(doc);
     for (const d of this.dashboards) void d.refresh();
+  }
+
+  // Runs a setup for the main window now and for every window with notes that opens later.
+  forEachWindow(setup) {
+    const done = new Set();
+    const add = (doc) => {
+      if (!doc || !doc.body || done.has(doc)) return;
+      done.add(doc);
+      this.windowDocs.add(doc);
+      setup(doc);
+    };
+    // The workspace lives in the main window, also while the settings window is the active one.
+    add(this.app.workspace.containerEl.ownerDocument);
+    this.app.workspace.iterateAllLeaves((leaf) => add(leaf.view && leaf.view.containerEl ? leaf.view.containerEl.ownerDocument : null));
+    this.registerEvent(this.app.workspace.on('window-open', (win) => add(win.doc)));
   }
 
   applyBodyClasses(doc) {
@@ -7695,7 +7816,7 @@ class TasksCommandCenter extends obsidian.Plugin {
   onModal(container, attempt) {
     const form = container.querySelector('form.tasks-modal');
     if (!form) {
-      if (attempt < 10) window.setTimeout(() => this.onModal(container, attempt + 1), 50);
+      if (attempt < 40 && container.isConnected) window.setTimeout(() => this.onModal(container, attempt + 1), 50);
       return;
     }
     if (form.dataset.tcc) return;

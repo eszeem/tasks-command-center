@@ -273,7 +273,17 @@ body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul > li:not(.t
 body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history {
   margin-top: 0.15em;
   margin-bottom: 0.25em;
+  padding-inline-start: 24px;
 }
+/* Heading "History:" in the column of the other labels */
+body.tcc-card-layout .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before {
+  display: block;
+  margin-inline-start: -24px;
+  color: var(--text-faint);
+  font-size: var(--tcc-detail-size);
+}
+body.tcc-card-layout.tcc-lang-en .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before { content: "History:"; }
+body.tcc-card-layout.tcc-lang-de .plugin-tasks-list-item > .tasks-list-text > ul.tcc-history::before { content: "Verlauf:"; }
 
 /* Task count of a query: small and right-aligned */
 body.tcc-card-layout .block-language-tasks .task-count {
@@ -1180,17 +1190,48 @@ input.tcc-path-input {
   gap: var(--size-2-2);
 }
 
-/* ---------- Filters of the view: people, number, priority, date ---------- */
-.tcc-pl-more {
-  flex-wrap: wrap;
-  gap: 6px;
+/* ---------- Filters of the view: one row, a ✕ for each set filter ---------- */
+.tcc-pl-filters .tcc-fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
-.tcc-pl-more .tcc-pl-date {
+.tcc-pl-filters .tcc-fchip.is-set > select,
+.tcc-pl-filters .tcc-fchip.is-set > .tcc-pl-date {
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+.tcc-pl-filters .tcc-pl-date {
   width: auto;
+  font-size: var(--font-ui-small);
 }
-.tcc-pl-dash,
-.tcc-pl-reset {
+.tcc-tl-toolbar button.tcc-fchip-x {
+  padding: 2px;
   color: var(--text-muted);
+  background: none;
+  box-shadow: none;
+}
+.tcc-tl-toolbar button.tcc-fchip-x:hover {
+  color: var(--text-normal);
+}
+.tcc-fchip-x svg {
+  width: 14px;
+  height: 14px;
+}
+.tcc-pl-dash {
+  color: var(--text-muted);
+}
+.tcc-tl-toolbar button.tcc-pl-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+}
+.tcc-pl-reset-icon {
+  display: inline-flex;
+}
+.tcc-pl-reset-icon svg {
+  width: 14px;
+  height: 14px;
 }
 .tcc-pop {
   position: fixed;
@@ -1259,4 +1300,41 @@ input.tcc-path-input {
 .tcc-pop-empty {
   color: var(--text-muted);
   padding: 6px 4px;
+}
+
+/* ---------- Start page in the settings ---------- */
+.tcc-intro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--size-4-2) var(--size-4-4);
+  margin: var(--size-4-3) 0;
+}
+.tcc-intro-tile {
+  display: flex;
+  gap: var(--size-2-3);
+  align-items: flex-start;
+}
+.tcc-intro-icon {
+  display: inline-flex;
+  padding-top: 2px;
+  color: var(--interactive-accent);
+}
+.tcc-intro-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.tcc-intro-title {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+.tcc-intro-text {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.tcc-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-3);
+  align-items: center;
+  margin: var(--size-4-2) 0 var(--size-4-3);
 }

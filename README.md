@@ -2,7 +2,7 @@
 
 **Turn the [Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) plugin into a command center for your projects and meetings.**
 
-![Timeline of all open tasks with due dates](docs/images/timeline.jpg)
+![Timeline of all open tasks with due dates](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/timeline.jpg)
 
 Every meeting leaves action items behind, spread over dozens of notes. Who owns what? What is overdue in which project? What did I work on this week? Tasks Command Center answers these questions without a new task format. Your tasks stay plain checkbox lines in your notes, Tasks keeps doing the querying, and this plugin adds what project work needs:
 
@@ -21,6 +21,8 @@ Every meeting leaves action items behind, spread over dozens of notes. Who owns 
 
 Desktop and mobile, English and German. No telemetry; the network is only used for the optional Microsoft features, and only with Microsoft.
 
+📖 **[The guide](https://github.com/eszeem/tasks-command-center/blob/main/docs/guide.md)** explains every feature and setting, with screenshots.
+
 ---
 
 ## 🧭 The view
@@ -29,15 +31,15 @@ Open **Tasks Command Center** from the ribbon or the command palette. One tab, s
 
 ### List
 
-Your project dashboard: every project note becomes a block, split into *My tasks* and *Others’ tasks*, grouped by folder. New project notes appear by themselves. Each task is a calm card with owners, history, priority, dates and its source.
+Your project dashboard: every project note becomes a block, split into *My tasks* and *Others’ tasks*, grouped by folder. New project notes appear by themselves. Each task is a calm card with owners, its history, priority, dates and its source.
 
-![List with cards, owners and history](docs/images/list.jpg)
+![List with cards, owners and history](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/list.jpg)
 
 ### Filters
 
-People, numbers and priorities are checklists with a search field; pick as many as you like. The date filter works on the due, scheduled, created or done date, for one day or a range that may be open at either end. In the list the filters become lines of the Tasks queries, so counts, the edit dialog and everything else keep working; projects without matching tasks are left out. *Reset filters* clears them.
+All filters stand in one row: project, *Only mine*, *Show done*, people, number, priority and date. People, numbers and priorities are checklists with a search field; pick as many as you like. The date filter works on the due, scheduled, created or done date, for one day or a range that may be open at either end. Every filter that is set gets its own ✕, and *Reset filters* clears them all. In the list the filters become lines of the Tasks queries, so counts, the edit dialog and everything else keep working; projects without matching tasks are left out.
 
-![Filters for people, number, priority and date](docs/images/filters.jpg)
+![Filters for people, number, priority and date](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/filters.jpg)
 
 ### Timeline
 
@@ -47,27 +49,27 @@ Bars from start (or creation) to due date, a diamond on the due date, a red line
 
 A month calendar with your due and scheduled tasks; drag a task to another day to reschedule it. The agenda lists what is overdue, today, tomorrow and on each of the next 7, 14 or 30 days.
 
-![Month calendar](docs/images/calendar.jpg)
+![Month calendar](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/calendar.jpg)
 
-![Agenda](docs/images/agenda.jpg)
+![Agenda](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/agenda.jpg)
 
 ### Kanban
 
 Columns by status or by priority, lanes by project or person. Drag a card into another column to change its status or priority. Completing a task asks for an optional result.
 
-![Kanban board](docs/images/kanban.jpg)
+![Kanban board](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/kanban.jpg)
 
 ### Heatmap
 
 When is it busy? Due dates, completions or new tasks per day, like a contribution graph. Click a day to see its tasks.
 
-![Heatmap of due dates](docs/images/heatmap.jpg)
+![Heatmap of due dates](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/heatmap.jpg)
 
 ### Time
 
 What did the week go into? Time tracked, Pomodoros, a bar per day, and the sums per project and per task.
 
-![Time statistics](docs/images/time.jpg)
+![Time statistics](https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/time.jpg)
 
 Every view is also a code block for your notes: `tasks-command-center` (the list), `tasks-command-center-planner` with `view: calendar` and friends, and `tasks-command-center-timeline`.
 
