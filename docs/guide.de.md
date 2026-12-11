@@ -589,7 +589,7 @@ Microsoft verlangt einmalig eine App-Registrierung in deiner Organisation, etwa 
 2. Die **Anwendungs-ID (Client)** und die **Verzeichnis-ID (Mandant)** aus der Übersicht in die beiden Felder unter dem Assistenten kopieren. Ab dann öffnen **App öffnen** und die anderen Knöpfe direkt deine App.
 3. **Authentifizierung öffnen** → **Öffentliche Clientflows zulassen** einschalten und speichern.
 4. **API-Berechtigungen öffnen** → *Berechtigung hinzufügen* → *Microsoft Graph* → *Delegiert*. **Rechte kopieren** kopiert alle: **Tasks.ReadWrite** (To Do), **Calendars.ReadWrite** (Kalender und Outlook-Termine), **Mail.ReadWrite** (Mail zur Aufgabe, Nachfassen und Berichtsentwürfe), **Sites.ReadWrite.All** und **Sites.Manage.All** (Microsoft Lists). Die nötigen hinzufügen, dann *Administratorzustimmung erteilen*, wenn deine Organisation sie verlangt.
-5. **Anmelden**: Das Plugin kopiert den Code und öffnet die Seite von Microsoft; Code einfügen und bestätigen. Kommen später Rechte dazu, **Neu anmelden**.
+5. **Anmelden**: Das Plugin kopiert den Code und öffnet die Seite von Microsoft; Code einfügen und bestätigen. Mit Administratorzustimmung gelten später ergänzte Rechte ohne neue Anmeldung; zeigt **Rechte prüfen** noch ✗, **Neu anmelden**.
 6. **Rechte prüfen** zeigt je Funktion, ob sie bereit ist (✓) oder welches Recht fehlt (✗).
 
 Danach für jedes Projekt eine To-Do-Liste wählen.

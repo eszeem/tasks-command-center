@@ -589,7 +589,7 @@ Microsoft requires an app registration in your organization, once, about five mi
 2. Copy the **Application (client) ID** and the **Directory (tenant) ID** of the overview into the two fields below the assistant. From then on **Open the app** and the other buttons open your app directly.
 3. **Open authentication** → turn on **Allow public client flows** and save.
 4. **Open API permissions** → *Add a permission* → *Microsoft Graph* → *Delegated*. **Copy the permissions** copies all of them: **Tasks.ReadWrite** (To Do), **Calendars.ReadWrite** (calendar and Outlook events), **Mail.ReadWrite** (mail to task, follow-up and report drafts), **Sites.ReadWrite.All** and **Sites.Manage.All** (Microsoft Lists). Add the ones you need, then *Grant admin consent* if your organization requires it.
-5. **Sign in**: the plugin copies the code and opens the Microsoft page; paste the code and confirm. After adding permissions later, use **Sign in again**.
+5. **Sign in**: the plugin copies the code and opens the Microsoft page; paste the code and confirm. With admin consent, permissions you add later work without a new sign-in; if **Check permissions** still shows ✗, use **Sign in again**.
 6. **Check permissions** shows per feature whether it is ready (✓) or which permission is missing (✗).
 
 Then choose a To Do list for each project.
