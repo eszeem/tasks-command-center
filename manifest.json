@@ -1,9 +1,9 @@
 {
   "id": "tasks-command-center",
   "name": "Tasks Command Center",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "minAppVersion": "1.13.1",
-  "description": "Companion for Tasks: one view with filters and saved views, owners, history, bulk edits, time tracking, status reports, Excel, Microsoft Lists, To Do, Outlook and Google Calendar.",
+  "description": "Companion for Tasks: list, calendar, timeline, kanban, matrix and heatmap in one view, owners and contributors, history, time tracking, reports, Excel, To Do, Outlook and Google Calendar.",
   "author": "eszeem",
   "isDesktopOnly": false,
   "authorUrl": "https://github.com/eszeem",

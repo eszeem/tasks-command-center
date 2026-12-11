@@ -1,6 +1,6 @@
 {
   "name": "tasks-command-center",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Companion for the Tasks plugin in Obsidian: one view with filters, owners, history, Excel, Microsoft Lists, To Do, Outlook and Google Calendar.",
   "private": true,
   "scripts": {
