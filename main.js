@@ -12267,8 +12267,8 @@ const localizeTasksDialog = (form) => {
 const IMG_URL = 'https://raw.githubusercontent.com/eszeem/tasks-command-center/main/docs/images/';
 // Highlights with a picture: [key, icon]; texts hl.<key> and hl.<key>.desc, picture hl-<key>.png.
 const HIGHLIGHTS = [
-  ['list', LOGO_ICON], ['calendar', 'calendar-days'], ['timeline', 'gantt-chart'], ['matrix', 'grid-2x2'],
-  ['projects', 'layout-grid'], ['people', 'users'], ['heatmap', 'flame'], ['dialog', 'square-pen'],
+  ['list', LOGO_ICON], ['calendar', 'calendar-days'], ['timeline', 'gantt-chart'], ['matrix', 'layout-grid'],
+  ['projects', 'briefcase'], ['people', 'users'], ['heatmap', 'flame'], ['dialog', 'pencil'],
 ];
 // Everything else as small tiles: [icon, key]; texts set.intro.f.<key> and set.intro.f.<key>.desc.
 const FEATURES = [
@@ -12349,7 +12349,8 @@ const renderIntro = (plugin, setting) => {
     const gallery = f.createDiv({ cls: 'tcc-hl-grid' });
     for (const [key, icon] of HIGHLIGHTS) {
       const card = gallery.createDiv({ cls: 'tcc-hl-card' });
-      const src = IMG_URL + 'hl-' + key + '.png';
+      // The version in the address: a new version loads its pictures fresh instead of old ones from the cache.
+      const src = IMG_URL + 'hl-' + key + '.png?v=' + encodeURIComponent(plugin.manifest.version);
       const pic = card.createDiv({ cls: 'tcc-hl-pic' });
       const img = pic.createEl('img', { attr: { src, alt: t('hl.' + key), loading: 'lazy' } });
       img.addEventListener('error', () => pic.addClass('is-missing'));
