@@ -416,3 +416,302 @@ input.tcc-path-input {
   width: 26em;
   max-width: 100%;
 }
+
+/* ---------- Timeline (code block tasks-command-center-timeline) ---------- */
+
+.tcc-timeline {
+  --tcc-label: 300px;
+  --tcc-row: 28px;
+  margin: var(--size-4-2) 0;
+}
+.tcc-tl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+  align-items: center;
+  margin-bottom: var(--size-4-2);
+}
+.tcc-tl-toolbar button {
+  font-size: var(--font-ui-small);
+  height: auto;
+  padding: var(--size-2-1) var(--size-4-2);
+}
+.tcc-tl-toolbar button.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.tcc-tl-gap {
+  width: var(--size-4-2);
+}
+.tcc-tl-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.tcc-tl-grid {
+  position: relative;
+  width: calc(var(--tcc-label) + var(--tcc-lane));
+  min-width: 100%;
+}
+.tcc-tl-head {
+  display: flex;
+  background-color: var(--background-primary);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.tcc-tl-corner {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  flex: 0 0 var(--tcc-label);
+  width: var(--tcc-label);
+  box-sizing: border-box;
+  padding: var(--size-2-2) var(--size-4-2);
+  background-color: var(--background-primary);
+  border-right: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.tcc-tl-scale {
+  position: relative;
+  flex: 0 0 var(--tcc-lane);
+  width: var(--tcc-lane);
+}
+.tcc-tl-months,
+.tcc-tl-weeks,
+.tcc-tl-days {
+  position: relative;
+  height: 22px;
+}
+.tcc-tl-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: var(--w);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 3px 4px;
+  border-left: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+.tcc-tl-months .tcc-tl-seg {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+.tcc-tl-days .tcc-tl-seg {
+  padding: 3px 0;
+  text-align: center;
+}
+.tcc-tl-days .tcc-tl-seg.is-weekend {
+  color: var(--text-faint);
+}
+.tcc-tl-days .tcc-tl-seg.is-today {
+  color: var(--color-red);
+  font-weight: var(--font-bold);
+}
+.tcc-tl-body {
+  position: relative;
+}
+.tcc-tl-bg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--tcc-label);
+  width: var(--tcc-lane);
+  pointer-events: none;
+}
+.tcc-tl-weekend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: var(--tcc-day);
+  background-color: var(--background-secondary);
+}
+.tcc-tl-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  z-index: 3;
+  width: 2px;
+  margin-left: -1px;
+  background-color: var(--color-red);
+  opacity: 0.75;
+}
+.tcc-tl-group,
+.tcc-tl-row {
+  display: flex;
+  min-height: var(--tcc-row);
+  border-top: 1px solid var(--background-modifier-border);
+}
+.tcc-tl-group {
+  background-color: var(--background-secondary);
+}
+.tcc-tl-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  flex: 0 0 var(--tcc-label);
+  width: var(--tcc-label);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 4px var(--size-4-2);
+  background-color: var(--background-primary);
+  border-right: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tcc-tl-group .tcc-tl-label {
+  background-color: var(--background-secondary);
+  font-weight: var(--font-semibold);
+  cursor: default;
+}
+.tcc-tl-count {
+  margin-left: var(--size-2-3);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+}
+.tcc-tl-nr {
+  margin-right: var(--size-2-2);
+  font-weight: var(--font-semibold);
+}
+.tcc-tl-sub {
+  margin-left: var(--size-2-3);
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+.tcc-tl-row.is-closed .tcc-tl-text {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+.tcc-tl-lane {
+  position: relative;
+  flex: 0 0 var(--tcc-lane);
+  width: var(--tcc-lane);
+}
+.tcc-tl-bar {
+  position: absolute;
+  top: 5px;
+  left: calc(var(--x) + var(--dx, 0px));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: max(4px, calc(var(--w) + var(--dw, 0px)));
+  height: calc(var(--tcc-row) - 10px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #3b82f6;
+  border-radius: 5px;
+  background-color: rgba(59, 130, 246, 0.28);
+  cursor: pointer;
+}
+.tcc-tl-bar.is-planned {
+  background-color: rgba(59, 130, 246, 0.7);
+}
+.tcc-tl-bar.is-progress {
+  border-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.7);
+}
+.tcc-tl-bar.is-done {
+  border-color: #10b981;
+  background-color: rgba(16, 185, 129, 0.4);
+}
+.tcc-tl-bar.is-cancelled {
+  border-color: #9ca3af;
+  background-color: rgba(156, 163, 175, 0.3);
+}
+.tcc-tl-bar.is-overdue {
+  border-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.3);
+}
+.tcc-tl-bar.is-high {
+  border-left: 4px solid #dc2626;
+}
+.tcc-tl-bar.is-cut-left {
+  border-left-style: dashed;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.tcc-tl-bar.is-cut-right {
+  border-right-style: dashed;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tcc-tl-bar.is-dragging {
+  z-index: 5;
+  box-shadow: var(--shadow-s);
+  cursor: grabbing;
+  opacity: 0.85;
+}
+.tcc-tl-bar-text {
+  padding: 0 6px;
+  color: var(--text-normal);
+  font-size: 10px;
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}
+.tcc-tl-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+.tcc-tl-due {
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background-color: #1f2a44;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.theme-dark .tcc-tl-due {
+  background-color: #e5e7eb;
+}
+.tcc-tl-due.is-overdue {
+  background-color: #dc2626;
+}
+.tcc-tl-empty {
+  padding: var(--size-4-4);
+  color: var(--text-muted);
+  font-style: italic;
+}
+.tcc-tl-foot {
+  margin-top: var(--size-4-1);
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+.tcc-tl-bar.is-undated {
+  border-style: dashed;
+  border-color: var(--text-faint);
+  background-color: var(--background-modifier-hover);
+}
+.tcc-tl-late {
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+  width: var(--w);
+  height: 3px;
+  margin-top: -1.5px;
+  background-color: #ef4444;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Notes with the cssclass tcc-wide use the full width, for example for the timeline */
+.tcc-wide {
+  --file-line-width: 100%;
+}

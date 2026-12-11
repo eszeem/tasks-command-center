@@ -19,7 +19,7 @@ const obsidian = require('obsidian');
 
 const {
   Component, Keymap, MarkdownRenderChild, MarkdownRenderer, Modal, Notice, Platform,
-  PluginSettingTab, SuggestModal, debounce, getLanguage, moment, requestUrl,
+  PluginSettingTab, SuggestModal, debounce, getLanguage, moment, requestUrl, setTooltip,
 } = obsidian;
 
 const TASKS_ID = 'obsidian-tasks-plugin';
@@ -346,6 +346,28 @@ const I18N = {
     'x.metricsNote': "Calculated from the sheet Tasks; Excel updates the numbers and charts with every change.",
     'x.footer': "Created with Tasks Command Center for Obsidian · github.com/eszeem/tasks-command-center",
     'x.infoText': "This file is created from Obsidian with the plugin Tasks Command Center. The notes in Obsidian are the source; this file is a shared view of them.\nWhat you can change on the sheet Tasks: Status, Owner, Priority, Due, Deadline (text), Link and Feedback. Feedback is collected as a comment.\nNew items: write them into the first empty row of the table, without a number. They get a number when they are taken over.\nEvery change is reviewed before it is taken over. After that the file is written again; changes to layout, other columns or other sheets are not kept.\nOwners: separate several names with commas. Status and priority have drop-down lists.\nPlugin and help: https://github.com/eszeem/tasks-command-center",
+    'cmd.insertTimeline': "Insert timeline",
+    'tl.prev': "Earlier",
+    'tl.next': "Later",
+    'tl.today': "Today",
+    'tl.zoom.week': "Weeks",
+    'tl.zoom.month': "Months",
+    'tl.zoom.quarter': "Half year",
+    'tl.byProject': "Projects",
+    'tl.byPerson': "People",
+    'tl.mine': "Only mine",
+    'tl.done': "Show done",
+    'tl.week': "W{n}",
+    'tl.undatedBtn': "Without date",
+    'tl.undatedTip': "Also show open tasks without a date, from their creation until today",
+    'tl.start': "Start",
+    'tl.scheduled': "Scheduled",
+    'tl.empty': "No tasks with a date in this period.",
+    'tl.undated': "{n} open tasks without a date are not shown.",
+    'tl.hint': "Click a bar to edit · drag it to move the dates · drag its right edge to change the due date · Cmd/Ctrl-click or click the name to open the note.",
+    'tl.hintMobile': "Tap a bar to edit, tap the name to open the note.",
+    'set.excel.logoPick': "Choose a logo image (PNG or JPG)",
+    'set.excel.logoNone': "– no own logo, use the general one –",
     'set.h.todo': "Microsoft To Do",
     'set.todo.desc': "Your own open tasks appear in Microsoft To Do, one list per project. Done, due date and star from To Do come back into your notes. Runs only on devices where you sign in.",
     'set.todo.client.name': "Application (client) ID",
@@ -661,6 +683,28 @@ const I18N = {
     'x.metricsNote': "Berechnet aus dem Blatt Aufgaben; Excel aktualisiert Zahlen und Diagramme bei jeder Änderung.",
     'x.footer': "Erstellt mit Tasks Command Center für Obsidian · github.com/eszeem/tasks-command-center",
     'x.infoText': "Diese Datei wird mit dem Plugin Tasks Command Center aus Obsidian erstellt. Maßgeblich sind die Notizen in Obsidian; die Datei ist eine gemeinsame Sicht darauf.\nWas du im Blatt Aufgaben ändern kannst: Status, Verantwortlich, Priorität, Fällig, Bis (Freitext), Link und Rückmeldung. Rückmeldungen werden als Kommentar übernommen.\nNeue Punkte: in die erste freie Zeile der Tabelle schreiben, ohne Nr. Sie bekommen beim Übernehmen eine Nummer.\nJede Änderung wird vor dem Übernehmen geprüft. Danach wird die Datei neu geschrieben; Änderungen an Layout, anderen Spalten oder anderen Blättern bleiben nicht erhalten.\nVerantwortlich: mehrere Namen mit Komma trennen. Status und Priorität haben Auswahllisten.\nPlugin und Hilfe: https://github.com/eszeem/tasks-command-center",
+    'cmd.insertTimeline': "Zeitachse einfügen",
+    'tl.prev': "Früher",
+    'tl.next': "Später",
+    'tl.today': "Heute",
+    'tl.zoom.week': "Wochen",
+    'tl.zoom.month': "Monate",
+    'tl.zoom.quarter': "Halbjahr",
+    'tl.byProject': "Projekte",
+    'tl.byPerson': "Personen",
+    'tl.mine': "Nur meine",
+    'tl.done': "Erledigte zeigen",
+    'tl.week': "KW {n}",
+    'tl.undatedBtn': "Ohne Termin",
+    'tl.undatedTip': "Auch offene Aufgaben ohne Termin zeigen, vom Anlegen bis heute",
+    'tl.start': "Beginn",
+    'tl.scheduled': "Geplant",
+    'tl.empty': "Keine Aufgaben mit Termin in diesem Zeitraum.",
+    'tl.undated': "{n} offene Aufgaben ohne Termin sind nicht abgebildet.",
+    'tl.hint': "Balken anklicken: bearbeiten · ziehen: Termine verschieben · rechten Rand ziehen: Fälligkeit ändern · Cmd/Strg-Klick oder Klick auf den Namen: Notiz öffnen.",
+    'tl.hintMobile': "Balken antippen: bearbeiten, Namen antippen: Notiz öffnen.",
+    'set.excel.logoPick': "Logo wählen (PNG oder JPG)",
+    'set.excel.logoNone': "– kein eigenes Logo, das allgemeine verwenden –",
     'set.h.todo': "Microsoft To Do",
     'set.todo.desc': "Deine eigenen offenen Aufgaben erscheinen in Microsoft To Do, eine Liste je Projekt. Erledigt, Fälligkeit und Stern aus To Do kommen zurück in die Notizen. Läuft nur auf Geräten, an denen du angemeldet bist.",
     'set.todo.client.name': "Anwendungs-ID (Client-ID)",
@@ -1332,6 +1376,11 @@ class CommandCenterSettingTab extends PluginSettingTab {
                   saveSoon();
                 });
               });
+              setting.addExtraButton((b) => b.setIcon('image').setTooltip(t('set.excel.logoProject') + (cfg.logo ? ': ' + cfg.logo : ''))
+                .onClick(() => new ImagePickModal(this.app, (path) => {
+                  plugin.settings.excel[p.tag] = { ...(plugin.settings.excel[p.tag] || {}), logo: path };
+                  void plugin.saveSettings().then(() => this.update());
+                }).open()));
               setting.addExtraButton((b) => b.setIcon('upload').setTooltip(t('cmd.excelExport'))
                 .onClick(() => void plugin.excel.exportProject(p.tag)));
               setting.addExtraButton((b) => b.setIcon('download').setTooltip(t('cmd.excelImport'))
@@ -2507,6 +2556,10 @@ class ExcelSync {
     this.state = null;
     this.busy = new Set();
     this.notified = new Map();
+    this.notices = new Map();
+    plugin.register(() => {
+      for (const n of this.notices.values()) n.hide();
+    });
   }
 
   get fs() {
@@ -3190,7 +3243,9 @@ class ExcelSync {
     if (this.notified.get(tag) === mtime) return;
     this.notified.set(tag, mtime);
     void this.project(tag).then((p) => {
+      if (this.notices.has(tag)) this.notices.get(tag).hide();
       const n = new Notice(t('excel.changed', { project: p ? p.name : tag }), 0);
+      this.notices.set(tag, n);
       n.noticeEl.addClass('tcc-clickable-notice');
       n.noticeEl.addEventListener('click', () => {
         n.hide();
@@ -3838,6 +3893,327 @@ class TodoSync {
   }
 }
 
+/* ---------- Timeline ---------- */
+
+const TL_BLOCK = 'tasks-command-center-timeline';
+const TL_DAY = { week: 34, month: 14, quarter: 5 };
+const TL_SPAN = { week: 42, month: 91, quarter: 182 };
+const DAY_MS = 86400000;
+
+const dayNum = (iso) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / DAY_MS);
+const isoOfDay = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10);
+const isoOfMoment = (m) => (m && typeof m.isValid === 'function' && m.isValid() ? m.format('YYYY-MM-DD') : '');
+const truthy = (v) => /^(true|yes|ja|1|on)$/i.test(String(v || '').trim());
+
+class ImagePickModal extends SuggestModal {
+  constructor(app, onChoose) {
+    super(app);
+    this.onChoose = onChoose;
+    this.setPlaceholder(t('set.excel.logoPick'));
+  }
+  getSuggestions(q) {
+    const s = q.trim().toLowerCase();
+    const files = this.app.vault.getFiles().filter((f) => /^(png|jpe?g)$/i.test(f.extension) && f.path.toLowerCase().includes(s));
+    return [{ path: '' }].concat(files.slice(0, 80));
+  }
+  renderSuggestion(f, el) {
+    el.createDiv({ text: f.path || t('set.excel.logoNone') });
+  }
+  onChooseSuggestion(f) {
+    this.onChoose(f.path || '');
+  }
+}
+
+class TimelineChild extends MarkdownRenderChild {
+  constructor(plugin, source, containerEl, sourcePath) {
+    super(containerEl);
+    this.plugin = plugin;
+    this.sourcePath = sourcePath;
+    const o = {};
+    for (const line of String(source || '').split('\n')) {
+      const m = /^\s*([a-z]+)\s*:\s*(.*?)\s*$/i.exec(line);
+      if (m) o[m[1].toLowerCase()] = m[2];
+    }
+    this.zoom = TL_DAY[o.zoom] ? o.zoom : 'month';
+    this.group = o.group === 'person' ? 'person' : 'project';
+    this.mine = truthy(o.mine);
+    this.done = truthy(o.done);
+    this.undated = truthy(o.undated);
+    this.projects = splitList(o.project || o.projects || '').map((x) => (x.startsWith('#') ? x : '#' + x));
+    this.offset = 0;
+    this.dragging = false;
+    this.busy = false;
+  }
+
+  onload() {
+    this.plugin.timelines.add(this);
+    void this.render();
+  }
+
+  onunload() {
+    this.plugin.timelines.delete(this);
+  }
+
+  refresh() {
+    if (!this.dragging) void this.render();
+  }
+
+  range() {
+    const span = TL_SPAN[this.zoom];
+    const today = dayNum(isoDay(new Date()));
+    const from = today - Math.round(span / 6) + this.offset;
+    return { from, to: from + span, today };
+  }
+
+  async items(from, to, today) {
+    const p = this.plugin;
+    const model = await p.dashboardModel();
+    const names = new Map();
+    const order = new Map();
+    let k = 0;
+    for (const g of model.groups) {
+      for (const pr of g.projects) {
+        names.set(pr.tag, pr.name);
+        order.set(pr.tag, k++);
+      }
+    }
+    const out = [];
+    let undated = 0;
+    for (const x of p.tasksOf(p.tasksPlugin())) {
+      const type = x.status.type;
+      const open = type === 'TODO' || type === 'IN_PROGRESS';
+      if (!open && !(this.done && (type === 'DONE' || type === 'CANCELLED'))) continue;
+      const tag = (x.tags || []).find((g) => g.startsWith(C.prefix)) || '';
+      if (this.projects.length && !this.projects.includes(tag)) continue;
+      if (this.mine && !isMine(x.description)) continue;
+      const due = isoOfMoment(x.dueDate);
+      const sch = isoOfMoment(x.scheduledDate);
+      const st = isoOfMoment(x.startDate);
+      const cr = isoOfMoment(x.createdDate);
+      const closed = isoOfMoment(x.doneDate) || isoOfMoment(x.cancelledDate);
+      const end = due || sch || st || (open ? '' : closed);
+      if (!end && !(open && this.undated)) {
+        if (open) undated++;
+        continue;
+      }
+      let a = dayNum(st || sch || cr || end || isoOfDay(today));
+      let b = end ? dayNum(end) : today;
+      if (b < a) [a, b] = [b, a];
+      const overdue = open && !!due && dayNum(due) < today;
+      if ((b < from && !overdue) || a >= to) continue;
+      out.push({
+        task: x, tag, a, b, open, type, overdue,
+        planned: !!(st || sch), due: due ? dayNum(due) : null, noDate: !end,
+        project: names.get(tag) || tag || t('dash.noProject'), order: order.has(tag) ? order.get(tag) : 99999,
+        nr: numberOf(x.description), text: plainLinks(plainTitle(coreText(x.description)).replace(/^[A-Z]{1,4}\d+\s+/, '')),
+        owners: ownerTokens(x.description).map((o) => o.replace(/^\[([^\]]*)\]$/, '$1')),
+        dates: { due, sch, st, cr, closed },
+      });
+    }
+    return { out, undated };
+  }
+
+  async render() {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      await this.draw();
+    } catch (e) {
+      console.error('[Tasks Command Center] timeline', e);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async draw() {
+    const { from, to, today } = this.range();
+    const dayW = TL_DAY[this.zoom];
+    const { out, undated } = await this.items(from, to, today);
+    const root = this.containerEl;
+    root.empty();
+    root.addClass('tcc-timeline');
+
+    const bar = root.createDiv({ cls: 'tcc-tl-toolbar' });
+    const button = (text, tip, run, active) => {
+      const b = bar.createEl('button', { text, cls: active ? 'is-active' : '' });
+      setTooltip(b, tip);
+      b.addEventListener('click', () => {
+        run();
+        this.refresh();
+      });
+    };
+    const gap = () => bar.createSpan({ cls: 'tcc-tl-gap' });
+    const span = to - from;
+    button('‹', t('tl.prev'), () => { this.offset -= Math.round(span / 2); });
+    button(t('tl.today'), t('tl.today'), () => { this.offset = 0; });
+    button('›', t('tl.next'), () => { this.offset += Math.round(span / 2); });
+    gap();
+    for (const z of ['week', 'month', 'quarter']) button(t('tl.zoom.' + z), t('tl.zoom.' + z), () => { this.zoom = z; this.offset = 0; }, this.zoom === z);
+    gap();
+    button(t('tl.byProject'), t('tl.byProject'), () => { this.group = 'project'; }, this.group === 'project');
+    button(t('tl.byPerson'), t('tl.byPerson'), () => { this.group = 'person'; }, this.group === 'person');
+    gap();
+    button(t('tl.mine'), t('tl.mine'), () => { this.mine = !this.mine; }, this.mine);
+    button(t('tl.done'), t('tl.done'), () => { this.done = !this.done; }, this.done);
+    button(t('tl.undatedBtn'), t('tl.undatedTip'), () => { this.undated = !this.undated; }, this.undated);
+
+    const groups = new Map();
+    for (const it of out) {
+      const keys = this.group === 'person'
+        ? (it.owners.length ? it.owners.map((o) => (C.uncertainRe ? o.replace(C.uncertainRe, '') : o)) : [C.me || '–'])
+        : [it.project];
+      for (const key of keys) {
+        if (!groups.has(key)) groups.set(key, { name: key, order: this.group === 'project' ? it.order : 0, items: [] });
+        groups.get(key).items.push(it);
+      }
+    }
+    const list = Array.from(groups.values()).sort((x, y) => x.order - y.order || x.name.localeCompare(y.name, C.lang));
+    for (const g of list) g.items.sort((x, y) => (x.due ?? x.b) - (y.due ?? y.b) || numberSortKey(x.nr).localeCompare(numberSortKey(y.nr)));
+
+    const scroll = root.createDiv({ cls: 'tcc-tl-scroll' });
+    const grid = scroll.createDiv({ cls: 'tcc-tl-grid' });
+    grid.setCssProps({ '--tcc-day': dayW + 'px', '--tcc-lane': span * dayW + 'px' });
+
+    // Scale: months, weeks, days
+    const head = grid.createDiv({ cls: 'tcc-tl-head' });
+    head.createDiv({ cls: 'tcc-tl-corner', text: this.group === 'project' ? t('tl.byProject') : t('tl.byPerson') });
+    const scale = head.createDiv({ cls: 'tcc-tl-scale' });
+    const seg = (row, x0, x1, text, cls) => {
+      const el = row.createDiv({ cls: 'tcc-tl-seg' + (cls ? ' ' + cls : ''), text });
+      el.setCssProps({ '--x': (x0 - from) * dayW + 'px', '--w': (x1 - x0) * dayW + 'px' });
+    };
+    const months = scale.createDiv({ cls: 'tcc-tl-months' });
+    for (let d = from; d < to;) {
+      const m = moment(isoOfDay(d));
+      const next = Math.min(to, dayNum(m.clone().add(1, 'month').startOf('month').format('YYYY-MM-DD')));
+      seg(months, d, next, (next - d) * dayW > 60 ? m.format('MMMM YYYY') : m.format('MMM'));
+      d = next;
+    }
+    const weeks = scale.createDiv({ cls: 'tcc-tl-weeks' });
+    for (let d = from; d < to;) {
+      const m = moment(isoOfDay(d));
+      const next = Math.min(to, d + (7 - ((m.isoWeekday() + 6) % 7)));
+      seg(weeks, d, next, (next - d) * dayW >= 26 ? t('tl.week', { n: m.isoWeek() }) : '');
+      d = next;
+    }
+    if (dayW >= 20) {
+      const days = scale.createDiv({ cls: 'tcc-tl-days' });
+      for (let d = from; d < to; d++) {
+        const wd = moment(isoOfDay(d)).isoWeekday();
+        seg(days, d, d + 1, String(moment(isoOfDay(d)).date()), (wd > 5 ? 'is-weekend' : '') + (d === today ? ' is-today' : ''));
+      }
+    }
+
+    // Body with weekend shading and the today line
+    const body = grid.createDiv({ cls: 'tcc-tl-body' });
+    const bg = body.createDiv({ cls: 'tcc-tl-bg' });
+    if (dayW >= 10) {
+      for (let d = from; d < to; d++) {
+        if (moment(isoOfDay(d)).isoWeekday() > 5) bg.createDiv({ cls: 'tcc-tl-weekend' }).setCssProps({ '--x': (d - from) * dayW + 'px' });
+      }
+    }
+    if (today >= from && today < to) bg.createDiv({ cls: 'tcc-tl-today' }).setCssProps({ '--x': (today - from) * dayW + dayW / 2 + 'px' });
+
+    for (const g of list) {
+      const gh = body.createDiv({ cls: 'tcc-tl-group' });
+      const gl = gh.createDiv({ cls: 'tcc-tl-label' });
+      gl.createSpan({ text: g.name });
+      gl.createSpan({ cls: 'tcc-tl-count', text: String(g.items.length) });
+      for (const it of g.items) this.row(body, it, from, to, today, dayW);
+    }
+    if (!out.length) body.createDiv({ cls: 'tcc-tl-empty', text: t('tl.empty') });
+    const foot = root.createDiv({ cls: 'tcc-tl-foot' });
+    if (undated) foot.createSpan({ text: t('tl.undated', { n: undated }) + ' ' });
+    foot.createSpan({ text: Platform.isMobile ? t('tl.hintMobile') : t('tl.hint') });
+
+    // Keep "today" in view when the window is first drawn.
+    if (this.offset === 0 && today >= from && today < to) {
+      window.setTimeout(() => {
+        scroll.scrollLeft = Math.max(0, (today - from) * dayW - scroll.clientWidth / 3);
+      }, 0);
+    }
+  }
+
+  row(body, it, from, to, today, dayW) {
+    const row = body.createDiv({ cls: 'tcc-tl-row' + (it.open ? '' : ' is-closed') });
+    const label = row.createDiv({ cls: 'tcc-tl-label' });
+    if (it.nr) label.createSpan({ cls: 'tcc-tl-nr', text: it.nr });
+    label.createSpan({ cls: 'tcc-tl-text', text: it.text });
+    const extra = this.group === 'project' ? it.owners.join(', ') : it.project;
+    if (extra) label.createSpan({ cls: 'tcc-tl-sub', text: extra });
+    label.addEventListener('click', (ev) => void this.plugin.openSource(it.task, ev));
+    setTooltip(label, (it.nr ? it.nr + ' ' : '') + it.text);
+    const lane = row.createDiv({ cls: 'tcc-tl-lane' });
+    const a = Math.max(it.a, from);
+    const b = Math.min(it.b, to - 1);
+    const status = { TODO: 'todo', IN_PROGRESS: 'progress', DONE: 'done', CANCELLED: 'cancelled' }[it.type] || 'todo';
+    const el = lane.createDiv({
+      cls: 'tcc-tl-bar is-' + status + (it.overdue ? ' is-overdue' : '') + (it.planned ? ' is-planned' : '') + (it.noDate ? ' is-undated' : '')
+        + (it.a < from ? ' is-cut-left' : '') + (it.b >= to ? ' is-cut-right' : '')
+        + (it.task.priority === '0' || it.task.priority === '1' ? ' is-high' : ''),
+    });
+    el.setCssProps({ '--x': (a - from) * dayW + 'px', '--w': Math.max(1, b - a + 1) * dayW + 'px' });
+    if ((b - a + 1) * dayW >= 46 && it.nr) el.createSpan({ cls: 'tcc-tl-bar-text', text: it.nr });
+    if (it.overdue && today > from) {
+      const s0 = Math.max(it.due, from);
+      lane.createDiv({ cls: 'tcc-tl-late' }).setCssProps({ '--x': (s0 - from) * dayW + dayW / 2 + 'px', '--w': (Math.min(today, to) - s0) * dayW + 'px' });
+    }
+    if (it.due !== null && it.due >= from && it.due < to) {
+      lane.createDiv({ cls: 'tcc-tl-due' + (it.overdue ? ' is-overdue' : '') }).setCssProps({ '--x': (it.due - from) * dayW + dayW / 2 + 'px' });
+    }
+    const fmt = (iso) => (iso ? moment(iso).format(C.dateFmt) : '');
+    const lines = [(it.nr ? it.nr + ' ' : '') + it.text];
+    if (it.owners.length) lines.push(C.marker + ' ' + it.owners.join(', '));
+    const d = it.dates;
+    const when = [];
+    if (d.cr) when.push(t('x.col.created') + ' ' + fmt(d.cr));
+    if (d.st) when.push(t('tl.start') + ' ' + fmt(d.st));
+    if (d.sch) when.push(t('tl.scheduled') + ' ' + fmt(d.sch));
+    if (d.due) when.push(t('x.col.due') + ' ' + fmt(d.due) + (it.overdue ? ' (' + t('x.kpi.overdue').toLowerCase() + ')' : ''));
+    if (d.closed) when.push(t('x.col.closed') + ' ' + fmt(d.closed));
+    lines.push(when.join(' · '));
+    setTooltip(el, lines.join('\n'));
+    this.interact(el, it, dayW);
+  }
+
+  interact(el, it, dayW) {
+    const canDrag = !Platform.isMobile && it.open && (it.due !== null || it.planned);
+    if (canDrag) el.createDiv({ cls: 'tcc-tl-handle' });
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      const resize = !it.planned || (ev.target instanceof Element && ev.target.closest('.tcc-tl-handle'));
+      const x0 = ev.clientX;
+      let delta = 0;
+      let moved = false;
+      const move = (e) => {
+        if (!canDrag) return;
+        if (Math.abs(e.clientX - x0) > 4) moved = true;
+        if (!moved) return;
+        this.dragging = true;
+        el.addClass('is-dragging');
+        delta = Math.round((e.clientX - x0) / dayW);
+        el.setCssProps(resize ? { '--dw': delta * dayW + 'px', '--dx': '0px' } : { '--dx': delta * dayW + 'px', '--dw': '0px' });
+      };
+      const up = (e) => {
+        activeDocument.removeEventListener('pointermove', move);
+        activeDocument.removeEventListener('pointerup', up);
+        el.removeClass('is-dragging');
+        this.dragging = false;
+        if (moved && delta) void this.plugin.shiftTaskDates(it.task, delta, resize ? 'end' : 'all').then(() => this.refresh());
+        else if (moved) this.refresh();
+        else if (Keymap.isModEvent(e)) void this.plugin.openSource(it.task, e);
+        else {
+          this.plugin.expect(it.task, 'modal');
+          void this.plugin.editInline(e, it.task);
+        }
+      };
+      activeDocument.addEventListener('pointermove', move);
+      activeDocument.addEventListener('pointerup', up);
+    });
+  }
+}
+
 /* ---------- Plugin ---------- */
 
 class TasksCommandCenter extends obsidian.Plugin {
@@ -4014,6 +4390,25 @@ class TasksCommandCenter extends obsidian.Plugin {
       refreshDashboards();
     });
     this.registerInterval(window.setInterval(() => void this.ensurePatched(), 5000));
+
+    // Timeline: code block, live refresh when tasks change.
+    this.timelines = new Set();
+    this.registerMarkdownCodeBlockProcessor(TL_BLOCK, (source, el, ctx) => {
+      ctx.addChild(new TimelineChild(this, source, el, ctx.sourcePath));
+    });
+    const refreshTimelines = debounce(() => {
+      for (const tl of this.timelines) tl.refresh();
+    }, 1500, true);
+    this.registerEvent(this.app.workspace.on('obsidian-tasks-plugin:cache-update', () => {
+      if (this.timelines.size) refreshTimelines();
+    }));
+    this.addCommand({
+      id: 'insert-timeline',
+      name: t('cmd.insertTimeline'),
+      editorCallback: (editor) => {
+        editor.replaceSelection('```' + TL_BLOCK + '\nzoom: month\ngroup: project\n```\n');
+      },
+    });
 
     // Excel: check the project files every two minutes (desktop only).
     if (Platform.isDesktop) this.registerInterval(window.setInterval(() => void this.excel.tick(), 120000));
@@ -4733,6 +5128,21 @@ class TasksCommandCenter extends obsidian.Plugin {
       return ls.join(eol);
     });
     return ok;
+  }
+
+  // Moves the dates of a task by delta days: 'end' changes the due date (or the scheduled date), 'all' moves start, scheduled and due.
+  async shiftTaskDates(task, delta, mode) {
+    return this.change(null, task, (cur) => {
+      const ok = (m) => m && typeof m.isValid === 'function' && m.isValid();
+      const ch = {};
+      if (mode === 'end') {
+        if (ok(cur.dueDate)) ch.dueDate = cur.dueDate.clone().add(delta, 'days');
+        else if (ok(cur.scheduledDate)) ch.scheduledDate = cur.scheduledDate.clone().add(delta, 'days');
+      } else {
+        for (const f of ['startDate', 'scheduledDate', 'dueDate']) if (ok(cur[f])) ch[f] = cur[f].clone().add(delta, 'days');
+      }
+      return Object.keys(ch).length ? this.withChanges(cur, ch).toFileLineString() : null;
+    });
   }
 
   taskAt(path, line) {
