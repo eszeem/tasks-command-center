@@ -2140,3 +2140,28 @@ svg.tcc-tl-deps marker path { fill: var(--text-muted); }
 .tcc-card-head .tcc-intro-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--font-semibold); }
 .tcc-card-head .tcc-intro-icon { color: var(--interactive-accent); }
 .tcc-intro .tcc-pre { white-space: pre-line; }
+
+/* ---------- 1.4: title field in the dialog, renaming in the card, centered boxes, icons in the settings ---------- */
+.tasks-modal-description-section.tcc-title-mode:not(.tcc-title-raw-on) textarea#description { display: none; }
+.tasks-modal-description-section.tcc-title-raw-on textarea#description { margin-top: 6px; }
+.tcc-title-row { display: flex; align-items: center; gap: 8px; }
+.tcc-title-nr { flex: 0 0 auto; padding: 2px 8px; border-radius: var(--radius-s); background-color: var(--background-modifier-hover); color: var(--text-muted); font-weight: var(--font-semibold); }
+.tcc-title-nr.is-empty { display: none; }
+.tcc-title-row input.tcc-title-field { flex: 1 1 auto; min-width: 0; font-weight: var(--font-semibold); }
+.tcc-title-raw { flex: 0 0 auto; color: var(--text-faint); }
+.tcc-title-raw-on .tcc-title-raw { color: var(--interactive-accent); }
+
+.plugin-tasks-list-item .tcc-title-text { cursor: text; border-radius: 3px; }
+.plugin-tasks-list-item .tcc-title-text:hover { background-color: var(--background-modifier-hover); }
+.plugin-tasks-list-item .tcc-title-text.is-editing { outline: 1px solid var(--interactive-accent); outline-offset: 1px; background-color: var(--background-modifier-form-field); }
+
+.tcc-intro .tcc-intro-card.is-centered { max-width: 640px; margin-left: auto; margin-right: auto; box-sizing: border-box; text-align: center; }
+.tcc-intro .tcc-intro-card.is-centered .tcc-card-head { justify-content: center; }
+.tcc-intro .tcc-intro-card.is-centered .tcc-feedback-actions { justify-content: center; }
+.tcc-intro .tcc-intro-card.is-centered .tcc-paypal-qr img { display: block; margin: 8px auto 0; }
+.tcc-intro .tcc-intro-card.is-centered .tcc-feedback-icon { display: inline-flex; color: var(--interactive-accent); }
+.tcc-intro .tcc-intro-card.is-centered .tcc-feedback-icon svg { width: 15px; height: 15px; }
+
+.tcc-set-icon { display: inline-flex; margin-right: 8px; vertical-align: -3px; color: var(--interactive-accent); }
+.tcc-set-icon svg { width: 16px; height: 16px; }
+.setting-item-heading .tcc-set-icon svg { width: 17px; height: 17px; }

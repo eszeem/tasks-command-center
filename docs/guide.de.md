@@ -81,7 +81,13 @@ Alle Zeichen und Wörter lassen sich in den [Einstellungen](#23-einstellungen) �
 
 ![Die Startseite in den Einstellungen](images/settings.jpg)
 
-Die Einstellungen beginnen mit einer Übersicht: Logo und Version, ein Knopf, der die Ansicht öffnet, und Links zu dieser Anleitung, zu den Neuerungen und zu GitHub. Danach kommen die Highlights, jedes mit Symbol und Bild (ein Klick vergrößert es), und alle weiteren Funktionen als Kacheln. Es folgen die Integrationen, jede mit ihrem Status hier (*verbunden* oder *nicht eingerichtet*). Eine Box lädt dich auf einen Kaffee ein, eine zweite dazu, ein Problem zu melden oder eine Idee vorzuschlagen. Am Ende steht der Dank an die Autoren von Tasks. Feine Linien trennen die Teile. Darunter folgen die Verbindung zu Tasks, die Sprache und die Einstellungen, in Seiten gegliedert (siehe [Einstellungen](#23-einstellungen)).
+Die Einstellungen beginnen mit einer Übersicht: Logo und Version, ein Knopf, der die Ansicht öffnet, und Links zu dieser Anleitung, zu den Neuerungen und zu GitHub. Danach kommen die Highlights, jedes mit Symbol und Bild (ein Klick vergrößert es), und alle weiteren Funktionen als Kacheln. Es folgen die Integrationen, jede mit ihrem Status hier (*verbunden* oder *nicht eingerichtet*). Drei mittige Boxen schließen sie ab: *Spendier mir einen Kaffee*, *Ideen und Probleme* und *Danke an Tasks*. Feine Linien mit je einem Punkt links und rechts trennen alle Teile. Das Plugin zeigt sein Logo in der Leiste der Einstellungen, und jeder Bereich und jede Überschrift hat ein Symbol. Darunter folgen die Verbindung zu Tasks, die Sprache und die Einstellungen, in Seiten gegliedert (siehe [Einstellungen](#23-einstellungen)).
+
+#### Kaffee, Ideen und Dank
+
+![Die drei Boxen am Ende der Startseite](images/settings-support.jpg)
+
+Ein Kaffee über PayPal (mit QR-Code), eine Fehlermeldung oder eine Idee auf GitHub und Links zu Tasks, seiner Dokumentation und seiner Unterstützung: jedes in einer eigenen Box.
 
 ## 3. Die Ansicht
 
@@ -254,6 +260,7 @@ Jede Aufgabe, die eine Abfrage, ein Dashboard oder die Ansicht zeigt, ist eine K
 | Auf der Karte | Ein Klick … |
 | --- | --- |
 | Checkbox | ändert den Status (wie in Tasks eingerichtet). Erledigst du eine Aufgabe selbst, fragt ein Fenster nach einem optionalen Ergebnis: *Ergebnis speichern*, *Ohne Ergebnis* oder *Abbrechen* (das nimmt das Erledigen zurück). |
+| Titel | benennt die Aufgabe um: Der Cursor steht dort, wo du klickst. Enter speichert, Esc bricht ab. Nummer, Personen und Projekt bleiben, wie sie sind; die Änderung bekommt eine Verlaufszeile. |
 | **✕** hinter einer Person | entfernt die Person. Aus der letzten verantwortlichen Person wird der Platzhalter für Unbekannte. |
 | **＋** | fügt eine Person hinzu; die Personen des Projekts stehen vorn (Personennotizen, die das Projekt verlinken, Teilnehmer seiner Besprechungen, Verantwortliche seiner Aufgaben). Mit einer verantwortlichen Person fragt ＋, ob die Person verantwortlich wird oder zuarbeitet. |
 | Priorität | schaltet weiter: normal ➖ → mittel 🔼 → hoch ⏫ → niedrig 🔽 → normal. |
@@ -284,6 +291,7 @@ Jede Aufgabe, die eine Abfrage, ein Dashboard oder die Ansicht zeigt, ist eine K
 
 Der Knopf ✏️ öffnet den Bearbeiten-Dialog von Tasks. Tasks Command Center erweitert ihn, damit alles an einem Ort ist:
 
+- **Titel**: nur der Titel, neben der Nummer der Aufgabe. Nummer, Personen, Projekt, Link, Frist und Erinnerung haben eigene Felder, so bleibt die Zeile in ihrem Format. Der Knopf `<>` (*Ganze Zeile bearbeiten*) zeigt den vollen Text von Tasks für alles andere; Enter im Titel übernimmt den Dialog.
 - **Verantwortlich** (bei einer verantwortlichen Person) oder **Verantwortliche**: die Personen als Chips mit ✕ und *＋ Person …* zum Hinzufügen; ohne Person steht dort *du*.
 - **Zuarbeit** (bei einer verantwortlichen Person): dasselbe für die Personen nach 👥.
 - **„bis …“ (Text)**: die ungefähre Frist, zum Beispiel *Ende KW 50*.

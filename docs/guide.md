@@ -81,7 +81,13 @@ All markers and words can be changed in the [settings](#23-settings). The parts 
 
 ![The start page in the settings](images/settings.jpg)
 
-The settings tab starts with an overview: the logo and the version, a button that opens the view, and links to this guide, to the release notes and to GitHub. Then come the highlights, each with an icon and a picture (click one to enlarge it), and all further features as tiles. Next are the integrations, each with its state here (*connected* or *not set up*). A box invites you to buy me a coffee, another one to report a problem or suggest an idea. Last come the thanks to the authors of Tasks. Thin lines separate the parts. Below follow the connection to Tasks, the language and the settings, grouped into pages (see [Settings](#23-settings)).
+The settings tab starts with an overview: the logo and the version, a button that opens the view, and links to this guide, to the release notes and to GitHub. Then come the highlights, each with an icon and a picture (click one to enlarge it), and all further features as tiles. Next are the integrations, each with its state here (*connected* or *not set up*). Three centered boxes close it: *Buy me a coffee*, *Ideas and problems* and *Thanks to Tasks*. Thin lines with a dot on each side separate all parts. The plugin shows its logo in the sidebar of the settings, and every setting area and heading has an icon. Below follow the connection to Tasks, the language and the settings, grouped into pages (see [Settings](#23-settings)).
+
+#### Coffee, ideas and thanks
+
+![The three boxes at the end of the start page](images/settings-support.jpg)
+
+A coffee via PayPal (with a QR code), a bug report or an idea on GitHub, and links to Tasks, its documentation and its sponsoring: each in a box of its own.
 
 ## 3. The view
 
@@ -254,6 +260,7 @@ Every task shown by a query, a dashboard or the view is a card: the checkbox and
 | On the card | Click it to … |
 | --- | --- |
 | Checkbox | change the status (as set up in Tasks). When you complete a task yourself, a window asks for an optional result: *Save result*, *No result* or *Cancel* (which undoes the completion). |
+| Title | rename the task: the cursor goes where you click. Enter saves, Esc cancels. Number, people and project stay as they are; the change gets a history line. |
 | **✕** after a person | remove the person. The last owner becomes the placeholder for an unknown owner. |
 | **＋** | add a person; the people of the project come first (person notes that link the project, attendees of its meetings, owners of its tasks). With one owner, ＋ asks whether the person becomes the owner or contributes. |
 | Priority | cycle normal ➖ → medium 🔼 → high ⏫ → low 🔽 → normal. |
@@ -284,6 +291,7 @@ Every task shown by a query, a dashboard or the view is a card: the checkbox and
 
 The ✏️ button opens the edit dialog of Tasks. Tasks Command Center extends it so that everything is in one place:
 
+- **Title**: only the title, next to the number of the task. Number, people, project, link, deadline and reminder have fields of their own, so the line keeps its format. The button `<>` (*Edit the whole line*) shows the full text of Tasks for anything else; Enter in the title applies the dialog.
 - **Owner** (with one owner) or **Owners**: the people as chips with ✕, and *＋ Person …* to add one; without a person it says *you*.
 - **Contributors** (with one owner): the same for the people after 👥.
 - **“by …” (text)**: the informal deadline, for example *end of week 50*.

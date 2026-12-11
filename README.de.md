@@ -130,6 +130,7 @@ Für Desktop und Mobilgeräte, auf Deutsch und Englisch.
 - **Kalender** mit den Zoomstufen Tag, Woche, Monat und Agenda, deinen Outlook- oder Google-Terminen neben den Aufgaben, Zeitblöcken per Ziehen und eigenen Terminen, die du verschieben, verlängern und löschen kannst.
 - **Matrix, Projekte, Personen** und eine neue **Heatmap** gegen deine Tageskapazität.
 - **Eine verantwortliche Person, mehrere zuarbeitende** (`👤 [[Jane Doe]] 👥 [[John Roe]]`), umschaltbar in den Einstellungen.
+- **Aufgaben per Klick auf den Titel umbenennen**; der Bearbeiten-Dialog zeigt nur den Titel, Nummer, Personen und Projekt haben eigene Felder.
 - **Verlauf mit Namen**: `✏️ Vault (Sam)`, `📊 Excel (Jane Doe)`, `📋 Lists (John Roe)`, `☑️ To Do (Sam)`.
 - **Textsuche** in der Filterzeile, für jeden Reiter und gespeichert in den Ansichten.
 - **Schnellmenü überall**, auch auf Aufgaben in deinen Notizen, und ein **Bearbeiten-Dialog** mit allen Feldern und Aktionen.

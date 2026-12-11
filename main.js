@@ -641,6 +641,11 @@ const I18N = {
     'todo.mass.title': "Complete in To Do?",
     'todo.mass.text': "{n} tasks no longer belong to you or are missing in the vault, for example after a changed setting: {names}. Complete them in Microsoft To Do? Cancel leaves them open in To Do and stops syncing them; once they belong to you again they are linked again.",
     'todo.mass.ok': "Complete",
+    'title.label': "Title",
+    'title.placeholder': "What needs to be done?",
+    'title.raw': "Edit the whole line",
+    'title.editTip': "Click to rename. Enter saves, Esc cancels.",
+    'set.intro.thanksTitle': "Thanks to Tasks",
     'set.h.areas': "Settings",
     'set.h.integrations': "Integrations",
     'set.p.people': "People and projects",
@@ -1718,6 +1723,11 @@ const I18N = {
     'todo.mass.title': "In To Do abschließen?",
     'todo.mass.text': "{n} Aufgaben gehören nicht mehr zu dir oder fehlen im Vault, etwa nach einer geänderten Einstellung: {names}. In Microsoft To Do abschließen? „Abbrechen“ lässt sie in To Do offen und gleicht sie nicht mehr ab; gehören sie wieder zu dir, werden sie wieder verknüpft.",
     'todo.mass.ok': "Abschließen",
+    'title.label': "Titel",
+    'title.placeholder': "Was ist zu tun?",
+    'title.raw': "Ganze Zeile bearbeiten",
+    'title.editTip': "Klicken zum Umbenennen. Enter speichert, Esc bricht ab.",
+    'set.intro.thanksTitle': "Danke an Tasks",
     'set.h.areas': "Einstellungen",
     'set.h.integrations': "Integrationen",
     'set.p.people': "Personen und Projekte",
@@ -2827,6 +2837,8 @@ class CommandCenterSettingTab extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
+    // The logo in the sidebar of the settings.
+    this.icon = LOGO_ICON;
   }
 
   getSettingDefinitions() {
@@ -7393,6 +7405,28 @@ const withWho = (label, who) => {
   const w = C.historyAuthor ? String(who || '').trim() : '';
   if (!w) return label || '';
   return label ? label + ' (' + w + ')' : w;
+};
+
+// The title of a task text: { head, title, tail, number } with head + title + tail === desc.
+// "**V1 Title** 👤 …" → head "**V1 ", title "Title", tail "** 👤 …"; without bold: the text before the first field.
+const titleParts = (desc) => {
+  const d = String(desc || '');
+  const m = /^(\s*\*\*(?:[A-Z]{1,4}\d+\s+)?)([\s\S]*?)(\*\*[\s\S]*)$/.exec(d);
+  if (m) return { head: m[1], title: m[2], tail: m[3], number: numberOf(d) || '' };
+  const stops = [' *(', ' ' + C.link, ' ' + C.reminder, ' ' + C.marker, ' ' + C.helper, ' #'].filter((x) => x.trim());
+  let cut = d.length;
+  for (const s of stops) {
+    const i = d.indexOf(s);
+    if (i >= 0 && i < cut) cut = i;
+  }
+  return { head: '', title: d.slice(0, cut), tail: d.slice(cut), number: '' };
+};
+
+// The task text with a new title; number, people, project and the other fields stay as they are.
+const setTitle = (desc, title) => {
+  const p = titleParts(desc);
+  const clean = String(title || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, ' ').trim();
+  return p.head + clean + p.tail;
 };
 
 /* ---------- Planner: calendar, agenda, kanban, heatmap (and the timeline) ---------- */
@@ -12385,13 +12419,22 @@ const renderIntro = (plugin, setting) => {
       box.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.i.' + key + '.desc') });
     }
 
-    // Support: a coffee, then problems and ideas, one box below the other
+    // Support and thanks: three boxes, each centered, a line with two dots between them
     divider();
-    const support = f.createDiv({ cls: 'tcc-intro-support' });
-    const pp = support.createDiv({ cls: 'tcc-intro-card tcc-intro-paypal' });
-    const ph = pp.createDiv({ cls: 'tcc-card-head' });
-    setIcon(ph.createSpan({ cls: 'tcc-intro-icon' }), 'coffee');
-    ph.createSpan({ cls: 'tcc-intro-title', text: t('set.intro.paypal') });
+    const box = (cls, icon, title) => {
+      const card = f.createDiv({ cls: 'tcc-intro-card is-centered ' + cls });
+      const head = card.createDiv({ cls: 'tcc-card-head' });
+      iconInto(head.createSpan({ cls: 'tcc-intro-icon' }), icon, 'heart');
+      head.createSpan({ cls: 'tcc-intro-title', text: title });
+      return card;
+    };
+    const button = (holder, icon, text, href) => {
+      const a = holder.createEl('a', { cls: 'tcc-feedback-link', href });
+      iconInto(a.createSpan({ cls: 'tcc-feedback-icon' }), icon, 'link');
+      a.appendText(text);
+      return a;
+    };
+    const pp = box('tcc-intro-paypal', 'coffee', t('set.intro.paypal'));
     pp.createDiv({ cls: 'tcc-intro-text tcc-pre', text: t('set.intro.paypalText') });
     const pa = pp.createDiv({ cls: 'tcc-feedback-actions' });
     const ppl = pa.createEl('a', { cls: 'tcc-feedback-link tcc-paypal-link', href: PAYPAL_URL });
@@ -12400,31 +12443,22 @@ const renderIntro = (plugin, setting) => {
     const qr = pp.createEl('details', { cls: 'tcc-paypal-qr' });
     qr.createEl('summary', { text: t('set.intro.paypalQr') });
     qr.createEl('img', { attr: { src: PAYPAL_QR, alt: 'PayPal QR', width: '150', height: '150' } });
-    const fb = support.createDiv({ cls: 'tcc-intro-card tcc-intro-feedback' });
-    const fh = fb.createDiv({ cls: 'tcc-card-head' });
-    setIcon(fh.createSpan({ cls: 'tcc-intro-icon' }), 'message-circle');
-    fh.createSpan({ cls: 'tcc-intro-title', text: t('set.intro.feedback') });
+
+    divider();
+    const fb = box('tcc-intro-feedback', 'message-circle', t('set.intro.feedback'));
     fb.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.feedbackText') });
     const fa = fb.createDiv({ cls: 'tcc-feedback-actions' });
-    const issue = (icon, text, template) => {
-      const a = fa.createEl('a', { cls: 'tcc-feedback-link', href: REPO_URL + '/issues/new?template=' + template });
-      setIcon(a.createSpan({ cls: 'tcc-feedback-icon' }), icon);
-      a.appendText(text);
-    };
-    issue('bug', t('set.intro.bug'), 'bug.yml');
-    issue('lightbulb', t('set.intro.idea'), 'idea.yml');
+    button(fa, 'bug', t('set.intro.bug'), REPO_URL + '/issues/new?template=bug.yml');
+    button(fa, 'lightbulb', t('set.intro.idea'), REPO_URL + '/issues/new?template=idea.yml');
 
-    // Thanks to Tasks
+    // Thanks to the people behind Tasks
     divider();
-    f.createDiv({ cls: 'tcc-intro-thanks', text: t('set.intro.thanks') });
-    const links = f.createDiv({ cls: 'tcc-intro-links' });
-    const add = (href, text) => {
-      if (links.childElementCount) links.appendText(' · ');
-      links.createEl('a', { href, text });
-    };
-    add('https://github.com/obsidian-tasks-group/obsidian-tasks', t('set.intro.tasks'));
-    add('https://publish.obsidian.md/tasks/', t('set.intro.docs'));
-    add('https://github.com/sponsors/claremacrae', t('set.intro.sponsor'));
+    const th = box('tcc-intro-thanks-card', 'heart', t('set.intro.thanksTitle'));
+    th.createDiv({ cls: 'tcc-intro-text', text: t('set.intro.thanks') });
+    const ta = th.createDiv({ cls: 'tcc-feedback-actions' });
+    button(ta, 'github', t('set.intro.tasks'), 'https://github.com/obsidian-tasks-group/obsidian-tasks');
+    button(ta, 'book-open', t('set.intro.docs'), 'https://publish.obsidian.md/tasks/');
+    button(ta, 'heart-handshake', t('set.intro.sponsor'), 'https://github.com/sponsors/claremacrae');
   }));
 };
 
@@ -12649,6 +12683,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     this.time.load();
     this.registerView(VIEW_TYPE, (leaf) => new CommandCenterView(leaf, this));
     addIcon(LOGO_ICON, LOGO_SVG);
+    this.app.workspace.onLayoutReady(() => this.decorateSettingsIcons());
     this.addRibbonIcon(LOGO_ICON, t('cmd.openView'), () => void this.openView());
     this.addCommand({ id: 'open-view', name: t('cmd.openView'), callback: () => void this.openView() });
     this.addCommand({ id: 'quick-capture', name: t('cap.title'), callback: () => new CaptureModal(this).open() });
@@ -13111,6 +13146,7 @@ class TasksCommandCenter extends obsidian.Plugin {
     if (C.link) this.decorateLink(text);
     if (C.reminder) this.decorateReminder(text);
     this.decorateExtras(li, task, text);
+    this.decorateTitle(li, task, text);
     if (!li.querySelector(':scope > .tcc-comment')) {
       li.append(createSpan({ cls: 'tcc-comment', text: '💬', attr: { 'aria-label': t('aria.comment') } }));
     }
@@ -13121,6 +13157,139 @@ class TasksCommandCenter extends obsidian.Plugin {
     }
     // History (sub-items) directly below the owners; Tasks appends it after the task.
     window.setTimeout(() => this.placeHistory(li), 0);
+  }
+
+  // The title of a rendered task: a click puts the cursor into it; Enter or leaving it saves, Esc keeps the old one.
+  // Number, people and the other parts are not part of it. Titles with links or formatting inside stay as they are.
+  decorateTitle(li, task, text) {
+    const desc = text.querySelector(':scope > .task-description');
+    const strong = desc && desc.querySelector('strong');
+    if (!strong || strong.dataset.tccTitle || strong.children.length || !/^\s*\*\*/.test(task.description || '')) return;
+    const parts = titleParts(task.description);
+    const full = strong.textContent || '';
+    const nr = parts.number;
+    if (!parts.title.trim() || (nr && !full.startsWith(nr))) return;
+    strong.dataset.tccTitle = '1';
+    strong.empty();
+    if (nr) strong.createSpan({ cls: 'tcc-nr', text: nr + ' ' });
+    const span = strong.createSpan({ cls: 'tcc-title-text', text: full.slice(nr.length).trim() });
+    setTooltip(span, t('title.editTip'));
+    let before = span.textContent;
+    span.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 || li.closest('.tcc-selecting')) return;
+      ev.stopPropagation();
+      if (span.isContentEditable) return;
+      before = span.textContent;
+      span.contentEditable = 'plaintext-only';
+      span.addClass('is-editing');
+    });
+    span.addEventListener('click', (ev) => {
+      if (!span.isContentEditable) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    span.addEventListener('keydown', (ev) => {
+      ev.stopPropagation();
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        span.blur();
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        span.textContent = before;
+        span.blur();
+      }
+    });
+    span.addEventListener('blur', () => {
+      span.contentEditable = 'false';
+      span.removeClass('is-editing');
+      const now = (span.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!now) {
+        span.textContent = before;
+        return;
+      }
+      if (now === before.trim()) return;
+      void this.change(li, task, (cur) => this.withChanges(cur, { description: setTitle(cur.description, now) }).toFileLineString());
+    });
+  }
+
+  // The description field of the dialog of Tasks as a title field. Number, people, project, link, deadline and reminder
+  // have controls of their own; "Whole line" shows the text field of Tasks for everything else.
+  titleField(form, ta) {
+    const section = form.querySelector('.tasks-modal-description-section');
+    if (!section || section.querySelector('.tcc-title-row')) return;
+    const label = section.querySelector('label');
+    if (label) label.setText(t('title.label'));
+    const row = createDiv({ cls: 'tcc-title-row' });
+    ta.before(row);
+    const nr = row.createSpan({ cls: 'tcc-title-nr' });
+    const input = row.createEl('input', { cls: 'tcc-title-field', attr: { type: 'text', 'aria-label': t('title.label'), placeholder: t('title.placeholder') } });
+    const raw = row.createEl('button', { cls: 'clickable-icon tcc-title-raw', attr: { type: 'button', 'aria-label': t('title.raw') } });
+    setIcon(raw, 'code');
+    setTooltip(raw, t('title.raw'));
+    section.addClass('tcc-title-mode');
+    const sync = () => {
+      const p = titleParts(ta.value);
+      nr.setText(p.number);
+      nr.toggleClass('is-empty', !p.number);
+      if (activeDocument.activeElement !== input) input.value = p.title.trim();
+    };
+    sync();
+    ta.addEventListener('input', sync);
+    input.addEventListener('input', () => {
+      const next = setTitle(ta.value, input.value);
+      if (next === ta.value) return;
+      ta.value = next;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' || ev.isComposing) return;
+      ev.preventDefault();
+      const ok = form.querySelector('.tasks-modal-button-section button.mod-cta, .tasks-modal-button-section button[type="submit"]');
+      if (ok) ok.click();
+    });
+    raw.addEventListener('click', () => {
+      const on = !section.hasClass('tcc-title-raw-on');
+      section.toggleClass('tcc-title-raw-on', on);
+      (on ? ta : input).focus();
+    });
+    window.setTimeout(() => {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }, 30);
+  }
+
+  // Icons before the pages and headings of these settings; Obsidian has no field for them. Only in this tab.
+  decorateSettingsIcons() {
+    const setting = this.app.setting;
+    const root = setting && setting.modalEl;
+    if (!root) return;
+    const icons = () => new Map([
+      [t('set.p.people'), 'users'], [t('set.p.view'), 'layout-dashboard'], [t('set.h.history'), 'history'],
+      [t('set.h.plan'), 'calendar-check'], [t('set.p.time'), 'timer'], [t('set.p.todo'), 'list-checks'],
+      ['Excel', 'sheet'], ['Microsoft Lists', 'list'], [t('set.h.google'), 'video'],
+      [t('set.h.areas'), 'settings'], [t('set.h.integrations'), 'plug'],
+      [t('set.h.people'), 'user-check'], [t('set.h.projects'), 'folder'], [t('set.h.dashboard'), 'layout-dashboard'],
+      [t('set.h.appearance'), 'palette'], [t('set.h.time'), 'timer'], [t('set.h.exports'), 'download'],
+      [t('set.h.todo'), 'list-checks'], [t('set.h.excel'), 'sheet'], [t('set.h.lists'), 'list'],
+      [t('set.status.name'), 'activity'], [t('set.language.name'), 'languages'],
+    ]);
+    const run = () => {
+      const tab = setting.activeTab;
+      if (!tab || tab.id !== this.manifest.id) return;
+      const map = icons();
+      root.querySelectorAll('.setting-item-name').forEach((el) => {
+        if (el.querySelector(':scope > .tcc-set-icon')) return;
+        const icon = map.get((el.textContent || '').trim());
+        if (!icon) return;
+        const span = createSpan({ cls: 'tcc-set-icon' });
+        setIcon(span, icon);
+        if (!span.querySelector('svg')) setIcon(span, 'circle-dot');
+        el.prepend(span);
+      });
+    };
+    const obs = new MutationObserver(() => run());
+    obs.observe(root, { childList: true, subtree: true });
+    this.register(() => obs.disconnect());
   }
 
   placeHistory(li) {
@@ -13318,6 +13487,7 @@ class TasksCommandCenter extends obsidian.Plugin {
   extendDialog(form, ta) {
     const task = this.dialogTask;
     localizeTasksDialog(form);
+    this.titleField(form, ta);
     const prio = form.querySelector('.tasks-modal-priority-section');
     const buttons = form.querySelector('.tasks-modal-button-section');
     if (!prio || !buttons) return;
@@ -14503,7 +14673,7 @@ TasksCommandCenter.internals = {
   todoReminder, todoReminderPatch, DEP_MODES, addDependency, removeDependency, timeBlock, followUpDraft, allItems, makeItem,
   ReviewModal, BriefingModal, helperParts, helperTokens, helpersOf, setHelpersInDescription, setResponsible, helperChanges,
   mineFilter, othersFilter, ownerTokens, isOpenTask, eventsOn, CAL_ZOOMS, PL_VIEWS, responsibleOf, contributorsOf, normalizeOwners,
-  noteText, withWho,
+  noteText, withWho, titleParts, setTitle,
 };
 
 module.exports = TasksCommandCenter;

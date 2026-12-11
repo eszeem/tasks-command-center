@@ -130,6 +130,7 @@ Desktop and mobile, English and German.
 - **Calendar** with the zoom levels day, week, month and agenda, your Outlook or Google events next to your tasks, time blocks by drag and drop, and your own events movable, resizable and deletable.
 - **Matrix, Projects, People** and a new **Heatmap** against your daily capacity.
 - **One owner, several contributors** (`👤 [[Jane Doe]] 👥 [[John Roe]]`), switchable in the settings.
+- **Rename a task with a click on its title**; the edit dialog shows the title alone, while number, people and project keep fields of their own.
 - **History with names**: `✏️ Vault (Sam)`, `📊 Excel (Jane Doe)`, `📋 Lists (John Roe)`, `☑️ To Do (Sam)`.
 - **Text search** in the filter row, for every tab and stored in saved views.
 - **Quick menu everywhere**, also on tasks in your notes, and an **edit dialog** with all fields and actions.

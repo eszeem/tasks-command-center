@@ -464,3 +464,18 @@ test('history lines carry who made the change', () => {
   assert.equal(I.noteText('update here', '', '11.12.2026 16:02'), '11.12.2026 16:02: update here', 'switched off: as before');
   I.C.historyAuthor = before;
 });
+
+test('title of a task: only the title changes', () => {
+  const d = '**V1 Book the rooms for 20.10.** *(by Friday)* 👤 [[Jane Doe]] 👥 [[John Roe]] #project/acme';
+  const p = I.titleParts(d);
+  assert.equal(p.number, 'V1');
+  assert.equal(p.title, 'Book the rooms for 20.10.');
+  assert.equal(p.head + p.title + p.tail, d);
+  assert.equal(I.setTitle(d, '  Book all rooms '), '**V1 Book all rooms** *(by Friday)* 👤 [[Jane Doe]] 👥 [[John Roe]] #project/acme');
+  assert.equal(I.setTitle(d, 'No **bold** inside'), '**V1 No bold inside** *(by Friday)* 👤 [[Jane Doe]] 👥 [[John Roe]] #project/acme');
+  const plain = 'Call the bank 👤 [[Jane Doe]] #project/acme';
+  assert.equal(I.titleParts(plain).title, 'Call the bank');
+  assert.equal(I.setTitle(plain, 'Call the insurance'), 'Call the insurance 👤 [[Jane Doe]] #project/acme');
+  assert.equal(I.setTitle('', 'New task'), 'New task');
+});
+
