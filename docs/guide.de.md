@@ -9,7 +9,7 @@ Alles, was das Plugin kann, wie du es nutzt, und jede Einstellung, für Version 
 1. [Deine Aufgaben](#1-deine-aufgaben)
 2. [Erste Schritte](#2-erste-schritte)
 3. [Die Ansicht](#3-die-ansicht): Kopfzeile, Filterzeile, Ansichten, viele Aufgaben auswählen
-4. [Die Reiter](#4-die-reiter): Liste, Kalender, Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap, Stunden
+4. [Die Reiter](#4-die-reiter): Liste, Mein Tag, Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap, Stunden
 5. [Mit einer Aufgabe arbeiten](#5-mit-einer-aufgabe-arbeiten): Karte, Schnellmenü, Bearbeiten-Dialog
 6. [Verantwortlich und Zuarbeit](#6-verantwortlich-und-zuarbeit)
 7. [Der Verlauf](#7-der-verlauf)
@@ -94,13 +94,15 @@ Ein Kaffee über PayPal (mit QR-Code), eine Fehlermeldung oder eine Idee auf Git
 
 ![Die ganze Ansicht mit der Liste](images/view.jpg)
 
-**Tasks Command Center öffnen** öffnet einen Tab mit neun eigenen Reitern: **Liste, Kalender, Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap, Stunden**. Die Ansicht merkt sich den letzten Reiter und die letzte Zoomstufe des Kalenders. Unter **Einstellungen → Ansicht und Karten → Reiter der Ansicht** blendest du Reiter aus, die du nicht brauchst, und gibst jedem Reiter eine Farbe: der offene Reiter ist damit gefüllt, die anderen zeigen sie in einem helleren Ton.
+**Tasks Command Center öffnen** öffnet einen Tab mit neun eigenen Reitern: **Liste, Mein Tag, Zeitachse, Kanban, Matrix, Projekte, Personen, Heatmap, Stunden**. Die Ansicht merkt sich den letzten Reiter und die letzte Zoomstufe von *Mein Tag*. Unter **Einstellungen → Ansicht und Karten → Reiter der Ansicht** bringst du die Reiter in deine Reihenfolge (↑ ↓), blendest aus, was du nicht brauchst, und gibst jedem Reiter eine Farbe: der offene Reiter ist damit gefüllt, die anderen zeigen sie in einem helleren Ton.
 
-![Reiter der Ansicht: anzeigen und Farbe](images/settings-tabs.jpg)
+![Reiter der Ansicht: Reihenfolge, anzeigen und Farbe](images/settings-tabs.jpg)
 
 ### Die Kopfzeile
 
-Die Knöpfe oben rechts tragen ein Symbol und ein Wort (auf schmalen Bildschirmen nur das Symbol):
+Die Knöpfe oben rechts tragen ein Symbol und ein Wort (auf schmalen Bildschirmen nur das Symbol). **Einstellungen → Ansicht und Karten → Knöpfe im Kopf** legt ihre Reihenfolge fest und welche du siehst:
+
+![Knöpfe im Kopf: Reihenfolge und anzeigen](images/settings-head.jpg)
 
 | Knopf | Was er tut |
 | --- | --- |
@@ -144,7 +146,7 @@ In der Liste werden die Filter zu Zeilen der Tasks-Abfragen (die Textsuche wird 
 
 ![Gespeicherte Ansichten](images/views.jpg)
 
-**Ansichten ▾** am Anfang der Zeile speichert den aktuellen Stand unter einem Namen: den Reiter, die Zoomstufe des Kalenders, das Projekt, *Nur meine*, *Erledigte zeigen*, die Sortierung und alle Filter einschließlich der Textsuche. Der Name wird aus den Filtern vorgeschlagen, zum Beispiel „Acme · John · überfällig“. Ein Klick holt eine Ansicht zurück, der Papierkorb löscht sie. Ansichten mit einem Zeitraum wie *überfällig* oder *diese Woche* bleiben aktuell. Hast du in den Einstellungen von Tasks Presets angelegt, stehen sie ebenfalls dort: Ein Klick setzt `preset <Name>` als Abfrage. *Tasks-Abfrage …* bearbeitet die zusätzliche Abfrage.
+**Ansichten ▾** am Anfang der Zeile speichert den aktuellen Stand unter einem Namen: den Reiter, die Zoomstufe von Mein Tag, das Projekt, *Nur meine*, *Erledigte zeigen*, die Sortierung und alle Filter einschließlich der Textsuche. Der Name wird aus den Filtern vorgeschlagen, zum Beispiel „Acme · John · überfällig“. Ein Klick holt eine Ansicht zurück, der Papierkorb löscht sie. Ansichten mit einem Zeitraum wie *überfällig* oder *diese Woche* bleiben aktuell. Hast du in den Einstellungen von Tasks Presets angelegt, stehen sie ebenfalls dort: Ein Klick setzt `preset <Name>` als Abfrage. *Tasks-Abfrage …* bearbeitet die zusätzliche Abfrage.
 
 ### Viele Aufgaben auswählen
 
@@ -162,9 +164,9 @@ Dein Projekt-Dashboard. Jede Projektnotiz wird ein Block, gruppiert nach Ordner,
 
 Mit einer verantwortlichen Person sind *Meine Aufgaben* die, für die du verantwortlich bist; Aufgaben, bei denen du zuarbeitest, stehen unter *Aufgaben anderer*. Der Filter *Personen → ich* findet beide.
 
-### Kalender
+### Mein Tag
 
-Ein Kalender mit vier Zoomstufen: **Tag, Woche, Monat** und **Agenda**. Neben deinen Aufgaben zeigt er deine Termine aus Outlook oder Google Kalender, sobald du angemeldet bist (siehe [Outlook und Google Kalender](#21-outlook-und-google-kalender)). **Termine** blendet sie ein oder aus, der Knopf zum Neuladen holt sie neu. Der Befehl *Mein Tag öffnen* öffnet den Kalender bei heute.
+Der Kalender deines Tages, mit vier Zoomstufen: **Tag, Woche, Monat** und **Agenda**. Neben deinen Aufgaben zeigt er deine Termine aus Outlook oder Google Kalender, sobald du angemeldet bist (siehe [Outlook und Google Kalender](#21-outlook-und-google-kalender)). **Termine** blendet sie ein oder aus, der Knopf zum Neuladen holt sie neu. Der Befehl *Mein Tag öffnen* öffnet ihn bei heute. Der Reiter erscheint sofort; Termine, die noch nicht geladen sind, folgen einen Moment später (*Termine werden geladen …*), und das Plugin lädt die Termine von heute und dieser Woche schon kurz nach dem Start von Obsidian.
 
 Deine eigenen Termine ohne Teilnehmer, zum Beispiel Zeitblöcke, lassen sich auf eine andere Uhrzeit **ziehen**, am **unteren Rand** verlängern oder verkürzen und per Rechtsklick **löschen** (nach einer Rückfrage). Termine mit Teilnehmern öffnen sich nur in Outlook oder Google, damit niemand eine unerwartete Aktualisierung bekommt.
 
@@ -613,7 +615,7 @@ Die Anmeldung liegt im geschützten Speicher von Obsidian auf deinem Gerät, nic
 
 ![Der Dialog für einen Outlook-Termin](images/outlook.jpg)
 
-Rechtsklick auf eine Aufgabe → **Als Outlook-Termin anlegen …**: Betreff, Datum, ganztägig oder Uhrzeit und Dauer, Erinnerung, Teams-Besprechung, Teilnehmer (die verantwortliche Person und die Zuarbeit mit der Mailadresse aus ihrer Personennotiz, dazu weitere Adressen) und ein Text mit der Aufgabe und ihrem Verlauf. Mit Teilnehmern verschickt Outlook die Einladungen sofort. Der Verlauf bekommt eine Zeile `📆 Outlook: Termin am … angelegt, Einladung an …`. Braucht die Anmeldung bei Microsoft und die Berechtigung *Calendars.ReadWrite*, die auch deine Termine in den [Kalender](#kalender) bringt. Leser der Excel-Datei können ebenfalls Termine wünschen, siehe [Excel](#outlook-termine-aus-excel).
+Rechtsklick auf eine Aufgabe → **Als Outlook-Termin anlegen …**: Betreff, Datum, ganztägig oder Uhrzeit und Dauer, Erinnerung, Teams-Besprechung, Teilnehmer (die verantwortliche Person und die Zuarbeit mit der Mailadresse aus ihrer Personennotiz, dazu weitere Adressen) und ein Text mit der Aufgabe und ihrem Verlauf. Mit Teilnehmern lässt der Text deinen Verlauf und den Link in deinen Vault weg (du kannst ihn weiter ändern), und Outlook verschickt die Einladungen sofort. Zeitblöcke im eigenen Kalender tragen den Link zurück zur Aufgabe, aber nicht deinen Verlauf. Der Verlauf bekommt eine Zeile `📆 Outlook: Termin am … angelegt, Einladung an …`. Braucht die Anmeldung bei Microsoft und die Berechtigung *Calendars.ReadWrite*, die auch deine Termine in [Mein Tag](#mein-tag) bringt. Leser der Excel-Datei können ebenfalls Termine wünschen, siehe [Excel](#outlook-termine-aus-excel).
 
 ### Google Kalender
 
@@ -625,11 +627,12 @@ Rechtsklick auf eine Aufgabe → **Als Google-Termin anlegen …**: derselbe Dia
 
 1. **Projekt anlegen**, zum Beispiel *Tasks Command Center* (**Name kopieren**).
 2. **Calendar API öffnen** und in diesem Projekt die **Google Calendar API** aktivieren.
-3. **Zustimmungsbildschirm öffnen**: Nutzertyp *Intern* (Google Workspace) oder *Extern*, App-Name, deine Mail. Die App veröffentlichen (*In Produktion*); solange sie im *Test* steht, beendet Google die Anmeldung nach sieben Tagen. Bei der Anmeldung warnt Google dann vor einer nicht überprüften App: über *Erweitert* fortfahren.
-4. **OAuth-Client anlegen** vom Typ **Desktop-App** und Client-ID und Clientschlüssel kopieren.
-5. Beides in die Felder unter dem Assistenten eintragen und **Anmelden** klicken: Dein Browser öffnet sich, du bestätigst, und Google schickt die Antwort an eine kurzlebige Adresse auf deinem eigenen Rechner. Dann den Kalender wählen. Google Meet geht ohne weitere Einrichtung.
+3. **Branding öffnen** (Google Auth Platform): App-Name, Support-Mail und Entwicklerkontakt.
+4. **Zielgruppe öffnen**: Nutzertyp *Intern* (Google Workspace) oder *Extern*. Solange die App auf *Test* steht, dich als Testnutzer eintragen; Google beendet die Anmeldung dann nach sieben Tagen. Zum Veröffentlichen (*In Produktion*) verlangt Google vorher Startseite und Datenschutzerklärung auf der Seite Branding; bei der Anmeldung warnt Google dann vor einer nicht überprüften App: über *Erweitert* fortfahren.
+5. **Client anlegen** vom Typ **Desktop-App** und Client-ID und Clientschlüssel gleich kopieren: Google zeigt den Schlüssel nur einmal (oder die JSON-Datei herunterladen).
+6. Beides in die Felder unter dem Assistenten eintragen und **Anmelden** klicken: Dein Browser öffnet sich, du bestätigst, und Google schickt die Antwort an eine kurzlebige Adresse auf deinem eigenen Rechner. Solange das Plugin wartet, sagt ein Hinweis das und bietet *Abbrechen*. Dann den Kalender wählen. Google Meet geht ohne weitere Einrichtung.
 
-Die Anmeldung liegt im geschützten Speicher von Obsidian auf deinem Gerät.
+Anmeldung und Clientschlüssel liegen im geschützten Speicher von Obsidian auf deinem Gerät, nicht im Vault.
 
 ## 22. Statusbericht
 
@@ -684,7 +687,8 @@ Deine Einstellungen liegen in `data.json` im Ordner des Plugins. Das Plugin schr
 | | Datumsformat, kurzes Datumsformat, Uhrzeitformat | Moment.js-Formate für den Verlauf. |
 | | Wort für ungefähre Fristen | Zum Beispiel *bis* in `*(bis Ende Mai)*`. |
 | Darstellung | Kartenansicht | Jeder Teil einer Aufgabe auf eigener Zeile, Knöpfe oben rechts. |
-| | Reiter der Ansicht | Jeden Reiter der Ansicht anzeigen oder ausblenden und ihm eine eigene Farbe geben. |
+| | Reiter der Ansicht | Reihenfolge der Reiter (↑ ↓), jeden anzeigen oder ausblenden, eine eigene Farbe. |
+| | Knöpfe im Kopf | Reihenfolge der Knöpfe oben in der Ansicht (↑ ↓) und welche du siehst. |
 | | Teile der Karte | Je Teil der Karte: anzeigen oder ausblenden, links ein Icon oder ein Wort, eine eigene Farbe (✕: die Farbe des Designs). |
 | | Status-Darstellung | In Bearbeitung als halb gefülltes Kästchen, Verworfen grau und durchgestrichen. |
 | | Projekt-Tags ausblenden | In angezeigten Aufgaben. |
@@ -772,7 +776,9 @@ Keine Telemetrie, kein Konto, kein Server des Autors. Das Netz wird nur für das
 - **Google Kalender** (googleapis.com), sobald du dich bei Google anmeldest.
 - **GitHub** (raw.githubusercontent.com): Die Startseite der Einstellungen lädt beim Öffnen ihre Highlight-Bilder aus dem Repository des Plugins.
 
-Anmeldungen liegen im geschützten Speicher von Obsidian auf deinem Gerät, nie in deinem Vault. Excel-Dateien und Exporte entstehen nur dort, wo du es festlegst. Alles andere bleibt in deinem Vault.
+Anmeldungen und der Google-Clientschlüssel liegen im geschützten Speicher von Obsidian auf deinem Gerät, nie in deinem Vault. Die Zugriffsschlüssel gehen nur an Microsoft Graph und die Google Calendar API. Excel-Dateien und Exporte entstehen nur dort, wo du es festlegst. Alles andere bleibt in deinem Vault.
+
+**Text von anderen** (Zellen der Excel-Datei, Einträge in Microsoft Lists, Betreff und Absender von Mails, in To Do geänderte Titel, der Name dessen, der eine Datei gespeichert hat) landet als reiner Text in deinen Notizen: Markdown-Zeichen werden maskiert, Zeilenumbrüche zu Leerzeichen. So kann daraus kein Inline-Code (etwa Dataviews `$=`), keine Einbettung, kein Link, kein Tag, kein HTML und kein Templater-Befehl werden. Links aus Excel und Lists werden nur als `http` oder `https` übernommen; ein Link anderswohin kann sich nicht als DevOps- oder Jira-Eintrag ausgeben. Eine Datei von außen liest das Plugin nur in Grenzen (Größe, Zahl der Teile, geschlossene Tags), höchstens 50 neue Zeilen je Durchgang werden Aufgaben, und eine Zeile ändert nur eine Aufgabe ihres eigenen Projekts. Einladungen enthalten nie deinen Verlauf oder den Link in deinen Vault.
 
 ## 26. Fragen und Antworten
 

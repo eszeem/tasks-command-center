@@ -9,7 +9,7 @@ Everything the plugin does, how to use it, and every setting, for version 1.4. T
 1. [Your tasks](#1-your-tasks)
 2. [First steps](#2-first-steps)
 3. [The view](#3-the-view): header, filter row, saved views, selecting many tasks
-4. [The tabs](#4-the-tabs): list, calendar, timeline, kanban, matrix, projects, people, heatmap, hours
+4. [The tabs](#4-the-tabs): list, my day, timeline, kanban, matrix, projects, people, heatmap, hours
 5. [Working with a task](#5-working-with-a-task): card, quick menu, edit dialog
 6. [Owner and contributors](#6-owner-and-contributors)
 7. [The history](#7-the-history)
@@ -94,13 +94,15 @@ A coffee via PayPal (with a QR code), a bug report or an idea on GitHub, and lin
 
 ![The whole view with the list](images/view.jpg)
 
-**Open Tasks Command Center** opens one tab with nine tabs of its own: **List, Calendar, Timeline, Kanban, Matrix, Projects, People, Heatmap, Hours**. The view remembers the last tab and the last zoom of the calendar. Under **Settings → View and cards → Tabs of the view** you hide the tabs you do not need and give each tab a color: the open tab is filled with it, the others show it in a lighter shade.
+**Open Tasks Command Center** opens one tab with nine tabs of its own: **List, My day, Timeline, Kanban, Matrix, Projects, People, Heatmap, Hours**. The view remembers the last tab and the last zoom of *My day*. Under **Settings → View and cards → Tabs of the view** you put the tabs in your order (↑ ↓), hide the ones you do not need and give each tab a color: the open tab is filled with it, the others show it in a lighter shade.
 
-![Tabs of the view: show and color](images/settings-tabs.jpg)
+![Tabs of the view: order, show and color](images/settings-tabs.jpg)
 
 ### The header
 
-The buttons at the top right carry an icon and a word (on a narrow screen only the icon):
+The buttons at the top right carry an icon and a word (on a narrow screen only the icon). **Settings → View and cards → Buttons in the header** sets their order and which ones you see:
+
+![Buttons in the header: order and show](images/settings-head.jpg)
 
 | Button | What it does |
 | --- | --- |
@@ -144,7 +146,7 @@ In the list, the filters become lines of the Tasks queries (the text search beco
 
 ![Saved views](images/views.jpg)
 
-**Views ▾** at the start of the row saves the current state under a name: the tab, the zoom of the calendar, the project, *Only mine*, *Show done*, the sort order and all filters including the text search. The name is suggested from the filters, for example “Acme · John · overdue”. A click applies a saved view, the bin deletes it. Views with a period such as *overdue* or *this week* stay current. If you defined presets in the Tasks settings, they are listed too: a click applies `preset <name>` as the query. *Tasks query …* edits the extra query.
+**Views ▾** at the start of the row saves the current state under a name: the tab, the zoom of My day, the project, *Only mine*, *Show done*, the sort order and all filters including the text search. The name is suggested from the filters, for example “Acme · John · overdue”. A click applies a saved view, the bin deletes it. Views with a period such as *overdue* or *this week* stay current. If you defined presets in the Tasks settings, they are listed too: a click applies `preset <name>` as the query. *Tasks query …* edits the extra query.
 
 ### Selecting many tasks
 
@@ -162,9 +164,9 @@ Your project dashboard. Every project note becomes a block, grouped by folder, s
 
 With one owner, *My tasks* are the tasks you are responsible for; tasks you contribute to stand under *Others’ tasks*. The filter *People → me* finds both.
 
-### Calendar
+### My day
 
-One calendar with four zoom levels: **Day, Week, Month** and **Agenda**. Next to your tasks it shows your events from Outlook or Google Calendar, once you signed in (see [Outlook and Google Calendar](#21-outlook-and-google-calendar)). **Events** shows or hides them, the reload button fetches them again. The command *Open my day* opens the calendar at today.
+The calendar of your day, with four zoom levels: **Day, Week, Month** and **Agenda**. Next to your tasks it shows your events from Outlook or Google Calendar, once you signed in (see [Outlook and Google Calendar](#21-outlook-and-google-calendar)). **Events** shows or hides them, the reload button fetches them again. The command *Open my day* opens it at today. The tab draws at once; events that are not loaded yet follow a moment later (*Loading events …*), and the plugin loads today's and this week's events soon after Obsidian starts.
 
 Your own events without attendees, for example time blocks, can be **dragged** to another time, made longer or shorter at their **lower edge** and **deleted** with a right click (after a question). Events with attendees only open in Outlook or Google, so that nobody gets an unexpected update.
 
@@ -613,7 +615,7 @@ The sign-in is stored in Obsidian’s secret storage on your device, not in your
 
 ![The Outlook event dialog](images/outlook.jpg)
 
-Right-click a task → **Create Outlook event …**: subject, date, all day or time and duration, reminder, Teams meeting, attendees (the owner and contributors with the e-mail address from their person note, plus more addresses) and a text with the task and its history. With attendees, Outlook sends the invitations at once. The history gets a line `📆 Outlook: event on … created, invited …`. Needs the Microsoft sign-in and the permission *Calendars.ReadWrite*, which also brings your events into the [calendar](#calendar). Readers of the Excel file can ask for events too, see [Excel](#outlook-events-from-excel).
+Right-click a task → **Create Outlook event …**: subject, date, all day or time and duration, reminder, Teams meeting, attendees (the owner and contributors with the e-mail address from their person note, plus more addresses) and a text with the task and its history. With attendees the text leaves out your history and the link into your vault (you can still edit it), and Outlook sends the invitations at once. Time blocks in your own calendar carry the link back to the task, but not your history. The history gets a line `📆 Outlook: event on … created, invited …`. Needs the Microsoft sign-in and the permission *Calendars.ReadWrite*, which also brings your events into [My day](#my-day). Readers of the Excel file can ask for events too, see [Excel](#outlook-events-from-excel).
 
 ### Google Calendar
 
@@ -625,11 +627,12 @@ Right-click a task → **Create Google Calendar event …**: the same dialog, wi
 
 1. **Create project**, for example *Tasks Command Center* (**Copy the name**).
 2. **Open Calendar API** and enable the **Google Calendar API** in this project.
-3. **Open consent screen**: user type *Internal* (Google Workspace) or *External*, app name, your mail. Publish the app (*In production*); while it is in *Testing*, Google ends the sign-in after seven days. At the sign-in Google then warns about an unverified app: continue via *Advanced*.
-4. **Create OAuth client** of the type **Desktop app** and copy client ID and client secret.
-5. Paste both into the fields below the assistant and click **Sign in**: your browser opens, you confirm, and Google sends the answer to a short-lived address on your own computer. Then choose the calendar. Google Meet works without more setup.
+3. **Open Branding** (Google Auth Platform): app name, support mail and developer contact.
+4. **Open Audience**: user type *Internal* (Google Workspace) or *External*. While the app is in *Testing*, add yourself as test user; Google then ends the sign-in after seven days. To publish it (*In production*), Google first wants a homepage and a privacy policy on the Branding page; at the sign-in Google then warns about an unverified app: continue via *Advanced*.
+5. **Create client** of the type **Desktop app** and copy client ID and client secret right away: Google shows the secret only once (or download the JSON file).
+6. Paste both into the fields below the assistant and click **Sign in**: your browser opens, you confirm, and Google sends the answer to a short-lived address on your own computer. While the plugin waits, a notice says so and offers *Cancel*. Then choose the calendar. Google Meet works without more setup.
 
-The sign-in is kept in Obsidian’s secret storage on your device.
+The sign-in and the client secret are kept in Obsidian’s secret storage on your device, not in your vault.
 
 ## 22. Status report
 
@@ -684,7 +687,8 @@ Your settings live in `data.json` in the folder of the plugin. The plugin writes
 | | Date format, short date format, time format | Moment.js formats for the history. |
 | | Word for informal deadlines | For example *by* in `*(by end of May)*`. |
 | Appearance | Card layout | Every part of a task on its own line, buttons at the top right. |
-| | Tabs of the view | Show or hide each tab of the view and give it a color of its own. |
+| | Tabs of the view | Order of the tabs (↑ ↓), show or hide each tab, a color of its own. |
+| | Buttons in the header | Order of the buttons at the top of the view (↑ ↓) and which ones you see. |
 | | Parts of a card | Per part of the card: show or hide it, an icon or a word on the left, and a color of its own (✕: the color of the theme). |
 | | Status styles | In progress as a half-filled box, cancelled grey and struck through. |
 | | Hide project tags | In rendered tasks. |
@@ -772,7 +776,9 @@ No telemetry, no account, no server of the author. The network is only used for 
 - **Google Calendar** (googleapis.com), once you sign in to Google.
 - **GitHub** (raw.githubusercontent.com): the start page of the settings loads its highlight images from the repository of the plugin when you open it.
 
-Sign-ins are kept in Obsidian’s secret storage on your device, never in your vault. Excel files and exports are written only where you choose. Everything else stays in your vault.
+Sign-ins and the Google client secret are kept in Obsidian’s secret storage on your device, never in your vault. The tokens are sent only to Microsoft Graph and the Google Calendar API. Excel files and exports are written only where you choose. Everything else stays in your vault.
+
+**Text from other people** (cells of the Excel file, items of Microsoft Lists, subjects and senders of mails, titles changed in To Do, the name of whoever saved a file) is written into your notes as plain text: Markdown signs are escaped, line breaks become spaces, so nothing in it can become inline code (for example Dataview’s `$=`), an embed, a link, a tag, HTML or a Templater command. Links from Excel and Lists are taken only as `http` or `https`; a link elsewhere cannot pose as a DevOps or Jira item. A file from outside is read only within limits (size, number of parts, closed tags), at most 50 new rows become tasks per round, and a row changes only a task of its own project. Invitations never contain your history or the link into your vault.
 
 ## 26. Questions and answers
 

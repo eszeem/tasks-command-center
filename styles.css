@@ -2381,7 +2381,6 @@ body.theme-light.tcc-tabcolor-time .tcc-pl-tabs .tcc-pl-tab[data-tab="time"]:not
 }
 
 /* Settings: the tabs as a table with a preview of each tab */
-.tcc-tabs-row { grid-template-columns: minmax(150px, 1.4fr) 80px 110px; }
 .tcc-tabs-preview { margin: 0; border-bottom: none; }
 .tcc-tabs-preview .tcc-pl-tab { display: inline-block; padding: 2px var(--size-4-3); font-size: var(--font-ui-small); }
 .tcc-tabs-preview .tcc-pl-tab.has-color {
@@ -2390,3 +2389,16 @@ body.theme-light.tcc-tabcolor-time .tcc-pl-tabs .tcc-pl-tab[data-tab="time"]:not
   color: oklch(from var(--tcc-tab-c) clamp(0, (0.62 - l) * 1000, 1) 0 0);
 }
 
+
+/* ---------- 1.4.2: order of tabs and header buttons in the settings ---------- */
+.tcc-order-table .tcc-parts-row { grid-template-columns: minmax(150px, 1.4fr) 72px 70px 110px; }
+.tcc-head-table .tcc-parts-row { grid-template-columns: minmax(150px, 1.4fr) 72px 70px; }
+.tcc-order-move { display: flex; gap: 2px; }
+.tcc-order-move .clickable-icon { padding: 2px 4px; }
+.tcc-order-move .clickable-icon:disabled { opacity: 0.25; cursor: default; }
+.tcc-head-preview { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-s); background-color: var(--interactive-normal); font-size: var(--font-ui-small); }
+.tcc-head-preview .tcc-head-icon { display: inline-flex; }
+.tcc-head-preview .tcc-head-icon svg { width: 14px; height: 14px; }
+.tcc-cal-loading { color: var(--text-faint); font-size: var(--font-ui-smaller); margin: 2px 0 6px; }
+/* A block of a long list that is drawn when it comes near the visible part */
+.tcc-query-pending { min-height: 5em; }

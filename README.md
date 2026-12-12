@@ -101,7 +101,7 @@ One file per project with charts. What your team or customer changes comes back 
 
 | | |
 | --- | --- |
-| 🧭 **One view** | List, calendar (day, week, month, agenda), timeline, kanban, Eisenhower matrix, projects, people, heatmap and hours in one tab |
+| 🧭 **One view** | List, my day (day, week, month, agenda), timeline, kanban, Eisenhower matrix, projects, people, heatmap and hours in one tab; tabs and buttons in your order |
 | 🔎 **Filters and saved views** | Text, project, people, number, priority, date (also *overdue*, *this week*), dependencies and any Tasks query; save a view and get it back with one click |
 | 👤 **Owner and contributors** | Exactly one person is responsible and the others contribute (👥), or several owners as before: your choice |
 | 🕓 **History with names** | Every change and comment under the task: when, what and who, also for changes made in Excel, Lists and To Do |

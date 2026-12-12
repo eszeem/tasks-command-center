@@ -101,7 +101,7 @@ Eine Datei je Projekt mit Diagrammen. Was Team oder Kunde dort ändern, kommt in
 
 | | |
 | --- | --- |
-| 🧭 **Eine Ansicht** | Liste, Kalender (Tag, Woche, Monat, Agenda), Zeitachse, Kanban, Eisenhower-Matrix, Projekte, Personen, Heatmap und Stunden in einem Tab |
+| 🧭 **Eine Ansicht** | Liste, Mein Tag (Tag, Woche, Monat, Agenda), Zeitachse, Kanban, Eisenhower-Matrix, Projekte, Personen, Heatmap und Stunden in einem Tab; Reiter und Knöpfe in deiner Reihenfolge |
 | 🔎 **Filter und Ansichten** | Text, Projekt, Personen, Nummer, Priorität, Datum (auch *überfällig*, *diese Woche*), Abhängigkeiten und jede Tasks-Abfrage; eine Ansicht speichern und mit einem Klick zurückholen |
 | 👤 **Verantwortlich und Zuarbeit** | Genau eine Person ist verantwortlich, die anderen arbeiten zu (👥), oder mehrere Verantwortliche wie bisher: du entscheidest |
 | 🕓 **Verlauf mit Namen** | Jede Änderung und jeder Kommentar unter der Aufgabe: wann, was und wer, auch bei Änderungen in Excel, Lists und To Do |

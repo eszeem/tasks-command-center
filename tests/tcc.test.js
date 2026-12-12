@@ -392,7 +392,7 @@ test('To Do reminders keep their time', () => {
   assert.equal(p.isReminderOn, true);
   assert.equal(p.reminderDateTime.timeZone, 'UTC');
   assert.equal(I.todoReminder({ isReminderOn: true, reminderDateTime: p.reminderDateTime }), '2026-12-12 09:00', 'round trip');
-  assert.deepEqual(I.todoReminderPatch(''), { isReminderOn: false });
+  assert.deepEqual(I.todoReminderPatch(''), { isReminderOn: false, reminderDateTime: null }, 'off: the time goes too, otherwise To Do keeps the reminder');
   assert.equal(I.todoReminder({ isReminderOn: false }), '');
 });
 
@@ -508,4 +508,35 @@ test('tabs of the view and the settings file', () => {
   assert.deepEqual(JSON.parse(text), JSON.parse(JSON.stringify(I.DEFAULT_SETTINGS)));
   assert.deepEqual(I.DEFAULT_SETTINGS.tabHidden, {});
   assert.deepEqual(I.DEFAULT_SETTINGS.tabColors, {});
+});
+
+test('order of the tabs and of the buttons in the header', () => {
+  assert.deepEqual(I.orderOf(['a', 'b', 'c', 'd'], ['c', 'x', 'a', 'c']), ['c', 'a', 'b', 'd'], 'named first, unknown and doubles dropped, the rest in their order');
+  assert.deepEqual(I.orderOf(['a', 'b'], null), ['a', 'b']);
+  const mine = { tabOrder: ['calendar', 'list', 'projects', 'people', 'timeline', 'heatmap', 'matrix', 'kanban'] };
+  assert.deepEqual(I.orderedTabs(mine), ['calendar', 'list', 'projects', 'people', 'timeline', 'heatmap', 'matrix', 'kanban', 'time'], 'a tab not named stays, at the end');
+  assert.deepEqual(I.shownTabs({ ...mine, tabHidden: { list: true } }).slice(0, 3), ['calendar', 'projects', 'people']);
+  assert.equal(I.orderedHead({}).join(','), I.HEAD_KEYS.join(','), 'header buttons in their usual order by default');
+  assert.deepEqual(I.orderedHead({ headOrder: ['settings', 'new'] }).slice(0, 3), ['settings', 'new', 'number']);
+  assert.ok(I.HEAD_KEYS.includes('todo') && I.HEAD_KEYS.includes('settings'), 'To Do and Settings are orderable too');
+});
+
+test('text from other people cannot become code, links or tags in a note', () => {
+  const bad = 'ok `$=require("child_process").exec("x")` <%* tR %> ![[Secret]] #p/other %%hide%% ^v12';
+  const e = I.extText(bad);
+  assert.ok(!e.includes('`$=') && !/(^|[^\\])`/.test(e), 'no backtick that could open inline code');
+  assert.ok(!e.includes('<%'), 'no Templater tag');
+  assert.ok(!/(^|[^\\])\[\[/.test(e), 'no wikilink or embed');
+  assert.ok(!/(^|[^\\])#p\//.test(e), 'no project tag');
+  assert.equal(I.extText('line one\nline two\r\n```dataviewjs'), 'line one line two \\`\\`\\`dataviewjs', 'one line, code fence escaped');
+  assert.equal(I.plainExt(I.extText('Prüfen #5 [A] 50%')), 'Prüfen #5 [A] 50%', 'plain again for Excel and Lists');
+  assert.equal(I.safeName('Eve\n```dataviewjs\nrequire()```'), 'Eve dataviewjs require', 'a name stays a name');
+  assert.equal(I.safeLink('https://dev.azure.com/a/b/_workitems/edit/1'), 'https://dev.azure.com/a/b/_workitems/edit/1');
+  assert.equal(I.safeLink('obsidian://new?file=CLAUDE&overwrite=true'), '', 'no obsidian:// from outside');
+  assert.equal(I.safeLink('javascript:alert(1)'), '');
+  assert.equal(I.safeLink('file:///Applications/Calculator.app'), '');
+  assert.equal(I.autoLabel('https://evil.example/x/_workitems/edit/1'), 'evil.example', 'a link elsewhere cannot pose as a work item');
+  assert.equal(I.autoLabel('https://dev.azure.com/acme/x/_workitems/edit/4711'), 'DevOps 4711');
+  assert.ok(I.tagsBalanced('<c r="A1"><v>1</v></c><c r="B1"/>', 'c'), 'normal cells');
+  assert.ok(!I.tagsBalanced('<c r="A1"><v>1</v>' + '<c r="B1">x'.repeat(50), 'c'), 'unclosed cells are refused');
 });
