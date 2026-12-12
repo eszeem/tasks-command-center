@@ -11050,6 +11050,10 @@ const parseCapture = (input, ctx) => {
   return out;
 };
 
+// Project the capture dialog shows after the text changed. A #tag that appears, changes or vanishes in the text
+// decides; otherwise the project shown stays, so a project chosen in the list before typing is kept (NF4).
+const captureProjectAfter = (shown, chosen, before, now) => (now === before ? shown : (now !== null ? now : chosen));
+
 class CaptureModal extends Modal {
   constructor(plugin, initial) {
     super(plugin.app);
@@ -11093,8 +11097,11 @@ class CaptureModal extends Modal {
     const remembered = projects.some((x) => x.tag === last) ? last : '';
     sel.value = remembered;
     let manual = false;
+    let chosen = remembered;
+    let fromText = null;
     sel.addEventListener('change', () => {
       manual = true;
+      chosen = sel.value;
       render();
     });
     const preview = contentEl.createDiv({ cls: 'tcc-capture-preview' });
@@ -11105,7 +11112,14 @@ class CaptureModal extends Modal {
     let parsed = null;
     const render = () => {
       parsed = parseCapture(input.value, ctx);
-      if (!manual) sel.value = parsed.project ? parsed.project.tag : remembered;
+      const now = parsed.project ? parsed.project.tag : null;
+      const want = captureProjectAfter(sel.value, chosen, fromText, now);
+      fromText = now;
+      if (want !== sel.value) {
+        sel.value = want;
+        // Persons named by first name are looked up in the project shown.
+        parsed = parseCapture(input.value, ctx);
+      }
       preview.empty();
       const tag = sel.value;
       const pr = projects.find((x) => x.tag === tag);
@@ -11119,15 +11133,12 @@ class CaptureModal extends Modal {
       for (const part of parts) preview.createSpan({ cls: 'tcc-capture-part', text: part });
       ok.disabled = !parsed.text;
     };
-    input.addEventListener('input', () => {
-      manual = false;
-      render();
-    });
+    input.addEventListener('input', () => render());
     const save = async () => {
       if (!parsed || !parsed.text) return;
       const tag = sel.value;
-      if (manual && p.settings.lastCaptureProject !== tag) {
-        p.settings.lastCaptureProject = tag;
+      if (manual && p.settings.lastCaptureProject !== chosen) {
+        p.settings.lastCaptureProject = chosen;
         await p.saveSettings();
       }
       this.close();
@@ -15794,7 +15805,7 @@ class TasksCommandCenter extends obsidian.Plugin {
 // Pure functions, for tests outside Obsidian.
 TasksCommandCenter.internals = {
   compile, buildWorkbook, zipFiles, unzipFiles, readWorkbook, linkOf, autoLabel, setLinkInDescription, setOwnersInDescription,
-  setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C, showTaskMenu, parseCapture,
+  setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C, showTaskMenu, parseCapture, captureProjectAfter,
   parseWhen, formatWhen, filterWindow, filterMatches, filterQueryLines, filterActive, filterLabel, buildReport, buildTimeWorkbook,
   listValues, listFields, selKey, XS, EXCEL_EDITABLE, PL_NO_FILTER, DEFAULT_SETTINGS, sortLines, sortCompare, SORT_KEYS,
   reminderOf, setReminderInDescription, relDate, parseTemplate, templateLine, matrixQuadrant, matrixMove, workload, projectStats,

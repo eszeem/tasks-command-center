@@ -41,6 +41,21 @@ test('quick capture', () => {
   assert.equal(r.link, 'https://x.org/1');
 });
 
+test('quick capture: a project chosen in the list survives typing', () => {
+  const after = I.captureProjectAfter;
+  const acme = '#project/acme';
+  const beta = '#project/beta';
+  // Project chosen first, then text without #tag: the choice stays (NF4).
+  assert.equal(after(beta, beta, null, null), beta);
+  // A #tag typed in the text takes over.
+  assert.equal(after(beta, beta, null, acme), acme);
+  // Chosen in the list after the #tag: typing on keeps the choice.
+  assert.equal(after(beta, beta, acme, acme), beta);
+  // The #tag removed again: back to the project of the list (or the remembered one, or none).
+  assert.equal(after(acme, beta, acme, null), beta);
+  assert.equal(after(acme, '', acme, null), '');
+});
+
 test('filters: people, number, priority and relative dates', () => {
   const f = (o) => ({ ...I.PL_NO_FILTER, persons: [], keys: [], prios: [], ...o });
   const a = task('**A1 Offer** 👤 [[Jane Doe]] #project/acme', { due: '2026-12-08', priority: '1' });
