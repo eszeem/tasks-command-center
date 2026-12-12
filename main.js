@@ -648,6 +648,13 @@ const I18N = {
     'todo.mass.title': "Complete in To Do?",
     'todo.mass.text': "{n} tasks no longer belong to you or are missing in the vault, for example after a changed setting: {names}. Complete them in Microsoft To Do? Cancel leaves them open in To Do and stops syncing them; once they belong to you again they are linked again.",
     'todo.mass.ok': "Complete",
+    'li.takenPart': "{n} changes taken over",
+    'li.takenPartOne': "1 change taken over",
+    'li.sentPart': "{n} items updated",
+    'li.sentPartOne': "1 item updated",
+    'excel.autoAppliedOne': "{project}: 1 change taken over from Excel.",
+    'excel.appliedOne': "1 change taken over from Excel.",
+    'bulk.doneOne': "1 task changed.",
     'set.g.secret.stored': "It is kept in the secret storage of Obsidian on this device, not in your vault.",
     'excel.tooManyNew': "More than {n} new rows at once: only the first {n} become tasks now, the rest in the next round.",
     'cal.sharedText': "With attendees the text leaves out your history and the link into your vault; you can still edit it.",
@@ -1816,6 +1823,13 @@ const I18N = {
     'todo.mass.title': "In To Do abschließen?",
     'todo.mass.text': "{n} Aufgaben gehören nicht mehr zu dir oder fehlen im Vault, etwa nach einer geänderten Einstellung: {names}. In Microsoft To Do abschließen? „Abbrechen“ lässt sie in To Do offen und gleicht sie nicht mehr ab; gehören sie wieder zu dir, werden sie wieder verknüpft.",
     'todo.mass.ok': "Abschließen",
+    'li.takenPart': "{n} Änderungen übernommen",
+    'li.takenPartOne': "1 Änderung übernommen",
+    'li.sentPart': "{n} Einträge aktualisiert",
+    'li.sentPartOne': "1 Eintrag aktualisiert",
+    'excel.autoAppliedOne': "{project}: 1 Änderung aus Excel übernommen.",
+    'excel.appliedOne': "1 Änderung aus Excel übernommen.",
+    'bulk.doneOne': "1 Aufgabe geändert.",
     'set.g.secret.stored': "Er liegt im geschützten Speicher von Obsidian auf diesem Gerät, nicht in deinem Vault.",
     'excel.tooManyNew': "Mehr als {n} neue Zeilen auf einmal: nur die ersten {n} werden jetzt Aufgaben, der Rest in der nächsten Runde.",
     'cal.sharedText': "Mit Teilnehmern lässt der Text deinen Verlauf und den Link in deinen Vault weg; du kannst ihn weiter ändern.",
@@ -5192,12 +5206,20 @@ class ExcelSync {
     const n = await this.applyItems(tag, file, prop.items, prop.items, true);
     if (!n) return;
     const project = await this.project(tag);
-    new Notice(t('excel.autoApplied', { n, project: project ? project.name : tag }), 8000);
+    new Notice(tCount('excel.autoApplied', n, { project: project ? project.name : tag }), 8000);
   }
 
   // Applies the chosen items. Every offered item is remembered until the next export, so that nothing is offered
   // or created twice while the file cannot be written (for example while it is open in Excel).
-  async applyItems(tag, file, chosen, offered, quiet) {
+  // One round at a time per file: the automatic takeover and one started by hand never write the same change twice.
+  applyItems(tag, file, chosen, offered, quiet) {
+    this.applyChain = this.applyChain || new Map();
+    const run = (this.applyChain.get(tag) || Promise.resolve()).then(() => this.applyItemsNow(tag, file, chosen, offered, quiet));
+    this.applyChain.set(tag, run.catch(() => 0));
+    return run;
+  }
+
+  async applyItemsNow(tag, file, chosenIn, offeredIn, quiet) {
     const cfg = (this.plugin.settings.excel || {})[tag] || {};
     const fileName = this.fileName(this.resolvePath(cfg.path));
     const state = await this.loadState();
@@ -5206,6 +5228,16 @@ class ExcelSync {
     applied.rows = applied.rows || {};
     applied.created = applied.created || {};
     applied.skipped = applied.skipped || {};
+    // What another round took over meanwhile (the same values are recorded) is left out.
+    const done = (item) => {
+      if (item.type === 'update') {
+        const r = applied.rows[item.id];
+        return !!r && BASELINE_KEYS.every((k) => r[k] === norm(item.values[k]));
+      }
+      return applied.created[normKey(item.values.task)] !== undefined;
+    };
+    const chosen = chosenIn.filter((x) => !done(x));
+    const offered = offeredIn.filter((x) => !done(x));
     for (const item of offered) {
       if (item.type === 'update') applied.rows[item.id] = Object.fromEntries(BASELINE_KEYS.map((k) => [k, norm(item.values[k])]));
       else applied.skipped[normKey(item.values.task)] = true;
@@ -5238,7 +5270,7 @@ class ExcelSync {
       }
     }
     await this.saveState();
-    if (n && !quiet) new Notice(t('excel.applied', { n }));
+    if (n && !quiet) new Notice(tCount('excel.applied', n));
     // Let Tasks pick up the changed lines, then create requested events and write the file again.
     window.setTimeout(() => void this.processPending(tag).then(() => this.exportProject(tag, { auto: quiet })), 2500);
     return n;
@@ -5416,7 +5448,11 @@ class ExcelSync {
       if (k < 0) return cur2;
       ls[k] = newLine;
       const at = notePosition(ls, k);
-      ls.splice(at.index, 0, ...notes.map((n) => at.indent + '- ' + n));
+      // A history line that already stands under the task is not written a second time.
+      const have = new Set(ls.slice(k + 1, at.index).map((l) => l.trim()));
+      const add = notes.filter((n) => !have.has(('- ' + n).trim()));
+      if (!add.length && newLine === original) return cur2;
+      ls.splice(at.index, 0, ...add.map((n) => at.indent + '- ' + n));
       ok = true;
       return ls.join(eol);
     });
@@ -5981,7 +6017,7 @@ class ListsSync {
       st.retryAt = 0;
       await this.saveState();
       this.last = t('li.last', { time: moment().format(C.timeFmt), taken, sent }) + (failed ? ' ' + t('li.errors', { n: failed }) : '');
-      if (o.show || taken || failed) new Notice(t('li.synced', { list: listName, taken, sent }) + (failed ? ' ' + t('li.errors', { n: failed }) : ''), 8000);
+      if (o.show || taken || failed) new Notice(listName + ': ' + tCount('li.takenPart', taken) + ', ' + tCount('li.sentPart', sent) + '.' + (failed ? ' ' + t('li.errors', { n: failed }) : ''), 8000);
       return { taken, sent, failed };
     } catch (e) {
       console.error('[Tasks Command Center] Lists', e);
@@ -7728,6 +7764,9 @@ const normalizeOwners = (desc) => {
   for (const h of helperParts(d)) if (!helpers.some((x) => key(x) === key(h))) helpers.push(h);
   return setHelpersInDescription(d, helpers);
 };
+
+// A count in a notice: the key with "One" for exactly one ("1 Aufgabe"), the plain key otherwise ("3 Aufgaben").
+const tCount = (key, n, vars) => t(n === 1 ? key + 'One' : key, { ...(vars || {}), n });
 
 /* --- text from other people: Excel, Lists, mails, To Do, the names of editors --- */
 
@@ -10030,8 +10069,8 @@ const eventPeople = (plugin, task) => {
     const file = md.getFirstLinkpathDest(name, task.path);
     const fm = file ? (md.getFileCache(file) || {}).frontmatter || {} : {};
     const email = asList(fm.email).map(String).find((e) => e.includes('@')) || '';
-    // Owners are ticked; contributors can be added with one click.
-    people.push({ name, email, checked: !helpers.includes(name) });
+    // Nobody is ticked: Outlook sends invitations at once, so they go out only when you tick someone yourself.
+    people.push({ name, email, checked: false });
   }
   return people;
 };
@@ -11854,7 +11893,7 @@ class Bulk {
     // No result window for changes made in bulk.
     p.actionAt = 0;
     window.setTimeout(() => { p.bulkRunning = false; }, 3000);
-    new Notice(t('bulk.done', { n }));
+    new Notice(tCount('bulk.done', n));
     return n;
   }
 
@@ -14025,7 +14064,7 @@ class TasksCommandCenter extends obsidian.Plugin {
       before = {};
     }
     this.compat = { version, problems, checkedAt: new Date().toISOString() };
-    await writePluginFile(this, this.compatFile(), JSON.stringify(this.compat, null, 1));
+    await writePluginFile(this, this.compatFile(), JSON.stringify(this.compat, null, 1), true);
     const changed = !!before.version && before.version !== version;
     const newProblems = problems.length && JSON.stringify(problems) !== JSON.stringify(before.problems || []);
     if (o.show || changed || newProblems) {
@@ -14672,6 +14711,24 @@ class TasksCommandCenter extends obsidian.Plugin {
       act('clock', t('qm.stopwatch'), () => this.time.start(task, 'stopwatch'));
       act('file-text', t('time.openTask'), (ev) => this.openSource(task, ev));
     }
+    // Right after opening, Tasks sometimes draws its sections once more and takes ours out (seen after reloading the
+    // plugin): while the dialog is open, a missing section goes back to its place.
+    const keep = new MutationObserver(() => {
+      if (!form.isConnected) {
+        keep.disconnect();
+        return;
+      }
+      if (!box.isConnected) {
+        const p2 = form.querySelector('.tasks-modal-priority-section');
+        if (p2) p2.before(box);
+      }
+      if (!extra.isConnected) {
+        const b2 = form.querySelector('.tasks-modal-button-section');
+        if (b2) b2.before(extra);
+      }
+    });
+    keep.observe(form, { childList: true, subtree: true });
+    window.setTimeout(() => keep.disconnect(), 10 * 60 * 1000);
   }
 
   // One owner: ＋ asks whether the person becomes the owner or contributes.
@@ -15746,7 +15803,7 @@ TasksCommandCenter.internals = {
   ReviewModal, BriefingModal, helperParts, helperTokens, helpersOf, setHelpersInDescription, setResponsible, helperChanges,
   mineFilter, othersFilter, ownerTokens, isOpenTask, eventsOn, CAL_ZOOMS, PL_VIEWS, responsibleOf, contributorsOf, normalizeOwners,
   noteText, withWho, titleParts, setTitle, parseScopes, CARD_PARTS, shownTabs, settingsText, orderOf, orderedTabs, orderedHead, HEAD_KEYS,
-  extText, plainExt, safeName, safeLink, tagsBalanced,
+  extText, plainExt, safeName, safeLink, tagsBalanced, tCount,
 };
 
 module.exports = TasksCommandCenter;

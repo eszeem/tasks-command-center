@@ -540,3 +540,11 @@ test('text from other people cannot become code, links or tags in a note', () =>
   assert.ok(I.tagsBalanced('<c r="A1"><v>1</v></c><c r="B1"/>', 'c'), 'normal cells');
   assert.ok(!I.tagsBalanced('<c r="A1"><v>1</v>' + '<c r="B1">x'.repeat(50), 'c'), 'unclosed cells are refused');
 });
+
+test('one or more: notices count in the right form', () => {
+  assert.equal(I.tCount('bulk.done', 1), '1 task changed.');
+  assert.equal(I.tCount('bulk.done', 3), '3 tasks changed.');
+  assert.equal(I.tCount('excel.applied', 1), '1 change taken over from Excel.');
+  assert.equal(I.tCount('li.sentPart', 1), '1 item updated');
+  assert.equal(I.tCount('li.sentPart', 2), '2 items updated');
+});
