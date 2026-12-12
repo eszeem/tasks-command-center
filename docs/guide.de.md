@@ -368,6 +368,8 @@ Der Knopf **Neu** in der Ansicht oder der Befehl **Aufgabe schnell erfassen**. E
 | `!` oder *dringend*, *wichtig* | hohe Priorität |
 | eine Adresse | der [Link](#16-links-zu-anderen-tools) |
 
+Statt `#…` kannst du das Projekt auch in der Liste unter der Zeile wählen; die Liste merkt sich deine Wahl für das nächste Mal. Ein getipptes `#Projekt` gilt nur für diese Aufgabe: Es übernimmt die Liste, sobald du es tippst, und wenn du es löschst, steht wieder deine Wahl da.
+
 Die Aufgabe bekommt die nächste Nummer des Projekts und landet in der Projektnotiz unter der Überschrift für neue Aufgaben (Standard `## Aufgaben`). Ohne Projekt kommt sie in die heutige Tagesnotiz, auf Wunsch mit einem Nummernkürzel.
 
 ## 9. Erinnerungen

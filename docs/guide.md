@@ -368,6 +368,8 @@ The **New** button in the view or the command **Quick capture**. Type one line; 
 | `!` or *urgent*, *important* | high priority |
 | a URL | the [link](#16-links-to-other-tools) |
 
+Instead of `#…` you can choose the project in the list below the line; the list remembers your choice for next time. A `#project` you type counts for this task only: it takes over the list as soon as you type it, and when you delete it, your choice is back.
+
 The task gets the next number of the project and goes into the project note under the heading for new tasks (default `## Tasks`). Without a project it goes into today’s daily note, with an optional number prefix.
 
 ## 9. Reminders
