@@ -1,9 +1,9 @@
 {
   "id": "tasks-command-center",
   "name": "Tasks Command Center",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "minAppVersion": "1.13.1",
-  "description": "Companion for Tasks: list, calendar, timeline, kanban, matrix and heatmap in one view, owners and contributors, history, time tracking, reports, Excel, To Do, Outlook and Google Calendar.",
+  "description": "Turn the Tasks plugin into a command center: list, calendar, timeline, kanban, matrix and heatmap in one view, with owners, history, time tracking, reports, Excel, To Do, Outlook and Google Calendar.",
   "author": "eszeem",
   "isDesktopOnly": false,
   "authorUrl": "https://github.com/eszeem",

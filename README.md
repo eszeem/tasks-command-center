@@ -148,7 +148,7 @@ Desktop and mobile, English and German.
 
 ## 📦 Installation
 
-- **Community plugins:** search for *Tasks Command Center* (as soon as it is listed in the directory).
+- **Community plugins:** in Obsidian open *Settings → Community plugins → Browse*, search for *Tasks Command Center*, install and enable it ([page in the directory](https://community.obsidian.md/plugins/tasks-command-center)).
 - **BRAT:** add `eszeem/tasks-command-center` in [BRAT](https://github.com/TfTHacker/obsidian42-brat).
 - **Manually:** copy `main.js`, `manifest.json` and `styles.css` of the [latest release](https://github.com/eszeem/tasks-command-center/releases/latest) to `<vault>/.obsidian/plugins/tasks-command-center/` and enable the plugin.
 

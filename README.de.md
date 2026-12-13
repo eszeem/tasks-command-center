@@ -148,7 +148,7 @@ Für Desktop und Mobilgeräte, auf Deutsch und Englisch.
 
 ## 📦 Installation
 
-- **Community-Plugins:** nach *Tasks Command Center* suchen (sobald es im Verzeichnis steht).
+- **Community-Plugins:** in Obsidian *Einstellungen → Community-Plugins → Durchsuchen* öffnen, nach *Tasks Command Center* suchen, installieren und aktivieren ([Seite im Verzeichnis](https://community.obsidian.md/plugins/tasks-command-center)).
 - **BRAT:** `eszeem/tasks-command-center` in [BRAT](https://github.com/TfTHacker/obsidian42-brat) hinzufügen.
 - **Von Hand:** `main.js`, `manifest.json` und `styles.css` des [neuesten Releases](https://github.com/eszeem/tasks-command-center/releases/latest) nach `<Vault>/.obsidian/plugins/tasks-command-center/` kopieren und das Plugin aktivieren.
 
