@@ -362,7 +362,7 @@ const I18N = {
     'x.col.outlook': "Outlook",
     'x.outlook.yes': "Yes",
     'x.outlook.done': "created",
-    'x.legendAuto': "Please change only Status, Owner, Contributors, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Changes are taken over into the task list automatically.",
+    'x.legendAuto': "You can change the columns with a dark blue heading; the grey ones are filled in automatically. Add new items in the first empty row of the table, without a number. Changes are taken over into the task list automatically.",
     'x.legendOutlook': "Outlook “Yes” creates an event at the time in the column Meeting.",
     'x.info.review': "Every change is reviewed before it is taken over.",
     'x.info.auto': "Changes are taken over automatically as soon as the file is saved.",
@@ -408,8 +408,12 @@ const I18N = {
     'x.sheet.info': "Info",
     'x.title': "{project} · Open items",
     'x.tasksTitle': "{project} · Tasks",
+    'x.tasksStamp': "As of {date} · {open} open of {n}",
+    'excel.dupTasks': "{project}: {n} tasks stand twice in the vault ({list}), for example in a copy of a note made by a sync conflict. The Excel file takes each task only once; please remove the copy.",
+    'excel.dupRows': "{n} tasks stand in more than one row of the Excel file ({list}). These rows are not taken over until the file has each task only once.",
+    'proj.duplicate': "Two project notes carry the tag {tag}. Tasks Command Center uses {first} and leaves out {path}. Please remove the copy, for example one made by a sync conflict.",
     'x.subtitle': "As of {date} · {n} tasks, {open} open · created with Tasks Command Center",
-    'x.legend': "Please change only Status, Owner, Contributors, Priority, Due, Deadline, Link and Feedback. Add new items in the first empty row of the table, without a number. Every change is reviewed and taken over into the task list.",
+    'x.legend': "You can change the columns with a dark blue heading; the grey ones are filled in automatically. Add new items in the first empty row of the table, without a number. Every change is reviewed and taken over into the task list.",
     'x.col.nr': "No.",
     'x.col.task': "Task",
     'x.col.owner': "Owner",
@@ -1537,7 +1541,7 @@ const I18N = {
     'x.col.outlook': "Outlook",
     'x.outlook.yes': "Ja",
     'x.outlook.done': "angelegt",
-    'x.legendAuto': "Bitte nur Status, Verantwortlich, Zuarbeit, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Änderungen werden automatisch in die Aufgabenliste übernommen.",
+    'x.legendAuto': "Änderbar sind die Spalten mit dunkelblauer Überschrift; die grauen werden automatisch gefüllt. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Änderungen werden automatisch in die Aufgabenliste übernommen.",
     'x.legendOutlook': "„Ja“ in der Spalte Outlook legt einen Termin zur Zeit in der Spalte Termin an.",
     'x.info.review': "Jede Änderung wird vor dem Übernehmen geprüft.",
     'x.info.auto': "Änderungen werden automatisch übernommen, sobald die Datei gespeichert ist.",
@@ -1583,8 +1587,12 @@ const I18N = {
     'x.sheet.info': "Info",
     'x.title': "{project} · Offene Punkte",
     'x.tasksTitle': "{project} · Aufgaben",
+    'x.tasksStamp': "Stand {date} · {open} offen von {n}",
+    'excel.dupTasks': "{project}: {n} Aufgaben stehen doppelt im Vault ({list}), etwa in einer Kopie einer Notiz aus einem Synchronisationskonflikt. Die Excel-Datei nimmt jede Aufgabe nur einmal; bitte die Kopie entfernen.",
+    'excel.dupRows': "{n} Aufgaben stehen in mehr als einer Zeile der Excel-Datei ({list}). Diese Zeilen werden nicht übernommen, bis jede Aufgabe nur einmal in der Datei steht.",
+    'proj.duplicate': "Zwei Projektnotizen tragen den Tag {tag}. Tasks Command Center nimmt {first} und lässt {path} weg. Bitte die Kopie entfernen, etwa eine aus einem Synchronisationskonflikt.",
     'x.subtitle': "Stand {date} · {n} Aufgaben, davon {open} offen · erstellt mit Tasks Command Center",
-    'x.legend': "Bitte nur Status, Verantwortlich, Zuarbeit, Priorität, Fällig, Bis, Link und Rückmeldung ändern. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Jede Änderung wird geprüft und in die Aufgabenliste übernommen.",
+    'x.legend': "Änderbar sind die Spalten mit dunkelblauer Überschrift; die grauen werden automatisch gefüllt. Neue Punkte in die erste freie Zeile der Tabelle schreiben, ohne Nr. Jede Änderung wird geprüft und in die Aufgabenliste übernommen.",
     'x.col.nr': "Nr.",
     'x.col.task': "Aufgabe",
     'x.col.owner': "Verantwortlich",
@@ -3701,34 +3709,46 @@ const XS = {
   id: 21, kpiAmber: 22, kpiGreen: 23, mHead: 24,
   uWrap: 25, uText: 26, uDate: 27, uLink: 28, uInput: 29, hours: 30, hoursSum: 31, wkText: 32, wkHours: 33, wkDate: 34,
 };
-// Unlocked twin of a style, for the cells the readers may change.
-const XS_OPEN = { 8: 25, 9: 26, 10: 27, 11: 28, 12: 29 };
 const EXCEL_EDITABLE = ['task', 'owner', 'helpers', 'status', 'prio', 'due', 'deadline', 'link', 'meeting', 'outlook', 'feedback'];
 const XL_PROTECT = 'sheet="1" objects="1" scenarios="1"';
 const XL_PROTECT_TABLE = XL_PROTECT + ' formatColumns="0" formatRows="0" autoFilter="0" sort="0"';
 // Differential styles for conditional formatting (index into dxfs).
-const XD = { closed: 0, overdue: 1, soon: 2, sTodo: 3, sProgress: 4, sDone: 5, sCancelled: 6, pHigh: 7, pMedium: 8 };
+const XD = { closed: 0, overdue: 1, soon: 2, sTodo: 3, sProgress: 4, sDone: 5, sCancelled: 6, pHigh: 7, pMedium: 8, closedRow: 9 };
 
 const XL_COLORS = {
   navy: '1F2A44', ink: '1F2937', grey: '6B7280', faint: '9CA3AF', line: 'E5E7EB', tile: 'F3F4F6',
   todo: '3B82F6', progress: 'F59E0B', done: '10B981', cancelled: '9CA3AF', red: 'EF4444', amber: 'F59E0B', blue: '3B82F6',
+  slate: '64748B', soft: 'F1F5F9', stripe: 'F8FAFC', cream: 'FEFCE8',
 };
+const XL_FONT = 'Arial';
+// Styles of the task sheet (index into cellXfs); a name ending in _u is the unlocked twin, one ending in C the style of a closed row.
+const XT = {};
 
 const XL_STYLES = (() => {
-  const font = (sz, color, extra) => '<font>' + (extra || '') + '<sz val="' + sz + '"/><color rgb="FF' + color + '"/><name val="Arial"/><family val="2"/></font>';
+  const K = XL_COLORS;
+  const font = (sz, color, extra) => '<font>' + (extra || '') + '<sz val="' + sz + '"/><color rgb="FF' + color + '"/><name val="' + XL_FONT + '"/><family val="2"/></font>';
   const fonts = [
-    font(10, XL_COLORS.ink), font(10, XL_COLORS.ink, '<b/>'), font(20, XL_COLORS.navy, '<b/>'), font(10, XL_COLORS.grey),
-    font(9, XL_COLORS.grey, '<b/>'), font(24, XL_COLORS.navy, '<b/>'), font(24, 'DC2626', '<b/>'), font(10, 'FFFFFF', '<b/>'),
-    font(10, '2563EB', '<u/>'), font(9, XL_COLORS.grey, '<i/>'), font(16, XL_COLORS.navy, '<b/>'), font(11, XL_COLORS.navy, '<b/>'),
-    font(8, XL_COLORS.faint), font(24, 'D97706', '<b/>'), font(24, '059669', '<b/>'),
+    font(10, K.ink), font(10, K.ink, '<b/>'), font(20, K.navy, '<b/>'), font(10, K.grey),
+    font(9, K.grey, '<b/>'), font(24, K.navy, '<b/>'), font(24, 'DC2626', '<b/>'), font(10, 'FFFFFF', '<b/>'),
+    font(10, '2563EB', '<u/>'), font(9, K.grey, '<i/>'), font(16, K.navy, '<b/>'), font(11, K.navy, '<b/>'),
+    font(8, K.faint), font(24, 'D97706', '<b/>'), font(24, '059669', '<b/>'),
+    // 15–27: task sheet
+    font(17, K.navy, '<b/>'), font(10, K.faint), font(10, K.navy, '<b/>'), font(10, K.faint, '<b/>'), font(10, K.grey), font(10, K.faint, '<u/>'),
+    font(9, '1E40AF', '<b/>'), font(9, '92400E', '<b/>'), font(9, '065F46', '<b/>'), font(9, K.grey, '<b/>'),
+    font(10, 'B91C1C', '<b/>'), font(10, 'B45309', '<b/>'), font(9, '475569', '<i/>'),
   ];
   const fill = (rgb) => '<fill><patternFill patternType="solid"><fgColor rgb="FF' + rgb + '"/><bgColor indexed="64"/></patternFill></fill>';
   const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>',
-    fill(XL_COLORS.navy), fill(XL_COLORS.tile), fill('FFF9DB')];
-  const side = (n) => '<' + n + ' style="thin"><color rgb="FF' + XL_COLORS.line + '"/></' + n + '>';
+    fill(K.navy), fill(K.tile), fill('FFF9DB'),
+    // 5–10: task sheet: read-only heading, note, status Open, In progress, Done, feedback
+    fill(K.slate), fill(K.soft), fill('DBEAFE'), fill('FEF3C7'), fill('D1FAE5'), fill(K.cream)];
+  const side = (n, style, rgb) => '<' + n + ' style="' + (style || 'thin') + '"><color rgb="FF' + (rgb || K.line) + '"/></' + n + '>';
   const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
     '<border><left/><right/><top/>' + side('bottom') + '<diagonal/></border>',
-    '<border>' + side('left') + side('right') + side('top') + side('bottom') + '<diagonal/></border>'];
+    '<border>' + side('left') + side('right') + side('top') + side('bottom') + '<diagonal/></border>',
+    // 3: a heading of the task table, thin white lines between the headings; 4: the note above it, a blue bar on the left
+    '<border>' + side('left', 'thin', 'FFFFFF') + side('right', 'thin', 'FFFFFF') + '<top/><bottom/><diagonal/></border>',
+    '<border>' + side('left', 'thick', K.blue) + '<right/><top/><bottom/><diagonal/></border>'];
   // o.u: an unlocked cell, which the readers may change while the sheet is protected.
   const xf = (o) => {
     const head = '<xf numFmtId="' + (o.n || 0) + '" fontId="' + (o.f || 0) + '" fillId="' + (o.fi || 0) + '" borderId="' + (o.b || 0)
@@ -3777,16 +3797,63 @@ const XL_STYLES = (() => {
     xf({ n: 2, fi: 3, b: 1, a: 'horizontal="right"' }),
     xf({ n: 14, fi: 3, b: 1, a: 'horizontal="center"' }),
   ];
+  // 35 and up: the task sheet (XT). Date format 166 follows the language of the file.
+  const add = (name, o, lockable) => {
+    XT[name] = xfs.length;
+    xfs.push(xf(o));
+    if (lockable) {
+      XT[name + '_u'] = xfs.length;
+      xfs.push(xf({ ...o, u: 1 }));
+    }
+  };
+  const tl = 'vertical="top" indent="1"';
+  const tw = tl + ' wrapText="1"';
+  const tc = 'horizontal="center" vertical="top"';
+  add('title', { f: 15, a: 'vertical="center"' });
+  add('stamp', { f: 19, a: 'vertical="center"' });
+  add('note', { f: 27, fi: 6, b: 4, a: 'vertical="center" wrapText="1" indent="1"' });
+  add('head', { f: 7, fi: 2, b: 3, a: 'vertical="center" wrapText="1" indent="1"' });
+  add('headRO', { f: 7, fi: 5, b: 3, a: 'vertical="center" wrapText="1" indent="1"' });
+  add('nr', { f: 17, b: 1, a: tl });
+  add('nrC', { f: 18, b: 1, a: tl });
+  add('text', { b: 1, a: tw }, true);
+  add('textC', { f: 16, b: 1, a: tw }, true);
+  add('muted', { f: 19, b: 1, a: tw });
+  add('mutedC', { f: 16, b: 1, a: tw });
+  add('center', { b: 1, a: tc }, true);
+  add('centerC', { f: 16, b: 1, a: tc }, true);
+  add('mutedCenter', { f: 19, b: 1, a: tc });
+  add('mutedCenterC', { f: 16, b: 1, a: tc });
+  add('date', { n: 166, b: 1, a: tc }, true);
+  add('dateC', { n: 166, f: 16, b: 1, a: tc }, true);
+  add('dateMuted', { n: 166, f: 19, b: 1, a: tc });
+  add('dateMutedC', { n: 166, f: 16, b: 1, a: tc });
+  add('link', { f: 8, b: 1, a: tw }, true);
+  add('linkC', { f: 20, b: 1, a: tw }, true);
+  add('input', { fi: 10, b: 1, a: tw }, true);
+  add('pillTodo', { f: 21, fi: 7, b: 1, a: tc }, true);
+  add('pillProgress', { f: 22, fi: 8, b: 1, a: tc }, true);
+  add('pillDone', { f: 23, fi: 9, b: 1, a: tc }, true);
+  add('pillCancelled', { f: 24, fi: 3, b: 1, a: tc }, true);
+  add('prioHigh', { f: 25, b: 1, a: tc }, true);
+  add('prioMedium', { f: 26, b: 1, a: tc }, true);
+  add('prioNormal', { f: 19, b: 1, a: tc }, true);
+  add('prioLow', { f: 16, b: 1, a: tc }, true);
+  // Below the table: open for new items, without lines
+  add('plain', { a: tw }, true);
+  add('plainDate', { n: 166, a: tc }, true);
   const dxf = (fontPart, fillRgb) => '<dxf>' + (fontPart ? '<font>' + fontPart + '</font>' : '')
     + (fillRgb ? '<fill><patternFill patternType="solid"><fgColor rgb="FF' + fillRgb + '"/><bgColor rgb="FF' + fillRgb + '"/></patternFill></fill>' : '') + '</dxf>';
   const dxfs = [
     dxf('<strike/><color rgb="FF9CA3AF"/>'), dxf('<b/><color rgb="FFB91C1C"/>', 'FEE2E2'), dxf('<b/><color rgb="FFB45309"/>', 'FEF3C7'),
-    dxf('<color rgb="FF1E40AF"/>', 'DBEAFE'), dxf('<color rgb="FF92400E"/>', 'FEF3C7'), dxf('<color rgb="FF065F46"/>', 'D1FAE5'),
-    dxf('<color rgb="FF6B7280"/>', 'F3F4F6'), dxf('<b/><color rgb="FFB91C1C"/>'), dxf('<b/><color rgb="FFB45309"/>'),
+    dxf('<b/><color rgb="FF1E40AF"/>', 'DBEAFE'), dxf('<b/><color rgb="FF92400E"/>', 'FEF3C7'), dxf('<b/><color rgb="FF065F46"/>', 'D1FAE5'),
+    dxf('<b/><color rgb="FF6B7280"/>', 'F3F4F6'), dxf('<b/><color rgb="FFB91C1C"/>'), dxf('<b/><color rgb="FFB45309"/>'),
+    // 9: closed rows; 10 and 11: heading and stripes of the table style "TCC Tasks"
+    dxf('<color rgb="FF9CA3AF"/>'), dxf('<b/><color rgb="FFFFFFFF"/>', K.navy), dxf('', K.stripe),
   ];
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-    + '<numFmts count="1"><numFmt numFmtId="165" formatCode="d mmm"/></numFmts>'
+    + '<numFmts count="2"><numFmt numFmtId="165" formatCode="d mmm"/><numFmt numFmtId="166" formatCode="__TCC_DATE__"/></numFmts>'
     + '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts>'
     + '<fills count="' + fills.length + '">' + fills.join('') + '</fills>'
     + '<borders count="' + borders.length + '">' + borders.join('') + '</borders>'
@@ -3794,9 +3861,13 @@ const XL_STYLES = (() => {
     + '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>'
     + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
     + '<dxfs count="' + dxfs.length + '">' + dxfs.join('') + '</dxfs>'
-    + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>'
-    + '</styleSheet>';
+    + '<tableStyles count="1" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16">'
+    + '<tableStyle name="TCC Tasks" pivot="0" count="2"><tableStyleElement type="headerRow" dxfId="10"/><tableStyleElement type="firstRowStripe" dxfId="11"/></tableStyle>'
+    + '</tableStyles></styleSheet>';
 })();
+
+// The style sheet for a new file: dates as 31.12.2026 in German, 2026-12-31 in English.
+const xlStyles = () => XL_STYLES.replace('__TCC_DATE__', C.lang === 'de' ? 'dd.mm.yyyy' : 'yyyy-mm-dd');
 
 const XL_THEME = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
   + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Tasks Command Center"><a:themeElements>'
@@ -3992,10 +4063,10 @@ const jpegSize = (b) => {
 
 // Column definitions of the task table, in order. `latest`, `meeting` and `outlook` are optional.
 const excelColumns = (includeLatest, includeOutlook) => [
-  ['nr', 9], ['task', 58], ['owner', 24], ['helpers', 26], ['status', 15], ['prio', 11], ['due', 12], ['deadline', 18], ['checklist', 11], ['link', 18],
-  ['waits', 14], ['blocks', 14],
-  ...(includeOutlook ? [['meeting', 20], ['outlook', 12]] : []),
-  ['created', 12], ['updated', 13], ['closed', 12], ['source', 30], ...(includeLatest ? [['latest', 48]] : []), ['feedback', 40], ['id', -1],
+  ['nr', 8], ['task', 60], ['owner', 22], ['helpers', 24], ['status', 16], ['prio', 11], ['due', 12], ['deadline', 18], ['checklist', 11], ['link', 18],
+  ['waits', 12], ['blocks', 12],
+  ...(includeOutlook ? [['meeting', 18], ['outlook', 10]] : []),
+  ['created', 12], ['updated', 13], ['closed', 12], ['source', 30], ...(includeLatest ? [['latest', 50]] : []), ['feedback', 42], ['id', -1],
 ].map(([key, width]) => ({ key, width }));
 
 const BASELINE_KEYS = ['id', 'status', 'owner', 'helpers', 'prio', 'due', 'deadline', 'link', 'task', 'feedback', 'meeting', 'outlook'];
@@ -4026,34 +4097,73 @@ const buildWorkbook = (model) => {
   const files = [];
 
   /* --- Task sheet --- */
+  // Rows 1 to 3: title, time of the export and a note; row 4: the headings (dark blue where the team may change the column,
+  // grey where Obsidian fills it); from row 5: the tasks, then empty rows of the table for new items.
   const ts = new XSheet();
-  ts.str(0, 1, L('tasksTitle', { project: model.project }), XS.sheetTitle);
-  ts.height(1, 28);
-  ts.str(0, 2, L(model.autoApply ? 'legendAuto' : 'legend') + (model.includeOutlook ? ' ' + L('legendOutlook') : ''), XS.legend);
-  ts.merge(0, 2, cols.length - 2, 2, XS.legend);
-  ts.height(2, 42);
-  cols.forEach((c, i) => ts.str(i, 4, L('col.' + c.key), XS.head));
-  ts.height(4, 30);
-  const openStyle = (key, style) => (model.protect && EXCEL_EDITABLE.includes(key) ? XS_OPEN[style] ?? style : style);
-  rows.forEach((r, k) => {
-    const y = 5 + k;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const at0 = model.exportedAt;
+  const stamp0 = pad2(at0.getDate()) + '.' + pad2(at0.getMonth() + 1) + '.' + at0.getFullYear() + ' ' + pad2(at0.getHours()) + ':' + pad2(at0.getMinutes());
+  const noteEnd = Math.max(1, colOf('prio'));
+  for (let r = 1; r <= 3; r++) for (let c = 0; c < cols.length; c++) ts.blank(c, r, XS.def);
+  ts.str(0, 1, L('tasksTitle', { project: model.project }), XT.title);
+  ts.merge(0, 1, 1, 1, XT.title);
+  if (rows.length) {
+    ts.str(2, 1, L('tasksStamp', { date: stamp0, n: rows.length, open: rows.filter(isOpen).length }), XT.stamp);
+    ts.merge(2, 1, noteEnd, 1, XT.stamp);
+  }
+  ts.height(1, 34);
+  const note = L(model.autoApply ? 'legendAuto' : 'legend') + (model.includeOutlook ? ' ' + L('legendOutlook') : '');
+  ts.str(0, 2, note, XT.note);
+  ts.merge(0, 2, noteEnd, 2, XT.note);
+  const noteWidth = cols.slice(0, noteEnd + 1).reduce((sum, c) => sum + Math.max(0, c.width), 0);
+  ts.height(2, Math.max(30, 14 * Math.ceil(note.length / Math.max(40, noteWidth * 1.1)) + 10));
+  ts.height(3, 8);
+  const editable = (key) => EXCEL_EDITABLE.includes(key);
+  cols.forEach((c, i) => ts.str(i, 4, L('col.' + c.key), editable(c.key) ? XT.head : XT.headRO));
+  ts.height(4, 34);
+  // The style for a cell: closed rows grey, unlocked where the team may change the column.
+  const styleOf = (name, key, closed) => {
+    const base = closed && XT[name + 'C'] !== undefined ? name + 'C' : name;
+    return model.protect && editable(key) && XT[base + '_u'] !== undefined ? XT[base + '_u'] : XT[base];
+  };
+  const pill = { TODO: 'pillTodo', IN_PROGRESS: 'pillProgress', DONE: 'pillDone', CANCELLED: 'pillCancelled' };
+  const prioStyle = (v) => {
+    const i = model.prios.indexOf(v);
+    if (i === 0 || i === 1) return 'prioHigh';
+    if (i === 2) return 'prioMedium';
+    return i >= 4 ? 'prioLow' : 'prioNormal';
+  };
+  const putRow = (r, y) => {
+    const closed = r.statusType === 'DONE' || r.statusType === 'CANCELLED';
     for (const [i, c] of cols.entries()) {
-      const v = r[c.key];
-      const u = (style) => openStyle(c.key, style);
-      if (c.key === 'nr') ts.str(i, y, v, XS.nr);
-      else if (c.key === 'due' || c.key === 'created' || c.key === 'updated' || c.key === 'closed') {
-        if (v) ts.num(i, y, toSerial(v), u(XS.date));
-        else ts.blank(i, y, u(XS.date));
-      } else if (c.key === 'link') {
-        if (r.link && r.link.url) ts.fx(i, y, 'HYPERLINK(' + xq(r.link.url) + ',' + xq(r.link.label || r.link.url) + ')', r.link.label || r.link.url, u(XS.link));
-        else ts.blank(i, y, u(XS.link));
-      } else if (c.key === 'feedback' || c.key === 'meeting' || c.key === 'outlook') ts.str(i, y, v, u(XS.input));
-      else if (c.key === 'id') ts.str(i, y, v, XS.id);
-      else if (['task', 'owner', 'helpers', 'waits', 'blocks', 'deadline', 'source', 'latest'].includes(c.key)) ts.str(i, y, v, u(XS.wrap));
-      else ts.str(i, y, v, u(XS.text));
+      const key = c.key;
+      const v = r[key];
+      const s = (name) => styleOf(name, key, closed);
+      if (key === 'nr') ts.str(i, y, v, XT[closed ? 'nrC' : 'nr']);
+      else if (key === 'due') {
+        if (v) ts.num(i, y, toSerial(v), s('date'));
+        else ts.blank(i, y, s('date'));
+      } else if (key === 'created' || key === 'updated' || key === 'closed') {
+        if (v) ts.num(i, y, toSerial(v), s('dateMuted'));
+        else ts.blank(i, y, s('dateMuted'));
+      } else if (key === 'link') {
+        if (r.link && r.link.url) ts.fx(i, y, 'HYPERLINK(' + xq(r.link.url) + ',' + xq(r.link.label || r.link.url) + ')', r.link.label || r.link.url, s('link'));
+        else ts.blank(i, y, s('link'));
+      } else if (key === 'feedback') ts.str(i, y, v, styleOf('input', key, false));
+      else if (key === 'status') ts.str(i, y, v, styleOf(pill[r.statusType] || 'center', key, false));
+      else if (key === 'prio') ts.str(i, y, v, closed ? s('center') : styleOf(prioStyle(v), key, false));
+      else if (key === 'outlook') ts.str(i, y, v, s('center'));
+      else if (key === 'checklist' || key === 'waits' || key === 'blocks') ts.str(i, y, v, s('mutedCenter'));
+      else if (key === 'source' || key === 'latest') ts.str(i, y, v, s('muted'));
+      else if (key === 'id') ts.str(i, y, v, XS.id);
+      else ts.str(i, y, v, s('text'));
     }
-  });
-  const lastRow = Math.max(5, 4 + rows.length);
+  };
+  rows.forEach((r, k) => putRow(r, 5 + k));
+  // Empty rows inside the table, so that new items get the look of the table (a protected sheet does not let a table grow).
+  const spare = rows.length ? 10 : 25;
+  for (let k = 0; k < spare; k++) putRow({ statusType: '' }, 5 + rows.length + k);
+  const lastRow = 4 + rows.length + spare;
   const lastCol = colName(cols.length - 1);
   const st = '$' + letter('status') + '5';
   const due = '$' + letter('due') + '5';
@@ -4070,8 +4180,10 @@ const buildWorkbook = (model) => {
     rule(stCol, XD.sDone, st + '=' + xq(S.done)), rule(stCol, XD.sCancelled, st + '=' + xq(S.cancelled)),
     rule(dueCol, XD.overdue, 'AND(ISNUMBER(' + due + '),' + due + '<TODAY(),NOT(' + closedSt + '))'),
     rule(dueCol, XD.soon, 'AND(ISNUMBER(' + due + '),' + due + '>=TODAY(),' + due + '<=TODAY()+7,NOT(' + closedSt + '))'),
-    rule(prCol, XD.pHigh, 'OR(' + pr + '=' + xq(model.prios[0]) + ',' + pr + '=' + xq(model.prios[1]) + ')'),
-    rule(prCol, XD.pMedium, pr + '=' + xq(model.prios[2])),
+    rule(prCol, XD.pHigh, 'AND(NOT(' + closedSt + '),OR(' + pr + '=' + xq(model.prios[0]) + ',' + pr + '=' + xq(model.prios[1]) + '))'),
+    rule(prCol, XD.pMedium, 'AND(NOT(' + closedSt + '),' + pr + '=' + xq(model.prios[2]) + ')'),
+    // A row the team closes turns grey at once (the status keeps its colour, which comes first).
+    rule('A5:' + lastCol + EXCEL_MAX_ROW, XD.closedRow, closedSt),
   ].join('');
   const listRef = (c, n) => q(sh.info) + '!$' + c + '$5:$' + c + '$' + (4 + n);
   const olCol = colOf('outlook') >= 0 ? letter('outlook') + '5:' + letter('outlook') + EXCEL_MAX_ROW : '';
@@ -4080,17 +4192,20 @@ const buildWorkbook = (model) => {
     + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + stCol + '"><formula1>' + xesc(listRef('H', 4)) + '</formula1></dataValidation>'
     + '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + prCol + '"><formula1>' + xesc(listRef('I', model.prios.length)) + '</formula1></dataValidation>'
     + '</dataValidations>';
-  // Empty rows below the table take the style of their column: open where new items may be written.
-  const colOpen = { task: XS.uWrap, owner: XS.uWrap, helpers: XS.uWrap, deadline: XS.uWrap, status: XS.uText, prio: XS.uText, due: XS.uDate, link: XS.uLink, meeting: XS.uInput, outlook: XS.uInput, feedback: XS.uInput };
+  // Below the table the columns the team may change stay open, without lines.
+  const colOpen = (key) => {
+    if (!editable(key)) return undefined;
+    return key === 'due' ? XT.plainDate_u : XT.plain_u;
+  };
   const tasksXml = ts.xml({
     tab: XL_COLORS.blue, grid: false, freeze: { row: 4, col: 2 }, cols: cols.map((c) => c.width), cf, dv, table: 'rId1',
-    colStyles: model.protect ? cols.map((c) => colOpen[c.key]) : null, protect: model.protect ? XL_PROTECT_TABLE : '',
+    colStyles: model.protect ? cols.map((c) => colOpen(c.key)) : null, protect: model.protect ? XL_PROTECT_TABLE : '',
   });
   const tableXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="TCC_Tasks" displayName="TCC_Tasks" ref="A4:' + lastCol + lastRow
     + '" totalsRowShown="0"><autoFilter ref="A4:' + lastCol + lastRow + '"/><tableColumns count="' + cols.length + '">'
     + cols.map((c, i) => '<tableColumn id="' + (i + 1) + '" name="' + xesc(L('col.' + c.key)) + '"/>').join('')
-    + '</tableColumns><tableStyleInfo name="TableStyleLight1" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>';
+    + '</tableColumns><tableStyleInfo name="TCC Tasks" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>';
 
   /* --- Metrics (formulas with cached values computed here) --- */
   const ms = new XSheet();
@@ -4322,11 +4437,21 @@ const buildWorkbook = (model) => {
     const cx = Math.round(model.logo.w * scale);
     const cy = Math.round(model.logo.h * scale);
     drawingRels.push([XR.image, '../media/logo.' + model.logo.ext]);
-    picture = '<xdr:absoluteAnchor><xdr:pos x="' + Math.max(0, 10250000 - cx) + '" y="' + Math.round(101600 + (482600 + 279400 - cy) / 2) + '"/><xdr:ext cx="' + cx + '" cy="' + cy + '"/>'
+    // Anchored to a cell, right-aligned with column M and centred over rows 2 and 3 (an absolute position is ignored by some viewers).
+    const colPx = (w) => Math.trunc(((256 * w + Math.trunc(128 / 7)) / 256) * 7);
+    let x = Math.max(0, ovCols.slice(0, 13).reduce((sum, w) => sum + colPx(w), 0) * 9525 - cx);
+    let col = 0;
+    while (col < ovCols.length - 1 && x >= colPx(ovCols[col]) * 9525) x -= colPx(ovCols[col++]) * 9525;
+    const rowPt = [8, 38, 22];
+    let y = Math.round(101600 + (482600 + 279400 - cy) / 2);
+    let row = 0;
+    while (row < rowPt.length && y >= rowPt[row] * 12700) y -= rowPt[row++] * 12700;
+    picture = '<xdr:oneCellAnchor><xdr:from><xdr:col>' + col + '</xdr:col><xdr:colOff>' + x + '</xdr:colOff><xdr:row>' + row + '</xdr:row><xdr:rowOff>' + y
+      + '</xdr:rowOff></xdr:from><xdr:ext cx="' + cx + '" cy="' + cy + '"/>'
       + '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="20" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
       + '<xdr:blipFill><a:blip r:embed="rId' + drawingRels.length + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
       + '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'
-      + '<xdr:clientData/></xdr:absoluteAnchor>';
+      + '<xdr:clientData/></xdr:oneCellAnchor>';
   }
   const drawingXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
@@ -4351,7 +4476,8 @@ const buildWorkbook = (model) => {
     + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
     + '<workbookPr defaultThemeVersion="164011"/><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="16000" activeTab="0"/></bookViews><sheets>'
     + sheets.map((s, i) => '<sheet name="' + xesc(s[0]) + '" sheetId="' + (i + 1) + '"' + (s[0] === sh.meta ? ' state="veryHidden"' : '') + ' r:id="rId' + (i + 1) + '"/>').join('')
-    + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+    + '</sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="1">' + xesc(q(sh.tasks)) + '!$4:$4</definedName></definedNames>'
+    + '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
   const wbRels = xlRels([...sheets.map((s, i) => [XR.sheet, 'worksheets/sheet' + (i + 1) + '.xml']), [XR.styles, 'styles.xml'], [XR.theme, 'theme/theme1.xml']]);
   const iso = model.exportedAt.toISOString().replace(/\.\d+Z$/, 'Z');
   const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -4364,7 +4490,7 @@ const buildWorkbook = (model) => {
   files.push({ name: '_rels/.rels', data: xlRels([[XR.doc, 'xl/workbook.xml'], [XR.core, 'docProps/core.xml'], [XR.app, 'docProps/app.xml']]) });
   files.push({ name: 'docProps/core.xml', data: core }, { name: 'docProps/app.xml', data: app });
   files.push({ name: 'xl/workbook.xml', data: workbook }, { name: 'xl/_rels/workbook.xml.rels', data: wbRels });
-  files.push({ name: 'xl/styles.xml', data: XL_STYLES }, { name: 'xl/theme/theme1.xml', data: XL_THEME });
+  files.push({ name: 'xl/styles.xml', data: xlStyles() }, { name: 'xl/theme/theme1.xml', data: XL_THEME });
   sheets.forEach((s, i) => files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: s[1] }));
   files.push({ name: 'xl/worksheets/_rels/sheet1.xml.rels', data: xlRels([[XR.drawing, '../drawings/drawing1.xml']]) });
   files.push({ name: 'xl/worksheets/_rels/sheet2.xml.rels', data: xlRels([[XR.table, '../tables/table1.xml']]) });
@@ -4575,6 +4701,29 @@ const splitNames = (s) => norm(s).split(/\s*(?:[,;/&+]|\bund\b|\band\b)\s*/i).ma
 
 /* ---------- Excel: modals ---------- */
 
+// Each task once: the first row of an ID wins (rows come sorted by note), the numbers of the others are returned.
+const uniqueRows = (rows) => {
+  const seen = new Set();
+  const out = [];
+  const dupes = [];
+  for (const r of rows) {
+    if (r.id && seen.has(r.id)) {
+      if (!dupes.includes(r.nr || r.id)) dupes.push(r.nr || r.id);
+      continue;
+    }
+    if (r.id) seen.add(r.id);
+    out.push(r);
+  }
+  return { rows: out, dupes };
+};
+
+// IDs that stand in more than one row of a sheet.
+const duplicateIds = (rows) => {
+  const count = new Map();
+  for (const { values } of rows) if (values && values.id) count.set(values.id, (count.get(values.id) || 0) + 1);
+  return Array.from(count).filter(([, n]) => n > 1).map(([id]) => id);
+};
+
 class ExcelImportModal extends Modal {
   constructor(app, data, done) {
     super(app);
@@ -4727,7 +4876,7 @@ class ExcelSync {
     }
     const rows = [];
     const deps = dependencyMap(this.plugin.tasksOf(this.plugin.tasksPlugin()));
-    for (const [path, list] of byFile) {
+    for (const [path, list] of Array.from(byFile).sort((x, y) => x[0].localeCompare(y[0]))) {
       const file = this.app.vault.getFileByPath(path);
       const lines = file ? (await this.app.vault.cachedRead(file)).split(/\r?\n/) : [];
       for (const task of list) {
@@ -4736,7 +4885,21 @@ class ExcelSync {
       }
     }
     rows.sort((a, b) => numberSortKey(a.nr).localeCompare(numberSortKey(b.nr)) || a.task.localeCompare(b.task));
-    return rows;
+    const once = uniqueRows(rows);
+    if (once.dupes.length) {
+      const pj = await this.project(tag);
+      this.warnOnce('tasks|' + tag + '|' + once.dupes.join(','), t('excel.dupTasks', { project: pj ? pj.name : tag, n: once.dupes.length, list: once.dupes.slice(0, 8).join(', ') }));
+    }
+    return once.rows;
+  }
+
+  // A notice once per session for the same finding.
+  warnOnce(key, text) {
+    this.warned = this.warned || new Set();
+    if (this.warned.has(key)) return;
+    this.warned.add(key);
+    console.warn('[Tasks Command Center]', text);
+    new Notice(text, 20000);
   }
 
   rowOf(task, history, deps) {
@@ -4914,7 +5077,8 @@ class ExcelSync {
       });
       if (v.id) baseline.set(v.id, v);
     }
-    return { meta: info, rows, baseline };
+    // The columns the file has: a column missing from an older or edited file is not read as emptied.
+    return { meta: info, rows, baseline, columns: new Set(head.values()) };
   }
 
   /* --- changes in Excel compared to the last export --- */
@@ -4962,8 +5126,14 @@ class ExcelSync {
     const label = { status: 'x.col.status', owner: 'x.col.owner', helpers: 'x.col.helpers', prio: 'x.col.prio', due: 'x.col.due', deadline: 'x.col.deadline', link: 'x.col.link', task: 'x.col.task', created: 'x.col.created' };
     const show = (key, v) => ((key === 'due' || key === 'created') && v && v[0] !== '?' ? moment(v).format(C.dateFmt) : v) || '–';
     const people = await this.plugin.people(tag, (await this.project(tag) || {}).name);
+    const twice = duplicateIds(parsed.rows);
+    if (twice.length) this.warnOnce('rows|' + tag + '|' + twice.join(','), t('excel.dupRows', { n: twice.length, list: twice.slice(0, 8).join(', ') }));
     for (const { values } of parsed.rows) {
       const id = values.id;
+      if (id && twice.includes(id)) {
+        seen.add(id);
+        continue;
+      }
       if (id && parsed.baseline.has(id)) {
         seen.add(id);
         const base = { ...parsed.baseline.get(id), ...((applied.rows || {})[id] || {}) };
@@ -4975,6 +5145,7 @@ class ExcelSync {
         const vaultValues = { ...vault, link: vault.link ? vault.link.url : '' };
         const changes = [];
         for (const key of fields) {
+          if (parsed.columns && !parsed.columns.has(key)) continue;
           const to = values[key] ?? '';
           if (this.same(key, to, base[key], statuses)) continue;
           if (key === 'due' && to && to[0] === '?') continue;
@@ -10789,7 +10960,7 @@ const packWorkbook = (sheets, title, when) => {
     { name: 'docProps/core.xml', data: core }, { name: 'docProps/app.xml', data: app },
     { name: 'xl/workbook.xml', data: workbook },
     { name: 'xl/_rels/workbook.xml.rels', data: xlRels([...sheets.map((s, i) => [XR.sheet, 'worksheets/sheet' + (i + 1) + '.xml']), [XR.styles, 'styles.xml'], [XR.theme, 'theme/theme1.xml']]) },
-    { name: 'xl/styles.xml', data: XL_STYLES }, { name: 'xl/theme/theme1.xml', data: XL_THEME },
+    { name: 'xl/styles.xml', data: xlStyles() }, { name: 'xl/theme/theme1.xml', data: XL_THEME },
   ];
   sheets.forEach((s, i) => files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: s[1] }));
   return files;
@@ -15587,7 +15758,8 @@ class TasksCommandCenter extends obsidian.Plugin {
     const statusProp = String(s.statusProperty || '').trim();
     const tagProp = String(s.tagProperty || '').trim();
     const list = [];
-    for (const f of this.app.vault.getMarkdownFiles()) {
+    const dupes = [];
+    for (const f of this.app.vault.getMarkdownFiles().sort((a, b) => a.path.localeCompare(b.path))) {
       if (folder && !f.path.startsWith(folder)) continue;
       const fm = (this.app.metadataCache.getFileCache(f) || {}).frontmatter;
       if (prop) {
@@ -15610,7 +15782,19 @@ class TasksCommandCenter extends obsidian.Plugin {
         const cut = rest.indexOf('/');
         group = cut < 0 ? '' : rest.slice(0, cut);
       }
+      if (list.some((p) => p.tag === tag)) {
+        dupes.push([tag, f.path]);
+        continue;
+      }
       list.push({ name: f.basename, tag, path: f.path, group });
+    }
+    this.dupWarned = this.dupWarned || new Set();
+    for (const [tag, path] of dupes) {
+      if (this.dupWarned.has(tag + '|' + path)) continue;
+      this.dupWarned.add(tag + '|' + path);
+      const first = list.find((p) => p.tag === tag);
+      console.warn('[Tasks Command Center] two project notes with the tag', tag, path);
+      new Notice(t('proj.duplicate', { tag, path, first: first ? first.path : '' }), 20000);
     }
     this.projectCache = { at: Date.now(), list };
     return list;
@@ -15805,7 +15989,7 @@ class TasksCommandCenter extends obsidian.Plugin {
 // Pure functions, for tests outside Obsidian.
 TasksCommandCenter.internals = {
   compile, buildWorkbook, zipFiles, unzipFiles, readWorkbook, linkOf, autoLabel, setLinkInDescription, setOwnersInDescription,
-  setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C, showTaskMenu, parseCapture, captureProjectAfter,
+  setDeadline, setTaskText, numberOf, isMine, todoDue, coreText, plainTitle, ownersOf, C, showTaskMenu, parseCapture, captureProjectAfter, uniqueRows, duplicateIds,
   parseWhen, formatWhen, filterWindow, filterMatches, filterQueryLines, filterActive, filterLabel, buildReport, buildTimeWorkbook,
   listValues, listFields, selKey, XS, EXCEL_EDITABLE, PL_NO_FILTER, DEFAULT_SETTINGS, sortLines, sortCompare, SORT_KEYS,
   reminderOf, setReminderInDescription, relDate, parseTemplate, templateLine, matrixQuadrant, matrixMove, workload, projectStats,

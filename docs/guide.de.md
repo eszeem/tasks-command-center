@@ -515,9 +515,11 @@ Eine `.xlsx` je Projekt, für alle, die nicht mit Obsidian arbeiten. Leg sie in 
 | Blatt | Inhalt |
 | --- | --- |
 | Übersicht | Logo, sechs Kennzahlen (offen, überfällig, in 7 Tagen fällig, in Bearbeitung, in 30 Tagen erledigt, Durchschnittsalter) und sechs Diagramme: Status, offen je Person, neu und erledigt je Woche, offen im Zeitverlauf, Priorität, Alter |
-| Aufgaben | Eine Excel-Tabelle aller Aufgaben des Projekts mit Auswahllisten für Status und Priorität, überfälligen Daten in Rot, Filtern und fixierter Kopfzeile |
+| Aufgaben | Eine Excel-Tabelle aller Aufgaben des Projekts: dunkelblaue Überschriften für die Spalten, die dein Team ändern darf, graue für die, die automatisch gefüllt werden; der Status als farbiges Feld, hohe Priorität und überfällige Daten in Rot, geschlossene Zeilen grau; Auswahllisten für Status und Priorität, Filter, fixierte Kopfzeile und leere Zeilen für neue Punkte |
 | Kennzahlen | Die Formeln hinter den Diagrammen, live in Excel |
 | Info | Wie man mit der Datei arbeitet |
+
+Steht eine Aufgabe zweimal in deinem Vault, etwa in der Kopie einer Notiz aus einem Synchronisationskonflikt, kommt sie nur einmal in die Datei, und ein Hinweis nennt sie. Fehlt einer älteren Kopie der Datei eine Spalte, gilt sie nicht als geleert; an deinen Aufgaben wird dadurch nichts entfernt.
 
 ### Die Spalten
 

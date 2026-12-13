@@ -1,7 +1,7 @@
 {
   "id": "tasks-command-center",
   "name": "Tasks Command Center",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "minAppVersion": "1.13.1",
   "description": "Turn the Tasks plugin into a command center: list, calendar, timeline, kanban, matrix and heatmap in one view, with owners, history, time tracking, reports, Excel, To Do, Outlook and Google Calendar.",
   "author": "eszeem",

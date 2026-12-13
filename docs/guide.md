@@ -515,9 +515,11 @@ One `.xlsx` per project, for people who do not use Obsidian. Put it into a folde
 | Sheet | Content |
 | --- | --- |
 | Overview | Logo, six key figures (open, overdue, due in 7 days, in progress, done in 30 days, average age) and six charts: status, open per person, new and done per week, open over time, priority, age |
-| Tasks | An Excel table of all tasks of the project with drop-down lists for status and priority, overdue dates in red, filters and a frozen header |
+| Tasks | An Excel table of all tasks of the project: dark blue headings for the columns your team may change, grey ones for the columns filled in automatically; the status as a coloured field, high priority in red, overdue dates in red, closed rows in grey; drop-down lists for status and priority, filters, a frozen header and empty rows for new items |
 | Metrics | The formulas behind the charts, live in Excel |
 | Info | How to work with the file |
+
+A task that stands twice in your vault, for example in a copy of a note made by a sync conflict, goes into the file only once, and a notice names it. A column that is missing from an older copy of the file is not read as emptied, so nothing is removed from your tasks.
 
 ### The columns
 

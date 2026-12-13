@@ -126,12 +126,35 @@ test('Excel: workbook round trip with sheet protection', async () => {
   assert.equal(tasks.rows.get(6).get(4).v, 'Done');
   const xml = new TextDecoder().decode(files.get('xl/worksheets/sheet2.xml'));
   assert.match(xml, /<sheetProtection sheet="1"[^>]*autoFilter="0"/);
-  assert.match(xml, /<col min="2" max="2"[^>]*style="25"/, 'the column Task is open for new rows');
   assert.doesNotMatch(xml, /dxfId="0"/, 'done rows are not struck through');
   const styles = new TextDecoder().decode(files.get('xl/styles.xml'));
-  assert.match(styles, /<protection locked="0"\/>/);
+  const xfs = styles.split('<cellXfs')[1].split('</cellXfs>')[0].match(/<xf\b[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g);
+  const taskCol = +/<col min="2" max="2"[^>]*style="(\d+)"/.exec(xml)[1];
+  assert.match(xfs[taskCol], /locked="0"/, 'the column Task is open for new rows');
+  const styleOf = (r, c) => +tasks.rows.get(r).get(c).s;
+  assert.notEqual(styleOf(4, 0), styleOf(4, 1), 'headings of read-only columns look different from those the team may change');
+  assert.notEqual(styleOf(5, 1), styleOf(6, 1), 'a closed row is grey');
+  assert.match(xfs[styleOf(5, 1)], /locked="0"/, 'the task text of a row may be changed');
+  assert.doesNotMatch(xfs[styleOf(5, 0)], /locked="0"/, 'the number stays locked');
+  assert.match(styles, /formatCode="yyyy-mm-dd"/, 'dates in the format of the language');
+  assert.doesNotMatch(styles, /__TCC_DATE__/);
+  assert.match(styles, /<tableStyle name="TCC Tasks"/);
+  const table = new TextDecoder().decode(files.get('xl/tables/table1.xml'));
+  assert.match(table, /ref="A4:T16"/, 'ten empty rows of the table for new items');
+  assert.match(table, /tableStyleInfo name="TCC Tasks"/);
+  const book = new TextDecoder().decode(files.get('xl/workbook.xml'));
+  assert.match(book, /_xlnm\.Print_Titles" localSheetId="1">'Tasks'!\$4:\$4</, 'the headings repeat on every printed page');
   assert.equal(wb.sheets.get('_tcc').hidden, 'veryHidden');
   assert.equal(wb.author, 'Tasks Command Center', 'the file says who saved it last');
+});
+
+test('Excel: a task that stands twice (copy of a note) is written and read only once', () => {
+  const r = (id, nr, path) => ({ id, nr, path });
+  const once = I.uniqueRows([r('a1', 'A1', 'A.md'), r('a2', 'A2', 'A.md'), r('a1', 'A1', 'A copy.md'), r('', '', 'B.md')]);
+  assert.deepEqual(once.rows.map((x) => x.path), ['A.md', 'A.md', 'B.md'], 'the first row of an ID wins, rows without ID stay');
+  assert.deepEqual(once.dupes, ['A1']);
+  const rows = [{ values: { id: 'a1' } }, { values: { id: 'a2' } }, { values: { id: 'a1' } }, { values: { id: '' } }];
+  assert.deepEqual(I.duplicateIds(rows), ['a1'], 'rows of the same task are not taken over, so they cannot undo each other');
 });
 
 test('time export: hours per day and project', async () => {
